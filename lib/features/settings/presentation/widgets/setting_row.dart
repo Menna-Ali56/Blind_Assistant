@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+import '../../../../core/constants/app_dimens.dart';
 import 'settings_palette.dart';
 
 enum SettingRowKind { navigate, toggle }
@@ -78,20 +79,17 @@ class _SettingRowState extends State<SettingRow> {
           onFocusChange: _highlight,
           borderRadius: radius,
           child: AnimatedContainer(
-            duration: const Duration(milliseconds: 120),
+            duration: SettingsPalette.highlightDuration,
             constraints: const BoxConstraints(
               minHeight: SettingsPalette.rowMinHeight,
             ),
-            padding: const EdgeInsetsDirectional.symmetric(
-              horizontal: 16,
-              vertical: 12,
-            ),
+            padding: SettingsPalette.rowPadding,
             decoration: BoxDecoration(
               color: _highlighted ? palette.tile : Colors.transparent,
               borderRadius: radius,
               border: Border.all(
                 color: _highlighted ? palette.accent : Colors.transparent,
-                width: 3,
+                width: SettingsPalette.focusBorderWidth,
               ),
             ),
             child: Row(
@@ -105,9 +103,13 @@ class _SettingRowState extends State<SettingRow> {
                       SettingsPalette.tileRadius,
                     ),
                   ),
-                  child: Icon(widget.icon, color: iconColor, size: 26),
+                  child: Icon(
+                    widget.icon,
+                    color: iconColor,
+                    size: SettingsPalette.rowIconSize,
+                  ),
                 ),
-                const SizedBox(width: 16),
+                const SizedBox(width: AppDimens.itemGap),
                 Expanded(
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
@@ -120,7 +122,7 @@ class _SettingRowState extends State<SettingRow> {
                           fontWeight: FontWeight.w600,
                         ),
                       ),
-                      const SizedBox(height: 2),
+                      const SizedBox(height: SettingsPalette.microGap),
                       Text(
                         widget.value,
                         style: text.bodyMedium?.copyWith(
@@ -130,11 +132,15 @@ class _SettingRowState extends State<SettingRow> {
                     ],
                   ),
                 ),
-                const SizedBox(width: 12),
+                const SizedBox(width: SettingsPalette.smallGap),
                 if (isToggle)
                   _Toggle(isOn: widget.isOn)
                 else
-                  Icon(Icons.chevron_right, color: palette.title, size: 28),
+                  Icon(
+                    Icons.chevron_right,
+                    color: palette.title,
+                    size: SettingsPalette.chevronSize,
+                  ),
               ],
             ),
           ),
@@ -154,22 +160,22 @@ class _Toggle extends StatelessWidget {
   Widget build(BuildContext context) {
     final palette = SettingsPalette.of(context);
     return AnimatedContainer(
-      duration: const Duration(milliseconds: 160),
-      width: 56,
-      height: 32,
-      padding: const EdgeInsets.all(3),
+      duration: SettingsPalette.toggleDuration,
+      width: SettingsPalette.toggleWidth,
+      height: SettingsPalette.toggleHeight,
+      padding: const EdgeInsets.all(SettingsPalette.togglePadding),
       alignment: isOn
           ? AlignmentDirectional.centerEnd
           : AlignmentDirectional.centerStart,
       decoration: BoxDecoration(
         color: isOn ? palette.accent : palette.toggleOff,
-        borderRadius: BorderRadius.circular(16),
+        borderRadius: BorderRadius.circular(SettingsPalette.toggleRadius),
       ),
       child: Container(
-        width: 26,
-        height: 26,
-        decoration: const BoxDecoration(
-          color: Colors.white,
+        width: SettingsPalette.toggleThumbSize,
+        height: SettingsPalette.toggleThumbSize,
+        decoration: BoxDecoration(
+          color: palette.toggleThumb(isOn),
           shape: BoxShape.circle,
         ),
       ),

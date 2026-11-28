@@ -4,6 +4,7 @@ import '../../domain/catalog/command_catalog.dart';
 import '../../domain/entities/command_locale.dart';
 import '../../domain/entities/slot_keys.dart';
 import '../../navigation_commands/navigation_command_ids.dart';
+import '../../ocr_commands/ocr_command_keywords.dart';
 import '../../settings_commands/settings_command_ids.dart';
 
 KeywordGroup _g(
@@ -138,6 +139,7 @@ abstract final class CommandKeywords {
       const ['جوه المبنى', 'ملاحة داخلية'],
       const ['indoor', 'indoor navigation'],
     ),
+    ...ocrKeywordGroups,
   ];
 
   static final List<String> allIds = table

@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 import '../../../../core/accessibility/semantics_extension.dart';
+import '../../../../core/constants/app_dimens.dart';
 import '../settings_strings.dart';
 import 'settings_palette.dart';
 
@@ -27,12 +28,12 @@ class DeletedView extends StatelessWidget {
               strings.deletedTitle,
               style: text.displaySmall?.copyWith(color: palette.onHero),
             ).asHeader().asLiveRegion(),
-            const SizedBox(height: 16),
+            const SizedBox(height: AppDimens.itemGap),
             Text(
               strings.deletedMessage,
               style: text.titleMedium?.copyWith(color: palette.onHero),
             ),
-            const SizedBox(height: 32),
+            const SizedBox(height: SettingsPalette.largeGap),
             FilledButton(
               style: FilledButton.styleFrom(
                 backgroundColor: palette.accent,
