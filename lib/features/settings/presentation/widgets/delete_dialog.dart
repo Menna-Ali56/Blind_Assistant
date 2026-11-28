@@ -39,7 +39,10 @@ class DeleteDialog extends StatelessWidget {
           autofocus: true,
           style: OutlinedButton.styleFrom(
             foregroundColor: palette.accentDark,
-            side: BorderSide(color: palette.accent, width: 2),
+            side: BorderSide(
+              color: palette.accent,
+              width: SettingsPalette.dialogButtonBorderWidth,
+            ),
           ),
           onPressed: () => Navigator.of(context).pop(false),
           child: Text(strings.deleteCancel),

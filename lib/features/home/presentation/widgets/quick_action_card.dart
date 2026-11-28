@@ -63,17 +63,24 @@ class QuickActionCard extends StatelessWidget {
                 ],
               ),
               const SizedBox(height: HomeDimens.cardTitleTopGap),
-              Text(
-                action.title,
-                style: theme.textTheme.titleMedium?.copyWith(
-                  color: scheme.onSurface,
-                  fontWeight: FontWeight.w700,
+              FittedBox(
+                fit: BoxFit.scaleDown,
+                alignment: AlignmentDirectional.centerStart,
+                child: Text(
+                  action.title,
+                  maxLines: 1,
+                  style: theme.textTheme.titleMedium?.copyWith(
+                    fontSize: HomeDimens.cardTitleSize,
+                    color: scheme.onSurface,
+                    fontWeight: FontWeight.w700,
+                  ),
                 ),
               ),
               const SizedBox(height: HomeDimens.smallGap),
               Text(
                 action.subtitle,
                 style: theme.textTheme.bodyMedium?.copyWith(
+                  fontSize: HomeDimens.cardSubtitleSize,
                   color: scheme.onSurfaceVariant,
                 ),
               ),

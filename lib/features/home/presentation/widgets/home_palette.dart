@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+import '../../../../core/theme/app_color_roles.dart';
 import '../../domain/entities/home_quick_action.dart';
 
 class ToneColors {
@@ -10,37 +11,11 @@ class ToneColors {
 }
 
 abstract final class HomePalette {
-  static const Color heroDarkBg = Color(0xFF0F2137);
-  static const Color heroAccentBg = Color(0xFF17B8A6);
-  static const Color heroTitle = Color(0xFFFFFFFF);
-  static const Color heroSubtitle = Color(0xFFE2ECF8);
-
-  static const Map<HomeTone, ToneColors> _lightTones = {
-    HomeTone.teal: ToneColors(
-      background: Color(0xFFE3F7F4),
-      foreground: Color(0xFF08756D),
-    ),
-    HomeTone.blue: ToneColors(
-      background: Color(0xFFE7F0FD),
-      foreground: Color(0xFF2860B8),
-    ),
-    HomeTone.purple: ToneColors(
-      background: Color(0xFFEFE9FC),
-      foreground: Color(0xFF6339B8),
-    ),
-    HomeTone.coral: ToneColors(
-      background: Color(0xFFFCEBE4),
-      foreground: Color(0xFFC4512D),
-    ),
-    HomeTone.amber: ToneColors(
-      background: Color(0xFFFEF4D8),
-      foreground: Color(0xFF946200),
-    ),
-    HomeTone.green: ToneColors(
-      background: Color(0xFFE6F5E8),
-      foreground: Color(0xFF28723D),
-    ),
-  };
+  static const double _heroSubtitleAlpha = 0.88;
+  static const double _toneTintWeight = 0.14;
+  static const double _blueHueShift = 40;
+  static const double _purpleHueShift = 95;
+  static const double _greenHueShift = -40;
 
   static ToneColors toneOf(HomeTone tone, ColorScheme scheme) {
     if (scheme.brightness == Brightness.dark) {
@@ -49,25 +24,50 @@ abstract final class HomePalette {
         foreground: scheme.primary,
       );
     }
-    return _lightTones[tone]!;
+    return switch (tone) {
+      HomeTone.teal => ToneColors(
+        background: scheme.primaryContainer,
+        foreground: scheme.onPrimaryContainer,
+      ),
+      HomeTone.amber => ToneColors(
+        background: scheme.tertiaryContainer,
+        foreground: scheme.onTertiaryContainer,
+      ),
+      HomeTone.coral => ToneColors(
+        background: scheme.errorContainer,
+        foreground: scheme.onErrorContainer,
+      ),
+      HomeTone.blue => _shiftedTone(scheme, _blueHueShift),
+      HomeTone.purple => _shiftedTone(scheme, _purpleHueShift),
+      HomeTone.green => _shiftedTone(scheme, _greenHueShift),
+    };
+  }
+
+  static ToneColors _shiftedTone(ColorScheme scheme, double hueDelta) {
+    final base = HSLColor.fromColor(scheme.primary);
+    final shifted = base.withHue((base.hue + hueDelta) % 360).toColor();
+    return ToneColors(
+      background: Color.lerp(scheme.raised, shifted, _toneTintWeight)!,
+      foreground: shifted,
+    );
   }
 
   static Color heroBackground(ColorScheme scheme) =>
       scheme.brightness == Brightness.dark
-      ? scheme.surfaceContainerHighest
-      : heroDarkBg;
+      ? scheme.raisedHigh
+      : scheme.secondary;
 
-  static Color heroIconBox(ColorScheme scheme) =>
-      scheme.brightness == Brightness.dark ? scheme.primary : heroAccentBg;
+  static Color heroIconBox(ColorScheme scheme) => scheme.primary;
 
-  static Color heroIconColor(ColorScheme scheme) =>
-      scheme.brightness == Brightness.dark ? scheme.onPrimary : heroDarkBg;
+  static Color heroIconColor(ColorScheme scheme) => scheme.onPrimary;
 
   static Color heroTitleColor(ColorScheme scheme) =>
-      scheme.brightness == Brightness.dark ? scheme.onSurface : heroTitle;
+      scheme.brightness == Brightness.dark
+      ? scheme.onSurface
+      : scheme.onSecondary;
 
   static Color heroSubtitleColor(ColorScheme scheme) =>
       scheme.brightness == Brightness.dark
-      ? scheme.onSurfaceVariant
-      : heroSubtitle;
+      ? scheme.muted
+      : scheme.onSecondary.withValues(alpha: _heroSubtitleAlpha);
 }

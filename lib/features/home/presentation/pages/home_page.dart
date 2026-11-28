@@ -27,7 +27,7 @@ class HomePage extends StatelessWidget {
       child: Scaffold(
         body: SafeArea(
           child: SingleChildScrollView(
-            padding: AppDimens.pagePadding,
+            padding: HomeDimens.pagePadding,
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [

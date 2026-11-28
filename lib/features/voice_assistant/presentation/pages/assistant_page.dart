@@ -7,7 +7,10 @@ import '../../../permissions/domain/entities/permission_kind.dart';
 import '../../../permissions/domain/repositories/permission_repository.dart';
 import '../../domain/interaction/voice_interaction_state.dart';
 import '../../domain/interaction/voice_phase.dart';
+import '../constants/assistant_dimens.dart';
 import '../cubit/voice_interaction_cubit.dart';
+import '../texts/voice_assistant_texts.dart';
+import '../texts/voice_assistant_texts_lookup.dart';
 
 class AssistantPage extends StatefulWidget {
   const AssistantPage({super.key});
@@ -80,31 +83,35 @@ class _AssistantPageState extends State<AssistantPage> {
     if (status.isGranted) return true;
 
     if (mounted) {
+      final texts = voiceAssistantTextsFor(
+        Localizations.localeOf(context).languageCode,
+      );
       setState(() {
         _permissionMessage = status.isBlocked
-            ? 'Microphone access is blocked. Enable it in Settings.'
-            : 'Microphone permission was not granted.';
+            ? texts.permissionBlockedBanner
+            : texts.permissionDeniedBanner;
       });
     }
     return false;
   }
 
   Future<bool> _showPermissionDialog() async {
+    final texts = voiceAssistantTextsFor(
+      Localizations.localeOf(context).languageCode,
+    );
     return await showDialog<bool>(
           context: context,
           builder: (dialogContext) => AlertDialog(
-            title: const Text('Microphone permission required'),
-            content: const Text(
-              'Allow microphone access from your device settings to use voice recording.',
-            ),
+            title: Text(texts.permissionDialogTitle),
+            content: Text(texts.permissionDialogBody),
             actions: [
               TextButton(
                 onPressed: () => Navigator.pop(dialogContext, false),
-                child: const Text('Not now'),
+                child: Text(texts.notNow),
               ),
               FilledButton(
                 onPressed: () => Navigator.pop(dialogContext, true),
-                child: const Text('Open settings'),
+                child: Text(texts.openSettings),
               ),
             ],
           ),
@@ -112,30 +119,35 @@ class _AssistantPageState extends State<AssistantPage> {
         false;
   }
 
-  String _title(VoiceInteractionState state) => switch (state.phase) {
-    VoicePhase.idle => 'Tap to speak',
-    VoicePhase.listening => 'Listening...',
-    VoicePhase.processing => 'Working on it...',
-    VoicePhase.speaking =>
-      state.failure == null ? 'Speaking...' : 'Something went wrong',
-  };
+  String _title(VoiceInteractionState state, VoiceAssistantTexts texts) =>
+      switch (state.phase) {
+        VoicePhase.idle => texts.phaseIdleTitle,
+        VoicePhase.listening => texts.phaseListeningTitle,
+        VoicePhase.processing => texts.phaseProcessingTitle,
+        VoicePhase.speaking =>
+          state.failure == null
+              ? texts.phaseSpeakingTitle
+              : texts.phaseErrorTitle,
+      };
 
-  String _details(VoiceInteractionState state) {
+  String _details(
+    VoiceInteractionState state,
+    VoiceAssistantTexts texts,
+    String languageCode,
+  ) {
     final failure = state.failure;
     return switch (state.phase) {
       VoicePhase.idle =>
         _permissionMessage ??
-            (state.standby
-                ? 'Say “Hey Baseer” or tap the microphone.'
-                : 'Tap the microphone to start speaking.'),
-      VoicePhase.listening => 'Speak now. I stop when you are quiet.',
-      VoicePhase.processing => 'Tap to cancel.',
+            (state.standby ? texts.idleStandbyHint : texts.idleTapHint),
+      VoicePhase.listening => texts.listeningHint,
+      VoicePhase.processing => texts.processingHint,
       VoicePhase.speaking =>
         failure == null
-            ? 'Tap to interrupt and speak.'
+            ? texts.speakingHint
             : ErrorPresentation.from(
                 failure,
-                languageCode: 'en',
+                languageCode: languageCode,
                 messages: const ErrorMessageMapper(),
               ).spoken,
     };
@@ -145,71 +157,81 @@ class _AssistantPageState extends State<AssistantPage> {
   Widget build(BuildContext context) {
     final colors = Theme.of(context).colorScheme;
     final textTheme = Theme.of(context).textTheme;
+    final languageCode = Localizations.localeOf(context).languageCode;
+    final texts = voiceAssistantTextsFor(languageCode);
 
     return Scaffold(
       body: SafeArea(
         child: LayoutBuilder(
           builder: (context, constraints) {
             return SingleChildScrollView(
-              padding: const EdgeInsets.fromLTRB(24, 20, 24, 24),
+              padding: AssistantDimens.pagePadding,
               child: ConstrainedBox(
                 constraints: BoxConstraints(
-                  minHeight: constraints.maxHeight - 44,
+                  minHeight:
+                      constraints.maxHeight -
+                      AssistantDimens.verticalPaddingTotal,
                 ),
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     Text(
-                      'READY WHEN YOU ARE',
+                      texts.eyebrow,
                       style: textTheme.labelLarge?.copyWith(
                         color: colors.primary,
-                        letterSpacing: 2,
+                        letterSpacing: AssistantDimens.eyebrowTracking,
                         fontWeight: FontWeight.bold,
                       ),
                     ),
-                    const SizedBox(height: 8),
-                    Text('Voice assistant', style: textTheme.headlineMedium),
-                    const SizedBox(height: 36),
+                    const SizedBox(height: AssistantDimens.tinyGap),
+                    Text(texts.pageTitle, style: textTheme.headlineMedium),
+                    const SizedBox(height: AssistantDimens.headerToGreetingGap),
                     Row(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
                         CircleAvatar(
-                          radius: 27,
+                          radius: AssistantDimens.avatarRadius,
                           backgroundColor: colors.primary,
                           foregroundColor: colors.onPrimary,
                           child: const Icon(
                             Icons.visibility_outlined,
-                            size: 30,
+                            size: AssistantDimens.avatarIconSize,
                           ),
                         ),
-                        const SizedBox(width: 14),
+                        const SizedBox(width: AssistantDimens.avatarGap),
                         Expanded(
                           child: Container(
-                            padding: const EdgeInsets.all(18),
+                            padding: const EdgeInsets.all(
+                              AssistantDimens.bubblePadding,
+                            ),
                             decoration: BoxDecoration(
                               color: colors.surfaceContainer,
-                              borderRadius: BorderRadius.circular(22),
+                              borderRadius: BorderRadius.circular(
+                                AssistantDimens.bubbleRadius,
+                              ),
                               border: Border.all(color: colors.outlineVariant),
                             ),
                             child: Text(
-                              'Hi! I’m Baseer. How can I help you?',
+                              texts.greeting,
                               style: textTheme.bodyLarge,
                             ),
                           ),
                         ),
                       ],
                     ),
-                    const SizedBox(height: 12),
+                    const SizedBox(height: AssistantDimens.smallGap),
                     Padding(
-                      padding: const EdgeInsets.only(left: 68),
+                      padding: const EdgeInsetsDirectional.only(
+                        start: AssistantDimens.waveIndent,
+                      ),
                       child: Icon(
                         Icons.graphic_eq,
                         color: colors.primary,
-                        size: 28,
-                        semanticLabel: 'Voice assistant',
+                        size: AssistantDimens.waveIconSize,
+                        semanticLabel: texts.pageTitle,
                       ),
                     ),
-                    const SizedBox(height: 28),
+                    const SizedBox(height: AssistantDimens.sectionGap),
                     Center(
                       child:
                           BlocBuilder<
@@ -228,41 +250,47 @@ class _AssistantPageState extends State<AssistantPage> {
                                   Semantics(
                                     button: true,
                                     label: idle
-                                        ? 'Start voice recording'
-                                        : 'Stop voice assistant',
+                                        ? texts.startRecordingLabel
+                                        : texts.stopAssistantLabel,
                                     hint: idle
-                                        ? 'Double tap to start recording'
-                                        : 'Double tap to stop',
+                                        ? texts.startRecordingHint
+                                        : texts.stopAssistantHint,
                                     child: InkWell(
                                       customBorder: const CircleBorder(),
                                       onTap: _onTap,
                                       child: Container(
-                                        width: 224,
-                                        height: 224,
+                                        width: AssistantDimens.outerRingSize,
+                                        height: AssistantDimens.outerRingSize,
                                         decoration: BoxDecoration(
                                           shape: BoxShape.circle,
                                           color: colors.primary.withValues(
-                                            alpha: 0.08,
+                                            alpha:
+                                                AssistantDimens.outerRingAlpha,
                                           ),
                                         ),
                                         alignment: Alignment.center,
                                         child: Container(
-                                          width: 174,
-                                          height: 174,
+                                          width: AssistantDimens.middleRingSize,
+                                          height:
+                                              AssistantDimens.middleRingSize,
                                           decoration: BoxDecoration(
                                             shape: BoxShape.circle,
                                             color: colors.surfaceContainer,
                                             border: Border.all(
                                               color: colors.primary.withValues(
-                                                alpha: 0.35,
+                                                alpha: AssistantDimens
+                                                    .middleRingAlpha,
                                               ),
-                                              width: 2,
+                                              width: AssistantDimens
+                                                  .ringBorderWidth,
                                             ),
                                           ),
                                           alignment: Alignment.center,
                                           child: Container(
-                                            width: 126,
-                                            height: 126,
+                                            width:
+                                                AssistantDimens.innerButtonSize,
+                                            height:
+                                                AssistantDimens.innerButtonSize,
                                             decoration: BoxDecoration(
                                               shape: BoxShape.circle,
                                               color: listening
@@ -272,8 +300,10 @@ class _AssistantPageState extends State<AssistantPage> {
                                             child: Center(
                                               child: working
                                                   ? SizedBox(
-                                                      width: 34,
-                                                      height: 34,
+                                                      width: AssistantDimens
+                                                          .loaderSize,
+                                                      height: AssistantDimens
+                                                          .loaderSize,
                                                       child:
                                                           CircularProgressIndicator(
                                                             color: colors
@@ -285,7 +315,8 @@ class _AssistantPageState extends State<AssistantPage> {
                                                           ? Icons
                                                                 .mic_none_rounded
                                                           : Icons.stop_rounded,
-                                                      size: 54,
+                                                      size: AssistantDimens
+                                                          .micIconSize,
                                                       color: colors.onPrimary,
                                                     ),
                                             ),
@@ -294,14 +325,18 @@ class _AssistantPageState extends State<AssistantPage> {
                                       ),
                                     ),
                                   ),
-                                  const SizedBox(height: 18),
+                                  const SizedBox(
+                                    height: AssistantDimens.titleToDetailsGap,
+                                  ),
                                   Text(
-                                    _title(state),
+                                    _title(state, texts),
                                     style: textTheme.headlineSmall,
                                   ),
-                                  const SizedBox(height: 8),
+                                  const SizedBox(
+                                    height: AssistantDimens.tinyGap,
+                                  ),
                                   Text(
-                                    _details(state),
+                                    _details(state, texts, languageCode),
                                     textAlign: TextAlign.center,
                                     style: textTheme.bodyMedium?.copyWith(
                                       color: colors.onSurfaceVariant,
@@ -312,7 +347,7 @@ class _AssistantPageState extends State<AssistantPage> {
                             },
                           ),
                     ),
-                    const SizedBox(height: 30),
+                    const SizedBox(height: AssistantDimens.bottomSpacer),
                   ],
                 ),
               ),

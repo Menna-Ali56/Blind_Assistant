@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
 import '../../../../core/consent/consent_scope.dart';
+import '../../../../core/constants/app_dimens.dart';
 import '../../../consent/consent.dart';
 import '../../domain/entities/app_settings.dart';
 import '../cubit/settings_cubit.dart';
@@ -34,12 +35,7 @@ class SettingsList extends StatelessWidget {
     final text = Theme.of(context).textTheme;
 
     return ListView(
-      padding: const EdgeInsetsDirectional.fromSTEB(
-        SettingsPalette.pageGutter,
-        16,
-        SettingsPalette.pageGutter,
-        32,
-      ),
+      padding: SettingsPalette.pagePadding,
       children: [
         if (Navigator.of(context).canPop())
           Align(
@@ -55,10 +51,10 @@ class SettingsList extends StatelessWidget {
           style: text.labelLarge?.copyWith(
             color: palette.accentDark,
             fontWeight: FontWeight.w700,
-            letterSpacing: 1.6,
+            letterSpacing: SettingsPalette.eyebrowTracking,
           ),
         ),
-        const SizedBox(height: 4),
+        const SizedBox(height: SettingsPalette.tinyGap),
         Semantics(
           header: true,
           child: Text(
@@ -69,7 +65,7 @@ class SettingsList extends StatelessWidget {
             ),
           ),
         ),
-        const SizedBox(height: 24),
+        const SizedBox(height: SettingsPalette.sectionGap),
         _section(palette, text, strings.sectionAccessibility, [
           _row(
             Icons.text_fields,
@@ -159,10 +155,10 @@ class SettingsList extends StatelessWidget {
       if (i > 0) {
         children.add(
           Divider(
-            height: 1,
-            thickness: 1,
-            indent: 16,
-            endIndent: 16,
+            height: AppDimens.hairline,
+            thickness: AppDimens.hairline,
+            indent: AppDimens.itemGap,
+            endIndent: AppDimens.itemGap,
             color: palette.divider,
           ),
         );
@@ -170,19 +166,21 @@ class SettingsList extends StatelessWidget {
       children.add(rows[i]);
     }
     return Padding(
-      padding: const EdgeInsetsDirectional.only(bottom: 24),
+      padding: const EdgeInsetsDirectional.only(
+        bottom: SettingsPalette.sectionGap,
+      ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Padding(
-            padding: const EdgeInsetsDirectional.only(start: 8, bottom: 10),
+            padding: SettingsPalette.sectionLabelPadding,
             child: Semantics(
               header: true,
               child: Text(
                 label,
                 style: text.labelLarge?.copyWith(
                   color: palette.sectionLabel,
-                  letterSpacing: 1.4,
+                  letterSpacing: SettingsPalette.sectionTracking,
                 ),
               ),
             ),
