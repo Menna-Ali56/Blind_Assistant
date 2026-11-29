@@ -14,6 +14,8 @@ import '../features/camera_capture/camera_capture_module.dart';
 import '../features/consent/consent_module.dart';
 import '../features/ocr/flow/ocr_flow_module.dart';
 import '../features/ocr/quality_gate_module.dart';
+import '../features/ocr/reading/reading_module.dart';
+import '../features/ocr/recognition/ocr_recognition_module.dart';
 import '../features/permissions/permissions_module.dart';
 import '../features/settings/settings_module.dart';
 import '../features/theme/theme_module.dart';
@@ -48,6 +50,10 @@ const List<DiModule> appModules = [
   CameraModule(),
   CameraCaptureModule(),
   ConsentModule(),
+
+  // OCR recognition must be registered before ExecutionModule, which reads
+  // the local model catalog it provides.
+  OcrRecognitionModule(),
   ExecutionModule(),
   EnvironmentModule(),
   NavigationModule(),
@@ -58,6 +64,7 @@ const List<DiModule> appModules = [
   VoiceAssistantModule(),
   NavigationCommandsModule(),
   SettingsCommandsModule(),
+  ReadingModule(),
   OcrFlowModule(),
   OcrCommandsModule(),
   SafetyModule(),
