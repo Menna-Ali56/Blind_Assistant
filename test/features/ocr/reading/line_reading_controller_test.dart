@@ -8,8 +8,6 @@ import 'package:baseer/features/ocr/reading/line_speaker.dart';
 import 'package:baseer/features/ocr/reading/texts/reading_texts_en.dart';
 import 'package:flutter_test/flutter_test.dart';
 
-
-
 class FakeSpeaker implements LineSpeaker {
   final List<String> spoken = [];
   int stops = 0;

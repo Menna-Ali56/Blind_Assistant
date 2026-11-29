@@ -120,11 +120,11 @@ class _DocumentReadingPageState extends State<DocumentReadingPage> {
                     onPressed: _starting ? null : _startReading,
                     icon: _starting
                         ? SizedBox.square(
-                      dimension: AppDimens.minTouch / 3,
-                      child: const CircularProgressIndicator(
-                        strokeWidth: 2,
-                      ),
-                    )
+                            dimension: AppDimens.minTouch / 3,
+                            child: const CircularProgressIndicator(
+                              strokeWidth: 2,
+                            ),
+                          )
                         : const Icon(Icons.camera_alt_outlined),
                     label: Text(
                       _starting
@@ -162,7 +162,9 @@ class _DocumentReadingPageState extends State<DocumentReadingPage> {
                             label: Text(isArabic ? 'استكمال' : 'Resume'),
                           ),
                         OutlinedButton.icon(
-                          onPressed: hasActiveReading || _status == ReadingStatus.finished
+                          onPressed:
+                              hasActiveReading ||
+                                  _status == ReadingStatus.finished
                               ? _repeat
                               : null,
                           icon: const Icon(Icons.repeat),
@@ -197,7 +199,8 @@ class _DocumentReadingPageState extends State<DocumentReadingPage> {
 
   String _readingStatusLabel(ReadingStatus status, bool isArabic) {
     return switch (status) {
-      ReadingStatus.empty => isArabic ? 'لا يوجد نص للقراءة' : 'No text to read',
+      ReadingStatus.empty =>
+        isArabic ? 'لا يوجد نص للقراءة' : 'No text to read',
       ReadingStatus.ready => isArabic ? 'جاهز للقراءة' : 'Ready to read',
       ReadingStatus.reading => isArabic ? 'جاري القراءة' : 'Reading',
       ReadingStatus.paused => isArabic ? 'القراءة متوقفة مؤقتًا' : 'Paused',

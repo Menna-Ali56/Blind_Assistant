@@ -2,8 +2,6 @@ import 'package:baseer/features/ocr/recognition/ocr_document_mapper.dart';
 import 'package:baseer/features/ocr/recognition/text_engine.dart';
 import 'package:flutter_test/flutter_test.dart';
 
-
-
 RawTextBlock raw(String text, {List<String> languages = const ['en']}) =>
     RawTextBlock(
       text: text,

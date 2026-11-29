@@ -3,8 +3,6 @@ import 'package:baseer/features/ocr/reading/reading_line.dart';
 import 'package:baseer/features/ocr/reading/reading_lines.dart';
 import 'package:flutter_test/flutter_test.dart';
 
-
-
 OcrBlock block(String text, {String language = 'en', int order = 0}) =>
     OcrBlock(
       text: text,
@@ -27,12 +25,7 @@ void main() {
 
   test('follows the block order and not the list order', () {
     final lines = readingLinesOf(
-      OcrDocument(
-        blocks: [
-          block('second', order: 1),
-          block('first'),
-        ],
-      ),
+      OcrDocument(blocks: [block('second', order: 1), block('first')]),
       fallbackLanguage: 'ar',
     );
     expect(lines.map((line) => line.text), ['first', 'second']);
