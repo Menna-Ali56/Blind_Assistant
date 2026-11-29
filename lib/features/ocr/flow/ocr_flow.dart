@@ -5,6 +5,7 @@ import '../contracts/ocr_recognizer.dart';
 import '../contracts/ocr_session.dart';
 import '../contracts/reading_controller.dart';
 import '../domain/quality/quality_gate.dart';
+import '../domain/quality/quality_issue.dart';
 import '../presentation/advice/quality_announcer.dart';
 import 'captured_image_source.dart';
 import 'ocr_flow_policy.dart';
@@ -70,12 +71,32 @@ class OcrFlow implements OcrSession {
       final verdict = await _gate.check(image);
       if (_cancelled) return;
       final issue = verdict.issue;
+      if (issue == QualityIssue.blurry) {
+        await _inspectLowSharpnessImage(image);
+        continue;
+      }
       if (issue != null) {
         _announcer.announce(issue);
         continue;
       }
       if (await _read(image)) return;
     }
+  }
+
+  /// Low sharpness alone cannot tell a blank page from a blurred document.
+  /// Run OCR as a second check: report no text for an empty result, otherwise
+  /// keep the blurry warning and let the user retake the photo.
+  Future<void> _inspectLowSharpnessImage(CapturedImage image) async {
+    final lane = _guard.lane();
+    if (lane == null) return;
+    _voice.recognizing();
+    final document = await _recognizer.recognizeOrEmpty(image, lane);
+    if (_cancelled) return;
+    if (document.isEmpty) {
+      _announcer.announceFailure(ApiFailure.fromCode(OcrFlowPolicy.noTextCode));
+      return;
+    }
+    _announcer.announce(QualityIssue.blurry);
   }
 
   /// Gives false only when the photo had no text and the user can retake

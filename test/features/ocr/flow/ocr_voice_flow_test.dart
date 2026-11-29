@@ -18,6 +18,7 @@ void main() {
       metrics: [sharp],
       reads: [readableDocument],
     );
+
     final registry = CommandRegistry()
       ..add(OpenOcrCommand(flow: () => h.flow))
       ..add(
@@ -27,17 +28,24 @@ void main() {
           languageCode: _english,
         ),
       );
+
     final router = CommandRouter(
       registry: registry,
       output: h.output,
       supervisor: ErrorSupervisor(),
       languageCode: _english,
     );
+
     router.onCommand(const ParsedCommand(id: 'OPEN_CAMERA_OCR'));
+
     await pumpEventQueue();
+
     expect(h.reading.calls, ['cancel', 'load', 'start']);
+
     router.onCommand(const ParsedCommand(id: OcrCommandIds.pause));
+
     await pumpEventQueue();
+
     expect(h.reading.calls.last, 'pause');
     expect(h.said('paused'), isTrue);
   });
@@ -46,16 +54,20 @@ void main() {
     final h = OcrFlowHarness(
       photos: [photo, photo],
       metrics: [blurry, sharp],
-      reads: [readableDocument],
+      reads: [readableDocument, readableDocument],
     );
+
     final registry = CommandRegistry()..add(OpenOcrCommand(flow: () => h.flow));
+
     CommandRouter(
       registry: registry,
       output: h.output,
       supervisor: ErrorSupervisor(),
       languageCode: _english,
     ).onCommand(const ParsedCommand(id: 'OPEN_CAMERA_OCR'));
+
     await pumpEventQueue();
+
     expect(h.said('not clear'), isTrue);
     expect(h.reading.calls.last, 'start');
   });
