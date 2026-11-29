@@ -16,7 +16,9 @@ void main() {
       metrics: [sharp],
       reads: [readableDocument],
     );
+
     await h.flow.start();
+
     expect(h.reading.calls, ['cancel', 'load', 'start']);
     expect(h.recognizer.lanes, [ExecutionLane.cloud]);
   });
@@ -25,10 +27,12 @@ void main() {
     final h = OcrFlowHarness(
       photos: [photo, photo],
       metrics: [blurry, sharp],
-      reads: [readableDocument],
+      reads: [readableDocument, readableDocument],
     );
+
     await h.flow.start();
     await pumpEventQueue();
+
     expect(h.source.captures, 2);
     expect(h.said('not clear'), isTrue);
     expect(h.reading.calls.last, 'start');
@@ -44,8 +48,10 @@ void main() {
         readableDocument,
       ],
     );
+
     await h.flow.start();
     await pumpEventQueue();
+
     expect(h.source.captures, 3);
     expect(h.said('No text found'), isTrue);
     expect(h.reading.calls.last, 'start');
@@ -53,15 +59,19 @@ void main() {
 
   test('leaving the camera ends the flow silently', () async {
     final h = OcrFlowHarness(photos: [null]);
+
     await h.flow.start();
+
     expect(h.reading.calls, ['cancel']);
     expect(h.failures, isEmpty);
   });
 
   test('offline without a local model never opens the camera', () async {
     final h = OcrFlowHarness(environment: const FakeEnvironment(online: false));
+
     await h.flow.start();
     await pumpEventQueue();
+
     expect(h.source.captures, 0);
     expect(h.failures.single, isA<ExecutionFailure>());
   });
@@ -72,8 +82,10 @@ void main() {
       metrics: [sharp],
       environment: const FakeEnvironment(permissions: {}),
     );
+
     await h.flow.start();
     await pumpEventQueue();
+
     expect(h.source.captures, 1);
     expect(h.failures.single, isA<PermissionFailure>());
     expect(h.recognizer.lanes, isEmpty);
@@ -85,8 +97,10 @@ void main() {
       metrics: [sharp],
       reads: [const OcrException()],
     );
+
     await h.flow.start();
     await pumpEventQueue();
+
     expect(h.failures.single, isA<OcrFailure>());
     expect(h.reading.calls, ['cancel']);
   });
