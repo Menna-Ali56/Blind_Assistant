@@ -26,9 +26,7 @@ class VoiceLabTelemetryCard extends StatelessWidget {
   Widget build(BuildContext context) {
     final inv = inventory;
     final missingFile = inv?.firstMissingFile;
-    final loadText = loadTimeMs == null
-        ? texts.notAvailable
-        : '$loadTimeMs ms';
+    final loadText = loadTimeMs == null ? texts.notAvailable : '$loadTimeMs ms';
     return Semantics(
       container: true,
       liveRegion: true,
@@ -65,8 +63,12 @@ class VoiceLabTelemetryCard extends StatelessWidget {
                 runSpacing: VoiceLabDimens.tinyGap,
                 children: [
                   Text('${texts.loadPrefix}$loadText'),
-                  Text('${texts.rssPrefix}${rss.currentMb.toStringAsFixed(1)} MB'),
-                  Text('${texts.maxRssPrefix}${rss.maxMb.toStringAsFixed(1)} MB'),
+                  Text(
+                    '${texts.rssPrefix}${rss.currentMb.toStringAsFixed(1)} MB',
+                  ),
+                  Text(
+                    '${texts.maxRssPrefix}${rss.maxMb.toStringAsFixed(1)} MB',
+                  ),
                 ],
               ),
               if (inv != null) ...[

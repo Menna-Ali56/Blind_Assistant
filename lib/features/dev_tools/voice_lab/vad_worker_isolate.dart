@@ -25,8 +25,13 @@ Future<void> vadWorkerEntry(VadInitRequest req) async {
       numThreads: 1,
       debug: false,
     );
-    vad = sherpa.VoiceActivityDetector(config: config, bufferSizeInSeconds: VoiceLabVadDefaults.vadBufferSeconds);
-    buffer = sherpa.CircularBuffer(capacity: VoiceLabVadDefaults.vadBufferCapacitySamples);
+    vad = sherpa.VoiceActivityDetector(
+      config: config,
+      bufferSizeInSeconds: VoiceLabVadDefaults.vadBufferSeconds,
+    );
+    buffer = sherpa.CircularBuffer(
+      capacity: VoiceLabVadDefaults.vadBufferCapacitySamples,
+    );
     req.uiPort.send(receivePort.sendPort);
   } catch (error) {
     buffer?.free();
@@ -37,8 +42,11 @@ Future<void> vadWorkerEntry(VadInitRequest req) async {
   }
 
   final activeVad = vad, activeBuffer = buffer;
-  final rolling = RollingAudioBuffer(capacitySamples: VoiceLabVadDefaults.rollingCapacitySamples);
-  const padSamples = (VoiceLabVadDefaults.padMs * VoiceLabVadDefaults.sampleRate) ~/ 1000;
+  final rolling = RollingAudioBuffer(
+    capacitySamples: VoiceLabVadDefaults.rollingCapacitySamples,
+  );
+  const padSamples =
+      (VoiceLabVadDefaults.padMs * VoiceLabVadDefaults.sampleRate) ~/ 1000;
   var lastSpeaking = false;
 
   void drainSegments() {
@@ -47,10 +55,13 @@ Future<void> vadWorkerEntry(VadInitRequest req) async {
       activeVad.pop();
       if (seg.samples.isEmpty) continue;
       final padded = rolling.slicePadded(
-        startSample: seg.start, rawLength: seg.samples.length,
-        padSamples: padSamples, maxSamples: VoiceLabVadDefaults.maxSegmentSamples,
+        startSample: seg.start,
+        rawLength: seg.samples.length,
+        padSamples: padSamples,
+        maxSamples: VoiceLabVadDefaults.maxSegmentSamples,
       );
-      if (padded.isNotEmpty) req.asrPort.send(DecodeSegmentMsg(samples: padded));
+      if (padded.isNotEmpty)
+        req.asrPort.send(DecodeSegmentMsg(samples: padded));
     }
   }
 
@@ -62,18 +73,28 @@ Future<void> vadWorkerEntry(VadInitRequest req) async {
 
   await for (final msg in receivePort) {
     if (msg is ShutdownMsg) {
-      activeBuffer.free(); activeVad.free(); receivePort.close();
+      activeBuffer.free();
+      activeVad.free();
+      receivePort.close();
       msg.ack?.send(null);
       return;
     }
     if (msg is ResetVadMsg) {
-      activeBuffer.reset(); activeVad.reset(); rolling.reset(); updateSpeaking(false);
+      activeBuffer.reset();
+      activeVad.reset();
+      rolling.reset();
+      updateSpeaking(false);
     } else if (msg is FlushVadMsg) {
-      activeVad.flush(); drainSegments(); updateSpeaking(false);
+      activeVad.flush();
+      drainSegments();
+      updateSpeaking(false);
     } else if (msg is AudioSamplesMsg) {
       activeBuffer.push(msg.samples);
       while (activeBuffer.size >= VoiceLabVadDefaults.windowSize) {
-        final chunk = activeBuffer.get(startIndex: activeBuffer.head, n: VoiceLabVadDefaults.windowSize);
+        final chunk = activeBuffer.get(
+          startIndex: activeBuffer.head,
+          n: VoiceLabVadDefaults.windowSize,
+        );
         activeBuffer.pop(VoiceLabVadDefaults.windowSize);
         rolling.push(chunk);
         activeVad.acceptWaveform(chunk);

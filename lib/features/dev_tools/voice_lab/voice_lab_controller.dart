@@ -24,7 +24,10 @@ class VoiceLabController extends ChangeNotifier {
   VoiceLabModelInventory? inventory;
   int? loadTimeMs;
   VoiceLabRssSnapshot rss = VoiceLabRssSnapshot.now();
-  bool loading = true, speaking = false, micDenied = false, micPermanent = false;
+  bool loading = true,
+      speaking = false,
+      micDenied = false,
+      micPermanent = false;
   String? statusOverride, errorDetail;
   final List<VoiceLabTranscriptEntry> entries = [];
 
@@ -42,14 +45,18 @@ class VoiceLabController extends ChangeNotifier {
 
   Future<bool> checkMic(bool request) async {
     var status = await Permission.microphone.status;
-    if (!status.isGranted && request) status = await Permission.microphone.request();
+    if (!status.isGranted && request)
+      status = await Permission.microphone.request();
     micDenied = !status.isGranted;
     micPermanent = status.isPermanentlyDenied;
     notifyListeners();
     return status.isGranted;
   }
 
-  Future<void> _loadModel(VoiceLabModelInventory inv, VoiceLabTexts texts) async {
+  Future<void> _loadModel(
+    VoiceLabModelInventory inv,
+    VoiceLabTexts texts,
+  ) async {
     final missing = inv.firstMissingFile;
     if (missing != null) {
       loadTimeMs = null;
@@ -60,7 +67,11 @@ class VoiceLabController extends ChangeNotifier {
     statusOverride = texts.loadingModel;
     notifyListeners();
     try {
-      await _pipeline.loadModel(modelPath: inv.asrModelPath, tokensPath: inv.asrTokensPath, sileroVadPath: inv.sileroVadPath);
+      await _pipeline.loadModel(
+        modelPath: inv.asrModelPath,
+        tokensPath: inv.asrTokensPath,
+        sileroVadPath: inv.sileroVadPath,
+      );
       loading = false;
       statusOverride = texts.readyStatus;
       rss = VoiceLabRssSnapshot.now();
@@ -85,15 +96,44 @@ class VoiceLabController extends ChangeNotifier {
     }
   }
 
-  void _onModelLoaded(int ms) { loadTimeMs = ms; rss = VoiceLabRssSnapshot.now(); notifyListeners(); }
-  void _onSpeechChanged(bool sp) { speaking = sp; notifyListeners(); }
-  void _setError(String err) { errorDetail = err; rss = VoiceLabRssSnapshot.now(); notifyListeners(); }
-  void _onDecoded(SegmentDecodedMsg seg) {
+  void _onModelLoaded(int ms) {
+    loadTimeMs = ms;
     rss = VoiceLabRssSnapshot.now();
-    final rtf = seg.durationSec > 0 ? (seg.decodeMs / 1000.0) / seg.durationSec : 0.0;
-    entries.insert(0, VoiceLabTranscriptEntry(timestamp: DateTime.now(), text: seg.text, durationSec: seg.durationSec, decodeMs: seg.decodeMs, rtf: rtf));
     notifyListeners();
   }
+
+  void _onSpeechChanged(bool sp) {
+    speaking = sp;
+    notifyListeners();
+  }
+
+  void _setError(String err) {
+    errorDetail = err;
+    rss = VoiceLabRssSnapshot.now();
+    notifyListeners();
+  }
+
+  void _onDecoded(SegmentDecodedMsg seg) {
+    rss = VoiceLabRssSnapshot.now();
+    final rtf = seg.durationSec > 0
+        ? (seg.decodeMs / 1000.0) / seg.durationSec
+        : 0.0;
+    entries.insert(
+      0,
+      VoiceLabTranscriptEntry(
+        timestamp: DateTime.now(),
+        text: seg.text,
+        durationSec: seg.durationSec,
+        decodeMs: seg.decodeMs,
+        rtf: rtf,
+      ),
+    );
+    notifyListeners();
+  }
+
   @override
-  void dispose() { unawaited(_pipeline.dispose()); super.dispose(); }
+  void dispose() {
+    unawaited(_pipeline.dispose());
+    super.dispose();
+  }
 }

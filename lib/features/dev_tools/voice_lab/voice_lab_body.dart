@@ -81,10 +81,8 @@ class VoiceLabBody extends StatelessWidget {
                     itemCount: entries.length,
                     separatorBuilder: (_, _) =>
                         const SizedBox(height: VoiceLabDimens.gap),
-                    itemBuilder: (_, i) => VoiceLabTranscriptTile(
-                      texts: texts,
-                      entry: entries[i],
-                    ),
+                    itemBuilder: (_, i) =>
+                        VoiceLabTranscriptTile(texts: texts, entry: entries[i]),
                   ),
           ),
         ],

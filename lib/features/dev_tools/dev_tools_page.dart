@@ -26,18 +26,19 @@ class DevToolsPage extends StatelessWidget {
         padding: AppDimens.pagePadding,
         children: [
           Card(
-            child: ListTile(
-              minVerticalPadding: AppDimens.itemGap,
-              leading: const Icon(Icons.graphic_eq),
-              title: Text(texts.voiceLabTitle),
-              subtitle: Text(texts.voiceLabSubtitle),
-              trailing: const Icon(Icons.chevron_right),
-              onTap: () => context.push(DevToolsConstants.voiceLabPath),
-            ).asButton(
-              label: texts.voiceLabTitle,
-              hint: texts.voiceLabHint,
-              onTap: () => context.push(DevToolsConstants.voiceLabPath),
-            ),
+            child:
+                ListTile(
+                  minVerticalPadding: AppDimens.itemGap,
+                  leading: const Icon(Icons.graphic_eq),
+                  title: Text(texts.voiceLabTitle),
+                  subtitle: Text(texts.voiceLabSubtitle),
+                  trailing: const Icon(Icons.chevron_right),
+                  onTap: () => context.push(DevToolsConstants.voiceLabPath),
+                ).asButton(
+                  label: texts.voiceLabTitle,
+                  hint: texts.voiceLabHint,
+                  onTap: () => context.push(DevToolsConstants.voiceLabPath),
+                ),
           ),
         ],
       ),

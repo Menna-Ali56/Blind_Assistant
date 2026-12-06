@@ -14,7 +14,9 @@ class SettingsDevToolsSection extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final texts = devToolsTextsFor(Localizations.localeOf(context).languageCode);
+    final texts = devToolsTextsFor(
+      Localizations.localeOf(context).languageCode,
+    );
     return SettingsSectionCard(
       label: texts.settingsSectionLabel,
       rows: [

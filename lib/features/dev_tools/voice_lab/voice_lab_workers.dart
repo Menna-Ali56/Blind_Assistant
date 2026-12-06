@@ -87,7 +87,10 @@ class VoiceLabWorkers {
     if (port != null) {
       final ack = ReceivePort();
       port.send(ShutdownMsg(ack.sendPort));
-      await ack.first.timeout(const Duration(seconds: 2), onTimeout: () => null);
+      await ack.first.timeout(
+        const Duration(seconds: 2),
+        onTimeout: () => null,
+      );
       ack.close();
     }
     iso?.kill(priority: Isolate.beforeNextEvent);

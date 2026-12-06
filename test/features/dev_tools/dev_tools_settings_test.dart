@@ -18,7 +18,10 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:go_router/go_router.dart';
 
-Future<void> _pumpSettings(WidgetTester tester, {required bool showDevTools}) async {
+Future<void> _pumpSettings(
+  WidgetTester tester, {
+  required bool showDevTools,
+}) async {
   tester.view.physicalSize = const Size(800, 1800);
   tester.view.devicePixelRatio = 1;
   addTearDown(tester.view.reset);
@@ -26,41 +29,64 @@ Future<void> _pumpSettings(WidgetTester tester, {required bool showDevTools}) as
   final repo = SettingsRepositoryImpl(InMemorySecureStore());
   final supervisor = ErrorSupervisor();
   final cubit = SettingsCubit(
-    loadSettings: LoadSettings(repo), saveSettings: SaveSettings(repo),
-    deleteUserData: DeleteUserData(repo), supervisor: supervisor,
+    loadSettings: LoadSettings(repo),
+    saveSettings: SaveSettings(repo),
+    deleteUserData: DeleteUserData(repo),
+    supervisor: supervisor,
   );
   final consent = ConsentCubit(
     repository: ConsentRepositoryImpl(InMemorySecureStore()),
-    granted: GrantedConsent(), output: OutputCoordinator(const SilentOutputChannel()),
+    granted: GrantedConsent(),
+    output: OutputCoordinator(const SilentOutputChannel()),
     languageCode: () => 'en',
   );
-  addTearDown(() async { await cubit.close(); await consent.close(); await supervisor.dispose(); });
+  addTearDown(() async {
+    await cubit.close();
+    await consent.close();
+    await supervisor.dispose();
+  });
   await cubit.load();
   await consent.load();
 
-  await tester.pumpWidget(MaterialApp(home: MultiBlocProvider(
-    providers: [BlocProvider.value(value: cubit), BlocProvider.value(value: consent)],
-    child: SettingsPage(showDevTools: showDevTools),
-  )));
+  await tester.pumpWidget(
+    MaterialApp(
+      home: MultiBlocProvider(
+        providers: [
+          BlocProvider.value(value: cubit),
+          BlocProvider.value(value: consent),
+        ],
+        child: SettingsPage(showDevTools: showDevTools),
+      ),
+    ),
+  );
   await tester.pumpAndSettle();
 }
 
 void main() {
-  testWidgets('developer tools row in settings is hidden when disabled', (tester) async {
+  testWidgets('developer tools row in settings is hidden when disabled', (
+    tester,
+  ) async {
     await _pumpSettings(tester, showDevTools: false);
     expect(find.text(englishDevToolsTexts.settingsRowTitle), findsNothing);
   });
 
-  testWidgets('developer tools row in settings is shown when enabled', (tester) async {
+  testWidgets('developer tools row in settings is shown when enabled', (
+    tester,
+  ) async {
     await _pumpSettings(tester, showDevTools: true);
     expect(find.text(englishDevToolsTexts.settingsRowTitle), findsOneWidget);
   });
 
   testWidgets('DevToolsPage lists Voice lab and opens route', (tester) async {
-    final router = GoRouter(routes: [
-      GoRoute(path: '/', builder: (_, _) => const DevToolsPage()),
-      GoRoute(path: DevToolsConstants.voiceLabPath, builder: (_, _) => const Scaffold(body: Text('voice lab route'))),
-    ]);
+    final router = GoRouter(
+      routes: [
+        GoRoute(path: '/', builder: (_, _) => const DevToolsPage()),
+        GoRoute(
+          path: DevToolsConstants.voiceLabPath,
+          builder: (_, _) => const Scaffold(body: Text('voice lab route')),
+        ),
+      ],
+    );
     addTearDown(router.dispose);
 
     await tester.pumpWidget(MaterialApp.router(routerConfig: router));

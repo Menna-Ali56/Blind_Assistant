@@ -59,8 +59,9 @@ class VoiceLabTexts {
   final String resultSemanticsTemplate;
   final String telemetrySemanticsTemplate;
 
-  String missingFileMessage(String file, String folder) =>
-      missingFileTemplate.replaceAll('{file}', file).replaceAll('{folder}', folder);
+  String missingFileMessage(String file, String folder) => missingFileTemplate
+      .replaceAll('{file}', file)
+      .replaceAll('{folder}', folder);
 
   String modelLoadError(String error) => '$modelLoadErrorPrefix$error';
 
