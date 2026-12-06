@@ -1,26 +1,29 @@
 import '../../../../core/errors/exceptions/model_exception.dart';
 import '../../../../core/errors/exceptions/ocr_exception.dart';
 import '../../../../core/errors/failures/api_failure.dart';
+import '../../../../core/errors/failures/cancelled_failure.dart';
 import '../../../../core/errors/failures/failure.dart';
 import '../../../../core/errors/handlers/error_handler.dart';
 import '../../../../core/execution/execution.dart';
 import '../../../../core/network/image_payload_encoder.dart';
 import '../../../camera/domain/entities/captured_image.dart';
+import '../../contracts/cancellable_ocr_recognizer.dart';
 import '../../contracts/ocr_document.dart';
 import '../../contracts/ocr_recognizer.dart';
+import 'async_ocr_reader.dart';
 import 'ocr_api.dart';
 import 'ocr_constants.dart';
 import 'ocr_document_mapper.dart';
 
-/// Sends captured document images to the cloud OCR endpoint
-class CloudOcrRecognizer implements OcrRecognizer {
+class CloudOcrRecognizer implements OcrRecognizer, CancellableOcrRecognizer {
   const CloudOcrRecognizer({
     required ExecutionRouter router,
     required ImagePayloadEncoder encoder,
     required OcrApi api,
     required ErrorHandler errors,
     required String Function() languageCode,
-  }) : this._init(router, encoder, api, errors, languageCode);
+    AsyncOcrReader? asyncReader,
+  }) : this._init(router, encoder, api, errors, languageCode, asyncReader);
 
   const CloudOcrRecognizer._init(
     this._router,
@@ -28,6 +31,7 @@ class CloudOcrRecognizer implements OcrRecognizer {
     this._api,
     this._errors,
     this._languageCode,
+    this._asyncReader,
   );
 
   final ExecutionRouter _router;
@@ -35,6 +39,10 @@ class CloudOcrRecognizer implements OcrRecognizer {
   final OcrApi _api;
   final ErrorHandler _errors;
   final String Function() _languageCode;
+  final AsyncOcrReader? _asyncReader;
+
+  @override
+  void cancel() => _asyncReader?.cancel();
 
   @override
   Future<OcrDocument> recognize(
@@ -50,14 +58,17 @@ class CloudOcrRecognizer implements OcrRecognizer {
       onSuccess: (value) => value,
       onFailure: (failure) => throw failure,
     );
+    final reader = _asyncReader;
     final result = await _errors.guard(
-      () => _api.read(dataUri),
+      () => reader == null ? _api.read(dataUri) : reader.read(dataUri),
       context: OcrCloudConstants.logContext,
     );
     return result.fold(
       onSuccess: (ocr) =>
           OcrDocumentMapper.fromResult(ocr, languageCode: _languageCode()),
-      onFailure: (failure) => throw _mapFailure(failure),
+      onFailure: (failure) => failure is CancelledFailure
+          ? const OcrDocument()
+          : throw _mapFailure(failure),
     );
   }
 

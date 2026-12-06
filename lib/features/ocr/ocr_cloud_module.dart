@@ -6,7 +6,9 @@ import '../../core/errors/handlers/error_handler.dart';
 import '../../core/execution/execution_router.dart';
 import '../../core/network/image_payload_encoder.dart';
 import '../../core/output/output_module.dart';
+import '../../core/remote_tasks/remote_task_poller.dart';
 import 'contracts/ocr_recognizer.dart';
+import 'data/remote/async_ocr_reader.dart';
 import 'data/remote/cloud_ocr_recognizer.dart';
 import 'data/remote/ocr_api.dart';
 import 'data/remote/routed_ocr_recognizer.dart';
@@ -30,6 +32,12 @@ class OcrCloudModule implements DiModule {
           api: locator<OcrApi>(),
           errors: locator<ErrorHandler>(),
           languageCode: languageCode,
+          asyncReader: locator.isRegistered<RemoteTaskPoller>()
+              ? AsyncOcrReader(
+                  api: locator<OcrApi>(),
+                  poller: locator<RemoteTaskPoller>(),
+                )
+              : null,
         ),
       );
     }

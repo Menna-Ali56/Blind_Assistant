@@ -1,6 +1,8 @@
 export 'auth_api.dart';
 export 'auth_interceptor.dart';
 export 'auth_module.dart';
+export 'logout.dart';
+export 'logout_api.dart';
 export 'backend_auth_module.dart';
 export 'backend_session.dart';
 export 'session_provider.dart';

@@ -1,6 +1,7 @@
 import '../../../core/errors/failures/api_failure.dart';
 import '../../../core/errors/supervisors/error_supervisor.dart';
 import '../../camera/domain/entities/captured_image.dart';
+import '../contracts/cancellable_ocr_recognizer.dart';
 import '../contracts/ocr_recognizer.dart';
 import '../contracts/ocr_session.dart';
 import '../contracts/reading_controller.dart';
@@ -43,7 +44,13 @@ class OcrFlow implements OcrSession {
   bool get isRunning => _running;
 
   @override
-  void cancel() => _cancelled = _running;
+  void cancel() {
+    _cancelled = _running;
+    final Object recognizer = _recognizer;
+    if (_running && recognizer is CancellableOcrRecognizer) {
+      recognizer.cancel();
+    }
+  }
 
   Future<void> start() async {
     if (_running) return;

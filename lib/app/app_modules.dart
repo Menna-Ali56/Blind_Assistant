@@ -8,6 +8,7 @@ import '../core/feedback/feedback_module.dart';
 import '../core/network/network_module.dart';
 import '../core/network/server_address_module.dart';
 import '../core/output/output_module.dart';
+import '../core/remote_tasks/remote_tasks_module.dart';
 import '../core/storage/storage_module.dart';
 import '../core/tasks/tasks_module.dart';
 
@@ -52,6 +53,7 @@ const List<DiModule> appModules = [
   BackendAuthModule(),
   AuthModule(),
   NetworkModule(),
+  RemoteTasksModule(),
   StorageModule(),
   ThemeModule(),
   PermissionsModule(),

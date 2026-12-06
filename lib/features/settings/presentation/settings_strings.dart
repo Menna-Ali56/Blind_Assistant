@@ -26,6 +26,9 @@ class SettingsStrings {
   String get imageUpload => _s('imageUpload');
   String get audioUpload => _s('audioUpload');
   String get locationShare => _s('locationShare');
+  String get logout => _s('logout');
+  String get logoutValue => _s('logoutValue');
+  String get logoutHint => _s('logoutHint');
   String get deleteData => _s('deleteData');
   String get deleteValue => _s('deleteValue');
   String get changeHint => _s('changeHint');
@@ -72,6 +75,9 @@ class SettingsStrings {
     'imageUpload': 'إرسال الصور',
     'audioUpload': 'إرسال الصوت',
     'locationShare': 'مشاركة الموقع',
+    'logout': 'تسجيل الخروج',
+    'logoutValue': 'نقرتان',
+    'logoutHint': 'انقر مرتين لتسجيل الخروج',
     'deleteData': 'حذف بياناتي',
     'deleteValue': 'نقرتان',
     'changeHint': 'انقر مرتين للتغيير',
@@ -112,6 +118,9 @@ class SettingsStrings {
     'imageUpload': 'Send photos',
     'audioUpload': 'Send audio',
     'locationShare': 'Share location',
+    'logout': 'Log out',
+    'logoutValue': 'Double tap',
+    'logoutHint': 'Double tap to log out',
     'deleteData': 'Delete my data',
     'deleteValue': 'Double tap',
     'changeHint': 'Double tap to change',
