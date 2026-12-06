@@ -1,0 +1,21 @@
+abstract final class ApiPaths {
+  static const String health = '/health';
+  static const String guestAuth = '/auth/guest';
+  static const String refreshAuth = '/auth/refresh';
+  static const String consents = '/users/me/consents';
+  static const String preferences = '/users/me/preferences';
+  static const String transcribe = '/voice/transcribe';
+  static const String voiceCommand = '/voice/command';
+  static const String deletionRequests = '/deletion/requests';
+  static const String ocrRead = '/ocr/read';
+  static const String visionDescribe = '/vision/describe';
+  static const String visionCurrency = '/vision/currency';
+  static const String visionColor = '/vision/color';
+  static const String visionTrafficSigns = '/vision/traffic-signs';
+  static const String visionFaceExpression = '/vision/face-expression';
+  static const String visionObstacles = '/vision/obstacles';
+  static const String navigationDestinations = '/navigation/destinations';
+  static const String navigationRoute = '/navigation/route';
+
+  static String deletionStatus(String id) => '$deletionRequests/$id';
+}

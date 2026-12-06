@@ -11,9 +11,9 @@ class RequestIdsInterceptor extends Interceptor {
   @override
   void onRequest(RequestOptions options, RequestInterceptorHandler handler) {
     final given = options.extra[ApiHeaders.clientTaskIdExtra];
-    options.headers[ApiHeaders.clientTaskId] = given is String
-        ? given
-        : _ids.next();
+    final id = given is String ? given : _ids.next();
+    options.headers[ApiHeaders.clientTaskId] = id;
+    options.headers[ApiHeaders.correlationId] = id;
     handler.next(options);
   }
 }
