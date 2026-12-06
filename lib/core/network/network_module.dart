@@ -1,6 +1,7 @@
 import 'package:dio/dio.dart';
 import 'package:get_it/get_it.dart';
 
+import '../auth/auth_interceptor.dart';
 import '../di/di_module.dart';
 import '../tasks/task_id_generator.dart';
 import 'api_client.dart';
@@ -25,6 +26,10 @@ class NetworkModule implements DiModule {
           baseUrl: address?.apiBaseUrl ?? ApiConfig.apiBaseUrl,
           ids: locator<TaskIdGenerator>(),
           serverAddress: address,
+          extra: [
+            if (locator.isRegistered<AuthInterceptor>())
+              locator<AuthInterceptor>(),
+          ],
         );
       });
     }

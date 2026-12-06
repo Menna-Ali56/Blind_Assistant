@@ -11,6 +11,7 @@ void main() {
     final session = locator<SessionProvider>();
     expect(session, isA<NoSession>());
     expect(await session.accessToken(), isNull);
+    expect(await session.renew(), isFalse);
     expect(await session.newSessions.isEmpty, isTrue);
   });
 }
