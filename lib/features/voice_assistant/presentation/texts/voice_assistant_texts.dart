@@ -1,6 +1,7 @@
 class VoiceAssistantTexts {
   const VoiceAssistantTexts({
     required this.notUnderstood,
+    required this.featureNotReady,
     required this.eyebrow,
     required this.pageTitle,
     required this.greeting,
@@ -27,6 +28,7 @@ class VoiceAssistantTexts {
   });
 
   final String notUnderstood;
+  final String featureNotReady;
   final String eyebrow;
   final String pageTitle;
   final String greeting;
