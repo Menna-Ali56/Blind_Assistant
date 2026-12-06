@@ -8,6 +8,7 @@ import '../../core/network/server_health_client.dart';
 import '../../core/output/output.dart';
 import '../../core/storage/secure_store.dart';
 import '../theme/presentation/cubit/theme_cubit.dart';
+import 'data/remote/deletion_coordinator.dart';
 import 'data/repositories/settings_repository_impl.dart';
 import 'domain/repositories/account_deletion_remote.dart';
 import 'domain/repositories/preferences_remote.dart';
@@ -69,6 +70,12 @@ class SettingsModule implements DiModule {
               ? l<OutputCoordinator>()
               : null,
           languageCode: languageCode,
+          onAfterDelete: () => l.isRegistered<DeletionCoordinator>()
+              ? l<DeletionCoordinator>().finalizeAfterDelete()
+              : Future<void>.value(),
+          onDeleteFailed: () => l.isRegistered<DeletionCoordinator>()
+              ? l<DeletionCoordinator>().notifyIfOfflinePending()
+              : Future<void>.value(),
           effects: [
             ThemeSettingsEffect(l<ThemeCubit>()),
             PreferencesSyncEffect(l<PreferencesRemote>()),
