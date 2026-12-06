@@ -9,35 +9,40 @@ class VoiceCommandResult extends Equatable {
   const VoiceCommandResult({
     required this.userInput,
     required this.detectedIntent,
-    required this.confidence,
     required this.spokenResponse,
-    required this.action,
+    this.confidence,
+    this.action,
+    this.requiresClarification = false,
   });
 
   factory VoiceCommandResult.fromJson(Map<String, dynamic> json) {
     final intent = VoiceIntent.fromCode(
       optionalField<String>(json, 'detectedIntent'),
     );
-    final action = MobileAction.fromCode(
-      optionalField<String>(json, 'actionToTriggerOnMobile'),
-    );
+    final actionCode = optionalField<String>(json, 'actionToTriggerOnMobile');
+    final action = actionCode == null
+        ? null
+        : MobileAction.fromCode(actionCode);
     if (intent == VoiceIntent.unknown || action == MobileAction.unknown) {
       throw const ContractException();
     }
     return VoiceCommandResult(
       userInput: requiredField<String>(json, 'userInput'),
       detectedIntent: intent,
-      confidence: readConfidence(json),
+      confidence: optionalNumber(json, 'confidence'),
       spokenResponse: requiredField<String>(json, 'spokenResponse'),
       action: action,
+      requiresClarification:
+          optionalField<bool>(json, 'requiresClarification') ?? false,
     );
   }
 
   final String userInput;
   final VoiceIntent detectedIntent;
-  final double confidence;
+  final double? confidence;
   final String spokenResponse;
-  final MobileAction action;
+  final MobileAction? action;
+  final bool requiresClarification;
 
   @override
   List<Object?> get props => [
@@ -46,5 +51,6 @@ class VoiceCommandResult extends Equatable {
     confidence,
     spokenResponse,
     action,
+    requiresClarification,
   ];
 }

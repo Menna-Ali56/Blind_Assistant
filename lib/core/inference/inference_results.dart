@@ -10,3 +10,4 @@ export 'scene_description_result.dart';
 export 'traffic_sign_result.dart';
 export 'voice_command_result.dart';
 export 'voice_intent.dart';
+export 'voice_transcribe_result.dart';

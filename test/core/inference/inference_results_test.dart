@@ -8,12 +8,15 @@ import '../network/contract_files.dart';
 final Map<String, Object Function(Map<String, dynamic>)> _parsers = {
   'ocr': OcrResult.fromJson,
   'voice_command': VoiceCommandResult.fromJson,
+  'voice_transcribe': VoiceTranscribeResult.fromJson,
   'scene_description': SceneDescriptionResult.fromJson,
   'currency_recognition': CurrencyResult.fromJson,
   'color_detection': ColorResult.fromJson,
   'traffic_sign_recognition': TrafficSignResult.fromJson,
   'face_expression': FaceExpressionResult.fromJson,
   'obstacle_detection': ObstacleResult.fromJson,
+  'navigation_destinations': (json) => json['data'] as List<dynamic>,
+  'navigation_route': (json) => json['data'] as Map<String, dynamic>,
 };
 
 void main() {

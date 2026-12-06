@@ -30,6 +30,11 @@ const Map<String, String> arabicErrorMessages = {
   'qr_invalid': 'رمز QR غير صالح. جرّب رمزًا آخر.',
   'destination_not_found': 'هذه الوجهة غير مسجلة. اختر وجهة أخرى.',
   'route_failed': 'تعذّر حساب المسار. حاول مرة أخرى.',
+  'consent_required':
+      'أحتاج موافقتك على الخدمات السحابية لتنفيذ الأوامر الصوتية.',
+  'audio_unsupported': 'صيغة التسجيل غير مدعومة. سجّل الأمر مرة أخرى.',
+  'audio_too_large': 'التسجيل طويل جدًا. سجّل أمرًا أقصر.',
+  'speech_not_detected': 'لم أسمع كلامًا واضحًا. حاول مرة أخرى وتحدّث بوضوح.',
   'action_retry': 'حاول مرة أخرى',
   'action_new_capture': 'ابدأ من جديد',
   'action_sign_in': 'تسجيل الدخول',
