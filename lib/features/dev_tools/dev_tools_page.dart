@@ -1,0 +1,46 @@
+import 'package:flutter/material.dart';
+import 'package:go_router/go_router.dart';
+
+import '../../core/accessibility/semantics_extension.dart';
+import '../../core/constants/app_dimens.dart';
+import 'dev_tools_constants.dart';
+import 'texts/dev_tools_texts_lookup.dart';
+
+class DevToolsPage extends StatelessWidget {
+  const DevToolsPage({super.key});
+
+  @override
+  Widget build(BuildContext context) {
+    final lang = Localizations.localeOf(context).languageCode;
+    final texts = devToolsTextsFor(lang);
+    return Scaffold(
+      appBar: AppBar(
+        title: Text(texts.title).asHeader(),
+        leading: IconButton(
+          tooltip: texts.backLabel,
+          icon: const Icon(Icons.arrow_back),
+          onPressed: () => Navigator.of(context).maybePop(),
+        ),
+      ),
+      body: ListView(
+        padding: AppDimens.pagePadding,
+        children: [
+          Card(
+            child: ListTile(
+              minVerticalPadding: AppDimens.itemGap,
+              leading: const Icon(Icons.graphic_eq),
+              title: Text(texts.voiceLabTitle),
+              subtitle: Text(texts.voiceLabSubtitle),
+              trailing: const Icon(Icons.chevron_right),
+              onTap: () => context.push(DevToolsConstants.voiceLabPath),
+            ).asButton(
+              label: texts.voiceLabTitle,
+              hint: texts.voiceLabHint,
+              onTap: () => context.push(DevToolsConstants.voiceLabPath),
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}

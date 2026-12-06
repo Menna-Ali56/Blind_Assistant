@@ -1,3 +1,4 @@
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
@@ -9,7 +10,9 @@ import '../widgets/settings_list.dart';
 import '../widgets/settings_palette.dart';
 
 class SettingsPage extends StatelessWidget {
-  const SettingsPage({super.key});
+  const SettingsPage({super.key, this.showDevTools = kDebugMode});
+
+  final bool showDevTools;
 
   @override
   Widget build(BuildContext context) {
@@ -36,7 +39,11 @@ class SettingsPage extends StatelessWidget {
                 onDone: context.read<SettingsCubit>().acknowledgeDeleted,
               );
             }
-            return SettingsList(strings: strings, settings: state.settings);
+            return SettingsList(
+              strings: strings,
+              settings: state.settings,
+              showDevTools: showDevTools,
+            );
           },
         ),
       ),
