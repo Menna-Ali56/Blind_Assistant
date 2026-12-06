@@ -1,3 +1,4 @@
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
@@ -7,6 +8,7 @@ import '../../domain/entities/app_settings.dart';
 import '../cubit/settings_cubit.dart';
 import '../settings_strings.dart';
 import 'server_address_card.dart';
+import 'settings_dev_tools_section.dart';
 import 'settings_palette.dart';
 import 'settings_preference_sections.dart';
 import 'settings_privacy_section.dart';
@@ -16,10 +18,12 @@ class SettingsList extends StatelessWidget {
     super.key,
     required this.strings,
     required this.settings,
+    this.showDevTools = kDebugMode,
   });
 
   final SettingsStrings strings;
   final AppSettings settings;
+  final bool showDevTools;
 
   @override
   Widget build(BuildContext context) {
@@ -56,6 +60,7 @@ class SettingsList extends StatelessWidget {
         const ServerAddressCard(),
         SettingsPreferenceSections(strings: strings, settings: settings),
         SettingsPrivacySection(strings: strings),
+        if (showDevTools) SettingsDevToolsSection(strings: strings),
       ],
     );
   }

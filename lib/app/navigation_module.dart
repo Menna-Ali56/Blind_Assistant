@@ -1,3 +1,4 @@
+import 'package:flutter/foundation.dart';
 import 'package:get_it/get_it.dart';
 import 'package:go_router/go_router.dart';
 
@@ -8,6 +9,8 @@ import '../core/network/server_address.dart';
 import '../core/output/output_module.dart';
 import '../features/camera_capture/camera_capture.dart';
 import '../features/consent/consent.dart';
+import '../features/dev_tools/dev_tools_constants.dart';
+import '../features/dev_tools/dev_tools_route.dart';
 import '../features/permissions/permissions.dart';
 import '../features/settings/server_address_route.dart';
 import 'app_pages.dart';
@@ -27,6 +30,7 @@ class NavigationModule implements DiModule {
           consentRoute(),
           settingsRoute(),
           cameraCaptureRoute(),
+          if (kDebugMode) devToolsRoute(),
         ],
         redirect: chainRedirects([
           permissionsRedirect(locator<PermissionsCubit>()),
@@ -37,7 +41,12 @@ class NavigationModule implements DiModule {
           if (locator.isRegistered<ServerAddress>())
             serverAddressRedirect(
               locator<ServerAddress>(),
-              skipPaths: const {permissionsPath, consentPath},
+              skipPaths: const {
+                permissionsPath,
+                consentPath,
+                DevToolsConstants.devToolsPath,
+                DevToolsConstants.voiceLabPath,
+              },
               onRedirect: () =>
                   speakServerAddressRequired(languageCode: languageCode),
             ),
