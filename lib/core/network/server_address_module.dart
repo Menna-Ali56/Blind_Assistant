@@ -1,5 +1,6 @@
 import 'package:get_it/get_it.dart';
 
+import '../auth/token_store.dart';
 import '../di/di_module.dart';
 import '../errors/handlers/error_handler.dart';
 import '../storage/secure_store.dart';
@@ -19,6 +20,9 @@ class ServerAddressModule implements DiModule {
         () => ServerAddress(
           locator<SecureStore>(),
           errorHandler: locator<ErrorHandler>(),
+          onAddressChanged: () => locator.isRegistered<TokenStore>()
+              ? locator<TokenStore>().clear()
+              : Future<void>.value(),
         ),
         dispose: (address) => address.dispose(),
       );
