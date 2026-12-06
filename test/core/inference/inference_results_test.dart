@@ -1,6 +1,8 @@
 import 'package:baseer/core/errors/errors.dart';
 import 'package:baseer/core/inference/inference_results.dart';
 import 'package:baseer/core/network/api_envelope.dart';
+import 'package:baseer/features/navigation/domain/entities/navigation_destination.dart';
+import 'package:baseer/features/navigation/domain/entities/navigation_route_result.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 import '../network/contract_files.dart';
@@ -15,8 +17,10 @@ final Map<String, Object Function(Map<String, dynamic>)> _parsers = {
   'traffic_sign_recognition': TrafficSignResult.fromJson,
   'face_expression': FaceExpressionResult.fromJson,
   'obstacle_detection': ObstacleResult.fromJson,
-  'navigation_destinations': (json) => json['data'] as List<dynamic>,
-  'navigation_route': (json) => json['data'] as Map<String, dynamic>,
+  'navigation_destinations': (json) =>
+      parseSuccessList(json, NavigationDestination.fromJson).data,
+  'navigation_route': (json) =>
+      parseSuccess(json, NavigationRouteResult.fromJson).data,
 };
 
 void main() {

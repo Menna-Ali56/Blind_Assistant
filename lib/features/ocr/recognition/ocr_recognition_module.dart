@@ -8,7 +8,7 @@ import 'mlkit_ocr_recognizer.dart';
 import 'mlkit_text_engine.dart';
 import 'text_engine.dart';
 
-/// Must be registered before ExecutionModule, which reads the catalog
+// register this before ExecutionModule because it reads the catalog
 class OcrRecognitionModule implements DiModule {
   const OcrRecognitionModule();
 
@@ -22,8 +22,13 @@ class OcrRecognitionModule implements DiModule {
         MlKitTextEngine.new,
         dispose: (engine) => engine.close(),
       )
-      ..registerLazySingleton<OcrRecognizer>(
+      ..registerLazySingleton<MlKitOcrRecognizer>(
         () => MlKitOcrRecognizer(locator<TextEngine>()),
       );
+    if (!locator.isRegistered<OcrRecognizer>()) {
+      locator.registerLazySingleton<OcrRecognizer>(
+        () => locator<MlKitOcrRecognizer>(),
+      );
+    }
   }
 }

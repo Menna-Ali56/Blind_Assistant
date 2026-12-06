@@ -2,6 +2,7 @@ import 'voice_assistant_texts.dart';
 
 const VoiceAssistantTexts englishVoiceAssistantTexts = VoiceAssistantTexts(
   notUnderstood: 'I did not understand. Please try again.',
+  featureNotReady: 'This feature is not available yet.',
   eyebrow: 'READY WHEN YOU ARE',
   pageTitle: 'Voice assistant',
   greeting: 'Hi! I’m Baseer. How can I help you?',
