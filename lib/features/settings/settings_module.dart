@@ -1,5 +1,6 @@
 import 'package:get_it/get_it.dart';
 
+import '../../core/auth/logout.dart';
 import '../../core/di/cubit_registration.dart';
 import '../../core/di/di_module.dart';
 import '../../core/errors/errors.dart';
@@ -7,6 +8,8 @@ import '../../core/network/server_address.dart';
 import '../../core/network/server_health_client.dart';
 import '../../core/output/output.dart';
 import '../../core/storage/secure_store.dart';
+import '../ocr/contracts/cancellable_ocr_recognizer.dart';
+import '../ocr/contracts/ocr_recognizer.dart';
 import '../theme/presentation/cubit/theme_cubit.dart';
 import 'data/remote/deletion_coordinator.dart';
 import 'data/repositories/settings_repository_impl.dart';
@@ -76,6 +79,14 @@ class SettingsModule implements DiModule {
           onDeleteFailed: () => l.isRegistered<DeletionCoordinator>()
               ? l<DeletionCoordinator>().notifyIfOfflinePending()
               : Future<void>.value(),
+          onLogout: () async {
+            // stop a running cloud read first so the server drops its task
+            if (l.isRegistered<OcrRecognizer>()) {
+              final Object recognizer = l<OcrRecognizer>();
+              if (recognizer is CancellableOcrRecognizer) recognizer.cancel();
+            }
+            if (l.isRegistered<Logout>()) await l<Logout>().call();
+          },
           effects: [
             ThemeSettingsEffect(l<ThemeCubit>()),
             PreferencesSyncEffect(l<PreferencesRemote>()),

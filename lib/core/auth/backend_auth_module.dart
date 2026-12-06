@@ -3,15 +3,19 @@ import 'package:get_it/get_it.dart';
 
 import '../constants/app_languages.dart';
 import '../di/di_module.dart';
+import '../errors/handlers/error_handler.dart';
 import '../network/api_client.dart';
 import '../network/api_config.dart';
 import '../network/server_address.dart';
 import '../output/output_module.dart';
 import '../storage/secure_store.dart';
+import '../tasks/task_controller.dart';
 import '../tasks/task_id_generator.dart';
 import 'auth_api.dart';
 import 'auth_interceptor.dart';
 import 'backend_session.dart';
+import 'logout.dart';
+import 'logout_api.dart';
 import 'session_provider.dart';
 import 'token_store.dart';
 
@@ -55,6 +59,19 @@ class BackendAuthModule implements DiModule {
         () => AuthInterceptor(
           locator<SessionProvider>(),
           (options) => locator<Dio>().fetch<dynamic>(options),
+        ),
+      );
+    }
+    if (!locator.isRegistered<LogoutApi>()) {
+      locator.registerLazySingleton<LogoutApi>(() => LogoutApi(locator<Dio>()));
+    }
+    if (!locator.isRegistered<Logout>()) {
+      locator.registerLazySingleton<Logout>(
+        () => Logout(
+          locator<LogoutApi>(),
+          locator<TokenStore>(),
+          locator<TaskController>(),
+          locator<ErrorHandler>(),
         ),
       );
     }

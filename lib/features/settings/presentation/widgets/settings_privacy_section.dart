@@ -1,7 +1,9 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:go_router/go_router.dart';
 
 import '../../../../core/consent/consent_scope.dart';
+import '../../../../core/navigation/app_destination.dart';
 import '../../../consent/consent.dart';
 import '../cubit/settings_cubit.dart';
 import '../settings_strings.dart';
@@ -23,6 +25,14 @@ class SettingsPrivacySection extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final cubit = context.read<SettingsCubit>();
+    final logoutRow = SettingRow(
+      icon: Icons.logout,
+      label: strings.logout,
+      value: strings.logoutValue,
+      semanticLabel: strings.rowLabel(strings.logout, strings.logoutValue),
+      hint: strings.logoutHint,
+      onTap: () => _logout(context, cubit),
+    );
     final deleteRow = SettingRow(
       icon: Icons.delete_outline,
       label: strings.deleteData,
@@ -36,7 +46,7 @@ class SettingsPrivacySection extends StatelessWidget {
     if (consentCubit == null) {
       return SettingsSectionCard(
         label: strings.sectionPrivacy,
-        rows: [deleteRow],
+        rows: [logoutRow, deleteRow],
       );
     }
     return BlocBuilder<ConsentCubit, ConsentState>(
@@ -58,10 +68,17 @@ class SettingsPrivacySection extends StatelessWidget {
               kind: SettingRowKind.toggle,
               isOn: consentState.allows(item.$1),
             ),
+          logoutRow,
           deleteRow,
         ],
       ),
     );
+  }
+
+  Future<void> _logout(BuildContext context, SettingsCubit cubit) async {
+    await cubit.logout();
+    if (!context.mounted) return;
+    GoRouter.maybeOf(context)?.go(AppDestination.initial.path);
   }
 
   Future<void> _confirmDelete(BuildContext context, SettingsCubit cubit) async {

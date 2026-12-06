@@ -45,8 +45,9 @@ class VoiceLabController extends ChangeNotifier {
 
   Future<bool> checkMic(bool request) async {
     var status = await Permission.microphone.status;
-    if (!status.isGranted && request)
+    if (!status.isGranted && request) {
       status = await Permission.microphone.request();
+    }
     micDenied = !status.isGranted;
     micPermanent = status.isPermanentlyDenied;
     notifyListeners();

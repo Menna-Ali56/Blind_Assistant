@@ -60,8 +60,9 @@ Future<void> vadWorkerEntry(VadInitRequest req) async {
         padSamples: padSamples,
         maxSamples: VoiceLabVadDefaults.maxSegmentSamples,
       );
-      if (padded.isNotEmpty)
+      if (padded.isNotEmpty) {
         req.asrPort.send(DecodeSegmentMsg(samples: padded));
+      }
     }
   }
 

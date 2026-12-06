@@ -26,6 +26,7 @@ Dio buildApiClient({
     if (serverAddress != null) BaseUrlInterceptor(serverAddress),
     RequestIdsInterceptor(ids),
     ...extra,
+
     const ApiErrorInterceptor(),
   ]);
   return dio;

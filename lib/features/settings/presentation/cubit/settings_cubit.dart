@@ -28,6 +28,7 @@ class SettingsCubit extends BaseCubit<SettingsState>
     String Function()? languageCode,
     Future<void> Function()? onAfterDelete,
     Future<void> Function()? onDeleteFailed,
+    Future<void> Function()? onLogout,
   }) : storeRunner = SettingsStoreRunner(
          loadSettings: loadSettings,
          saveSettings: saveSettings,
@@ -43,12 +44,17 @@ class SettingsCubit extends BaseCubit<SettingsState>
          output: output,
          languageCode: languageCode,
        ),
+       _logoutAction = onLogout,
        super(const SettingsState());
 
   @override
   final SettingsStoreRunner storeRunner;
   @override
   final SettingsServerActions serverActions;
+  final Future<void> Function()? _logoutAction;
+
+  /// Ends the session on the server and on this device
+  Future<void> logout() async => _logoutAction?.call();
 
   Future<void> load() async {
     safeEmit(state.copyWith(status: SettingsStatus.loading));

@@ -1,9 +1,10 @@
 import '../../../../core/execution/execution_lane.dart';
 import '../../../camera/domain/entities/captured_image.dart';
+import '../../contracts/cancellable_ocr_recognizer.dart';
 import '../../contracts/ocr_document.dart';
 import '../../contracts/ocr_recognizer.dart';
 
-class RoutedOcrRecognizer implements OcrRecognizer {
+class RoutedOcrRecognizer implements OcrRecognizer, CancellableOcrRecognizer {
   const RoutedOcrRecognizer({
     required OcrRecognizer local,
     required OcrRecognizer cloud,
@@ -13,6 +14,12 @@ class RoutedOcrRecognizer implements OcrRecognizer {
 
   final OcrRecognizer _local;
   final OcrRecognizer _cloud;
+
+  @override
+  void cancel() {
+    final Object cloud = _cloud;
+    if (cloud is CancellableOcrRecognizer) cloud.cancel();
+  }
 
   @override
   Future<OcrDocument> recognize(

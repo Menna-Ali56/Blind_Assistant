@@ -48,5 +48,6 @@ class AuthInterceptor extends Interceptor {
 
   bool _canRetry(DioException err) =>
       err.response?.statusCode == unauthorized &&
-      err.requestOptions.extra[retriedExtra] != true;
+      err.requestOptions.extra[retriedExtra] != true &&
+      err.requestOptions.extra[ApiHeaders.skipRefreshExtra] != true;
 }

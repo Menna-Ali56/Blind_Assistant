@@ -8,6 +8,7 @@ abstract final class ApiPaths {
   static const String voiceCommand = '/voice/command';
   static const String deletionRequests = '/deletion/requests';
   static const String ocrRead = '/ocr/read';
+  static const String authLogout = '/auth/logout';
   static const String visionDescribe = '/vision/describe';
   static const String visionCurrency = '/vision/currency';
   static const String visionColor = '/vision/color';
@@ -18,4 +19,11 @@ abstract final class ApiPaths {
   static const String navigationRoute = '/navigation/route';
 
   static String deletionStatus(String id) => '$deletionRequests/$id';
+
+  static String task(String id) => '/tasks/$id';
+  static String taskCancel(String id) => '/tasks/$id/cancel';
+}
+
+abstract final class ApiQuery {
+  static const String asyncKey = 'async';
 }
