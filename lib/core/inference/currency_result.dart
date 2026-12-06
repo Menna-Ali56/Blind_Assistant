@@ -12,7 +12,7 @@ class CurrencyResult extends Equatable {
   });
 
   factory CurrencyResult.fromJson(Map<String, dynamic> json) => CurrencyResult(
-    denomination: requiredField<int>(json, 'denomination'),
+    denomination: requiredField<num>(json, 'denomination').toInt(),
     currency: requiredField<String>(json, 'currency'),
     spokenAnnouncement: requiredField<String>(json, 'spokenAnnouncement'),
     condition: requiredField<String>(json, 'condition'),

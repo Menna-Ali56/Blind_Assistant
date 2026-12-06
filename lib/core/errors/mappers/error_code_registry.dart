@@ -37,6 +37,10 @@ abstract final class ErrorCodeRegistry {
     'ERR_INVALID_QR_CODE': ErrorRule('qr_invalid', _fresh),
     'ERR_DESTINATION_NOT_FOUND': ErrorRule('destination_not_found', _none),
     'ERR_ROUTE_CALCULATION_FAILED': ErrorRule('route_failed', _same),
+    'ERR_CONSENT_REQUIRED': ErrorRule('consent_required', _none),
+    'ERR_UNSUPPORTED_AUDIO_FORMAT': ErrorRule('audio_unsupported', _fresh),
+    'ERR_AUDIO_TOO_LARGE': ErrorRule('audio_too_large', _fresh),
+    'ERR_NO_SPEECH_DETECTED': ErrorRule('speech_not_detected', _fresh),
   };
 
   static const ErrorRule unknown = ErrorRule(unknownMessageKey, _same);

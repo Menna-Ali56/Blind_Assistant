@@ -38,6 +38,12 @@ const Map<String, String> englishErrorMessages = {
   'destination_not_found':
       'This destination is not registered. Choose another one.',
   'route_failed': 'The route could not be calculated. Please try again.',
+  'consent_required':
+      'I need your consent to use cloud services for voice commands.',
+  'audio_unsupported': 'This recording format is not supported. Record again.',
+  'audio_too_large': 'The recording is too long. Record a shorter command.',
+  'speech_not_detected':
+      'I could not hear clear speech. Please try again and speak clearly.',
   'action_retry': AppStrings.retryLabel,
   'action_new_capture': 'Start again',
   'action_sign_in': 'Sign in',

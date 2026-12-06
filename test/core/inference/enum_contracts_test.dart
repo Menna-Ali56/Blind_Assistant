@@ -22,6 +22,13 @@ void main() {
     expect(codes(MobileAction.values), contract['MobileAction']);
     expect(codes(FacialExpression.values), contract['FacialExpression']);
     expect(codes(HapticPattern.values), contract['HapticPattern']);
+    expect(contract['VoiceIntentDeprecated'], isTrue);
+    expect(contract['LocalVoiceIntent'], hasLength(19));
+    expect(contract['VoiceDecisionStatus'], hasLength(6));
+    expect(
+      (contract['VoiceIntentMapping'] as Map).keys,
+      contract['VoiceIntent'],
+    );
   });
 
   test('unknown voice intent is not silent', () {
