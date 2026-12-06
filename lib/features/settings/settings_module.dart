@@ -3,6 +3,9 @@ import 'package:get_it/get_it.dart';
 import '../../core/di/cubit_registration.dart';
 import '../../core/di/di_module.dart';
 import '../../core/errors/errors.dart';
+import '../../core/network/server_address.dart';
+import '../../core/network/server_health_client.dart';
+import '../../core/output/output.dart';
 import '../../core/storage/secure_store.dart';
 import '../theme/presentation/cubit/theme_cubit.dart';
 import 'data/repositories/settings_repository_impl.dart';
@@ -17,7 +20,9 @@ import 'presentation/effects/preferences_sync_effect.dart';
 import 'presentation/effects/theme_settings_effect.dart';
 
 class SettingsModule implements DiModule {
-  const SettingsModule();
+  const SettingsModule({this.languageCode = defaultLanguageCode});
+
+  final String Function() languageCode;
 
   @override
   void register(GetIt locator) {
@@ -54,6 +59,16 @@ class SettingsModule implements DiModule {
           saveSettings: l<SaveSettings>(),
           deleteUserData: l<DeleteUserData>(),
           supervisor: l<ErrorSupervisor>(),
+          serverAddress: l.isRegistered<ServerAddress>()
+              ? l<ServerAddress>()
+              : null,
+          healthClient: l.isRegistered<ServerHealthClient>()
+              ? l<ServerHealthClient>()
+              : null,
+          output: l.isRegistered<OutputCoordinator>()
+              ? l<OutputCoordinator>()
+              : null,
+          languageCode: languageCode,
           effects: [
             ThemeSettingsEffect(l<ThemeCubit>()),
             PreferencesSyncEffect(l<PreferencesRemote>()),

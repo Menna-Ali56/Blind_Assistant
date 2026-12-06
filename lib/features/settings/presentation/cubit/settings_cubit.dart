@@ -1,140 +1,83 @@
 import '../../../../core/cubit/base_cubit.dart';
 import '../../../../core/errors/errors.dart';
+import '../../../../core/network/server_address.dart';
+import '../../../../core/network/server_health_client.dart';
+import '../../../../core/output/output.dart';
 import '../../domain/entities/app_settings.dart';
 import '../../domain/usecases/delete_user_data.dart';
 import '../../domain/usecases/load_settings.dart';
 import '../../domain/usecases/save_settings.dart';
 import '../effects/settings_effect.dart';
+import 'settings_preference_mixin.dart';
+import 'settings_server_actions.dart';
+import 'settings_server_mixin.dart';
 import 'settings_state.dart';
-import 'text_size_step.dart';
+import 'settings_store_runner.dart';
 
-class SettingsCubit extends BaseCubit<SettingsState> {
+class SettingsCubit extends BaseCubit<SettingsState>
+    with SettingsPreferenceMixin, SettingsServerMixin {
   SettingsCubit({
     required LoadSettings loadSettings,
     required SaveSettings saveSettings,
     required DeleteUserData deleteUserData,
-    required this.supervisor,
+    required ErrorSupervisor supervisor,
     Iterable<SettingsEffect> effects = const [],
-  }) : _load = loadSettings,
-       _save = saveSettings,
-       _delete = deleteUserData,
-       _effects = List.of(effects),
+    ServerAddress? serverAddress,
+    ServerHealthClient? healthClient,
+    OutputCoordinator? output,
+    String Function()? languageCode,
+    Future<void> Function()? onAfterDelete,
+    Future<void> Function()? onDeleteFailed,
+  }) : storeRunner = SettingsStoreRunner(
+         loadSettings: loadSettings,
+         saveSettings: saveSettings,
+         deleteUserData: deleteUserData,
+         supervisor: supervisor,
+         effects: List.of(effects),
+         onAfterDelete: onAfterDelete,
+         onDeleteFailed: onDeleteFailed,
+       ),
+       serverActions = SettingsServerActions.orDefault(
+         address: serverAddress,
+         health: healthClient,
+         output: output,
+         languageCode: languageCode,
+       ),
        super(const SettingsState());
 
-  static const String _source = 'settings';
+  @override
+  final SettingsStoreRunner storeRunner;
+  @override
+  final SettingsServerActions serverActions;
 
-  final LoadSettings _load;
-  final SaveSettings _save;
-  final DeleteUserData _delete;
-  final ErrorSupervisor supervisor;
-  final List<SettingsEffect> _effects;
-
-  /// Reads the saved settings and applies them.
-  /// A failure keeps the defaults, so the app always starts.
   Future<void> load() async {
     safeEmit(state.copyWith(status: SettingsStatus.loading));
-    final result = await _load();
-
-    var settings = const AppSettings();
-    Failure? failure;
-
-    result.fold(
-      onSuccess: (loaded) => settings = loaded,
-      onFailure: (error) => failure = error,
-    );
-
-    _applyEffects(settings);
-
-    final loadFailure = failure;
-    if (loadFailure != null) {
-      supervisor.reportFailure(loadFailure, source: _source);
-    }
-
+    final (settings, failure) = await storeRunner.load();
+    final address = await serverActions.load();
     safeEmit(
       SettingsState(
         status: SettingsStatus.ready,
         settings: settings,
-        failure: loadFailure,
+        failure: failure,
+        serverAddress: address,
       ),
-    );
-  }
-
-  Future<void> cycleVoiceRate() => _update(
-    (s) => s.copyWith(
-      voiceRate:
-          VoiceRate.values[(s.voiceRate.index + 1) % VoiceRate.values.length],
-    ),
-  );
-
-  Future<void> cycleTextSize() => _update(
-    (s) =>
-        s.copyWith(textScale: TextSizeStep.fromScale(s.textScale).next.scale),
-  );
-
-  Future<void> toggleHighContrast() =>
-      _update((s) => s.copyWith(highContrast: !s.highContrast));
-
-  Future<void> toggleHaptics() =>
-      _update((s) => s.copyWith(haptics: !s.haptics));
-
-  Future<void> toggleWakeWord() =>
-      _update((s) => s.copyWith(wakeWord: !s.wakeWord));
-
-  /// Removes everything stored on the device and goes back to the defaults.
-  Future<void> deleteAllData() async {
-    final result = await _delete();
-
-    result.fold(
-      onSuccess: (_) {
-        const defaults = AppSettings();
-        _applyEffects(defaults);
-
-        safeEmit(
-          state.copyWith(
-            settings: defaults,
-            justDeleted: true,
-            clearFailure: true,
-          ),
-        );
-      },
-      onFailure: (failure) {
-        supervisor.reportFailure(failure, source: _source);
-        safeEmit(state.copyWith(failure: failure));
-      },
     );
   }
 
   void acknowledgeDeleted() => safeEmit(state.copyWith(justDeleted: false));
 
-  /// Changes the screen at once, then saves.
-  /// If saving fails the old value comes back and the problem is reported.
-  Future<void> _update(AppSettings Function(AppSettings current) change) async {
-    final previous = state.settings;
-    final next = change(previous);
-
-    if (next == previous) return;
-
-    _applyEffects(next);
-    safeEmit(state.copyWith(settings: next, clearFailure: true));
-
-    final result = await _save(next);
-
-    result.fold(
-      onSuccess: (_) {},
-      onFailure: (failure) {
-        supervisor.reportFailure(failure, source: _source);
-
-        if (state.settings != next) return;
-
-        _applyEffects(previous);
-        safeEmit(state.copyWith(settings: previous, failure: failure));
-      },
+  Future<void> deleteAllData() async {
+    final failure = await storeRunner.deleteAll();
+    if (failure != null) return safeEmit(state.copyWith(failure: failure));
+    await serverActions.clear();
+    safeEmit(
+      state.copyWith(
+        settings: const AppSettings(),
+        justDeleted: true,
+        clearFailure: true,
+        serverAddress: serverActions.current,
+        clearServerFeedback: true,
+      ),
     );
-  }
-
-  void _applyEffects(AppSettings settings) {
-    for (final effect in _effects) {
-      effect.apply(settings);
-    }
   }
 }

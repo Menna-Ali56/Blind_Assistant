@@ -4,14 +4,18 @@ import 'package:go_router/go_router.dart';
 import '../core/di/di_module.dart';
 import '../core/navigation/redirect_chain.dart';
 import '../core/navigation/router_factory.dart';
+import '../core/network/server_address.dart';
+import '../core/output/output_module.dart';
 import '../features/camera_capture/camera_capture.dart';
 import '../features/consent/consent.dart';
 import '../features/permissions/permissions.dart';
-import '../features/settings/settings_route.dart';
+import '../features/settings/server_address_route.dart';
 import 'app_pages.dart';
 
 class NavigationModule implements DiModule {
-  const NavigationModule();
+  const NavigationModule({this.languageCode = defaultLanguageCode});
+
+  final String Function() languageCode;
 
   @override
   void register(GetIt locator) {
@@ -30,6 +34,13 @@ class NavigationModule implements DiModule {
             locator<ConsentCubit>(),
             skipPaths: const {permissionsPath},
           ),
+          if (locator.isRegistered<ServerAddress>())
+            serverAddressRedirect(
+              locator<ServerAddress>(),
+              skipPaths: const {permissionsPath, consentPath},
+              onRedirect: () =>
+                  speakServerAddressRequired(languageCode: languageCode),
+            ),
         ]),
       ),
       dispose: (router) => router.dispose(),

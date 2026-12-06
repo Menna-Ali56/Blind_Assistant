@@ -40,3 +40,17 @@ ApiSuccess<T> parseSuccess<T>(
     meta: meta == null ? null : ApiMeta.fromJson(meta),
   );
 }
+
+ApiSuccess<List<T>> parseSuccessList<T>(
+  Object? json,
+  T Function(Map<String, dynamic> item) fromItem,
+) {
+  final body = asJsonMap(json);
+  final rawList = requiredField<List<dynamic>>(body, ApiKeys.data);
+  final meta = optionalField<Map<String, dynamic>>(body, ApiKeys.meta);
+  return ApiSuccess(
+    data: [for (final item in rawList) fromItem(asJsonMap(item))],
+    requestId: optionalField<String>(body, ApiKeys.requestId),
+    meta: meta == null ? null : ApiMeta.fromJson(meta),
+  );
+}
