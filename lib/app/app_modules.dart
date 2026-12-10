@@ -16,6 +16,7 @@ import '../core/tasks/tasks_module.dart';
 import '../features/camera/camera_module.dart';
 import '../features/camera_capture/camera_capture_module.dart';
 import '../features/consent/consent_module.dart';
+import '../features/object_detection/object_detection_module.dart';
 import '../features/ocr/flow/ocr_flow_module.dart';
 import '../features/ocr/ocr_cloud_module.dart';
 import '../features/ocr/quality_gate_module.dart';
@@ -32,6 +33,7 @@ import '../features/voice_assistant/navigation_commands.dart';
 import '../features/voice_assistant/ocr_commands.dart';
 import '../features/voice_assistant/settings_commands/settings_commands.dart';
 import '../features/voice_assistant/spotter_module.dart';
+import '../features/voice_assistant/vision_commands/vision_commands_module.dart';
 import '../features/voice_assistant/voice_assistant_module.dart';
 import '../features/voice_assistant/voice_capture_module.dart';
 import '../features/voice_assistant/voice_cloud_module.dart';
@@ -82,6 +84,8 @@ const List<DiModule> appModules = [
   OcrCloudModule(),
   OcrFlowModule(),
   OcrCommandsModule(),
+  VisionCommandsModule(),
+  ObjectDetectionModule(),
   SafetyModule(),
 
   SherpaModule(),
