@@ -46,6 +46,7 @@ class NavigationModule implements DiModule {
                 consentPath,
                 DevToolsConstants.devToolsPath,
                 DevToolsConstants.voiceLabPath,
+                DevToolsConstants.modelsPath,
               },
               onRedirect: () =>
                   speakServerAddressRequired(languageCode: languageCode),

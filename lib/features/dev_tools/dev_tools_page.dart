@@ -26,6 +26,13 @@ class DevToolsPage extends StatelessWidget {
         padding: AppDimens.pagePadding,
         children: [
           Card(
+            child: ListTile(
+              leading: const Icon(Icons.download),
+              title: Text(lang == 'ar' ? 'تحميل الموديل' : 'Model download'),
+              onTap: () => context.push(DevToolsConstants.modelsPath),
+            ),
+          ),
+          Card(
             child:
                 ListTile(
                   minVerticalPadding: AppDimens.itemGap,

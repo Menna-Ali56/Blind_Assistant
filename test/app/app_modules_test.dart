@@ -2,6 +2,7 @@ import 'package:baseer/app/app_modules.dart';
 import 'package:baseer/core/auth/auth.dart';
 import 'package:baseer/core/di/injector.dart';
 import 'package:baseer/core/execution/execution.dart';
+import 'package:baseer/core/models/model_repository.dart';
 import 'package:baseer/core/network/connectivity_monitor.dart';
 import 'package:baseer/core/network/image_payload_encoder.dart';
 import 'package:baseer/core/output/output.dart';
@@ -44,6 +45,7 @@ void main() {
     expect(locator<OcrRecognizer>(), isA<RoutedOcrRecognizer>());
     expect(locator<ReadingController>(), isA<ReadingController>());
     expect(locator<ImagePayloadEncoder>(), isA<ImagePayloadEncoder>());
+    expect(locator<ModelRepository>(), isA<ModelRepository>());
 
     await locator.reset();
   });
