@@ -5,6 +5,7 @@ import '../core/di/di_module.dart';
 import '../core/errors/errors_module.dart';
 import '../core/execution/execution_module.dart';
 import '../core/feedback/feedback_module.dart';
+import '../core/models/models_module.dart';
 import '../core/network/network_module.dart';
 import '../core/network/server_address_module.dart';
 import '../core/output/output_module.dart';
@@ -53,6 +54,7 @@ const List<DiModule> appModules = [
   BackendAuthModule(),
   AuthModule(),
   NetworkModule(),
+  ModelsModule(),
   RemoteTasksModule(),
   StorageModule(),
   ThemeModule(),
