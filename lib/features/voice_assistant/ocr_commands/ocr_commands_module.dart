@@ -2,6 +2,7 @@ import 'package:get_it/get_it.dart';
 
 import '../../../core/di/di_module.dart';
 import '../../../core/output/output_module.dart';
+import '../../currency/contracts/currency_session.dart';
 import '../../ocr/contracts/ocr_session.dart';
 import '../../ocr/contracts/reading_controller.dart';
 import '../domain/repositories/command_registry.dart';
@@ -17,7 +18,12 @@ class OcrCommandsModule implements DiModule {
     locator<CommandRegistry>().add(
       OcrCommands(
         reading: () => locator<ReadingController>(),
-        cancelFlow: () => locator<OcrSession>().cancel(),
+        cancelFlow: () {
+          locator<OcrSession>().cancel();
+          if (locator.isRegistered<CurrencySession>()) {
+            locator<CurrencySession>().cancel();
+          }
+        },
         languageCode: languageCode,
       ),
     );

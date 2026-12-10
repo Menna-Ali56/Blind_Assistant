@@ -16,6 +16,8 @@ import '../core/tasks/tasks_module.dart';
 import '../features/camera/camera_module.dart';
 import '../features/camera_capture/camera_capture_module.dart';
 import '../features/consent/consent_module.dart';
+import '../features/currency/flow/currency_flow_module.dart';
+import '../features/currency/recognition/currency_recognition_module.dart';
 import '../features/ocr/flow/ocr_flow_module.dart';
 import '../features/ocr/ocr_cloud_module.dart';
 import '../features/ocr/quality_gate_module.dart';
@@ -25,6 +27,7 @@ import '../features/permissions/permissions_module.dart';
 import '../features/settings/data/remote/backend_deletion_module.dart';
 import '../features/settings/settings_module.dart';
 import '../features/theme/theme_module.dart';
+import '../features/vision/vision_cloud_module.dart';
 import '../features/text_to_speech/text_to_speech_module.dart';
 
 import '../features/voice_assistant/data/sherpa_module.dart';
@@ -67,6 +70,7 @@ const List<DiModule> appModules = [
   // register this before ExecutionModule because it reads
   // the local model catalog it provides
   OcrRecognitionModule(),
+  CurrencyRecognitionModule(),
   ExecutionModule(),
   EnvironmentModule(),
   NavigationModule(),
@@ -81,6 +85,8 @@ const List<DiModule> appModules = [
   ReadingModule(),
   OcrCloudModule(),
   OcrFlowModule(),
+  VisionCloudModule(),
+  CurrencyFlowModule(),
   OcrCommandsModule(),
   SafetyModule(),
 
