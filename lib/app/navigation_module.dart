@@ -14,6 +14,7 @@ import '../features/dev_tools/dev_tools_constants.dart';
 import '../features/dev_tools/dev_tools_route.dart';
 import '../features/object_detection/object_detection_route.dart';
 import '../features/permissions/permissions.dart';
+import '../features/scene_description/scene_description_route.dart';
 import '../features/settings/server_address_route.dart';
 import 'app_pages.dart';
 
@@ -33,6 +34,7 @@ class NavigationModule implements DiModule {
           settingsRoute(),
           cameraCaptureRoute(),
           liveDetectionRoute(),
+          sceneDescriptionRoute(),
           currencyResultRoute(),
           if (kDebugMode) devToolsRoute(),
         ],

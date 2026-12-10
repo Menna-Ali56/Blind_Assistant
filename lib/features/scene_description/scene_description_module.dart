@@ -1,0 +1,61 @@
+import 'package:get_it/get_it.dart';
+import 'package:go_router/go_router.dart';
+
+import '../../core/di/cubit_registration.dart';
+import '../../core/di/di_module.dart';
+import '../../core/errors/supervisors/error_supervisor.dart';
+import '../../core/inference/mobile_action.dart';
+import '../../core/output/output.dart';
+import '../ocr/flow/route_image_source.dart';
+import '../vision/data/processors/vision_processors.dart';
+import '../voice_assistant/vision_commands/feature_entries.dart';
+import 'contracts/scene_describer.dart';
+import 'data/cloud_scene_describer.dart';
+import 'data/demo_scene_describer.dart';
+import 'presentation/cubit/scene_description_cubit.dart';
+import 'presentation/scene_description_voice.dart';
+import 'scene_description_route.dart';
+
+// register this after VisionCommandsModule because it adds its screen there.
+// TODO: the demo describer gives fixed answers, so turn it off by default once
+// the backend is ready. Use --dart-define=SCENE_DEMO=false to try the cloud
+class SceneDescriptionModule implements DiModule {
+  const SceneDescriptionModule({
+    this.languageCode = defaultLanguageCode,
+    this.demo = _demoDefault,
+  });
+
+  static const bool _demoDefault = bool.fromEnvironment(
+    'SCENE_DEMO',
+    defaultValue: true,
+  );
+
+  final String Function() languageCode;
+  final bool demo;
+
+  @override
+  void register(GetIt locator) {
+    if (!locator.isRegistered<SceneDescriber>()) {
+      locator.registerLazySingleton<SceneDescriber>(
+        () => demo
+            ? DemoSceneDescriber(languageCode: languageCode)
+            : CloudSceneDescriber(locator<DescribeCloudProcessor>()),
+      );
+    }
+    locator.registerCubit<SceneDescriptionCubit>(
+      (l) => SceneDescriptionCubit(
+        source: RouteImageSource(() => l<GoRouter>()),
+        describer: l<SceneDescriber>(),
+        voice: SceneDescriptionVoice(
+          output: l<OutputCoordinator>(),
+          languageCode: languageCode,
+        ),
+        supervisor: l<ErrorSupervisor>(),
+      ),
+    );
+    locator<FeatureEntries>().add(
+      MobileAction.openCameraDescribe.code,
+      sceneDescriptionPath,
+    );
+  }
+}

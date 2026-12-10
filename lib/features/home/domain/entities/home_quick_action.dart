@@ -6,7 +6,7 @@ import '../../presentation/texts/home_texts.dart';
 enum HomeTone { teal, blue, purple, coral, amber, green }
 
 /// A card that starts a feature directly and does not open a page
-enum HomeFlow { currency }
+enum HomeFlow { currency, sceneDescription }
 
 class HomeQuickAction {
   const HomeQuickAction({
@@ -51,6 +51,15 @@ const List<HomeQuickAction> homeQuickActions = [
     destination: AppDestination.detect,
     flow: HomeFlow.currency,
     hint: HomeTexts.recognizeMoneyHint,
+  ),
+  HomeQuickAction(
+    title: HomeTexts.describeSceneTitle,
+    subtitle: HomeTexts.describeSceneSubtitle,
+    icon: Icons.landscape_outlined,
+    tone: HomeTone.teal,
+    destination: AppDestination.detect,
+    flow: HomeFlow.sceneDescription,
+    hint: HomeTexts.describeSceneHint,
   ),
   HomeQuickAction(
     title: HomeTexts.detectColorsTitle,

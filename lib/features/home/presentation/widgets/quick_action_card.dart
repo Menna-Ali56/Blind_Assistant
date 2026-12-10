@@ -7,6 +7,7 @@ import '../../../../core/accessibility/semantics_extension.dart';
 import '../../../../core/constants/app_dimens.dart';
 import '../../../../core/di/injector.dart';
 import '../../../currency/flow/currency_flow.dart';
+import '../../../scene_description/scene_description_route.dart';
 import '../../domain/entities/home_quick_action.dart';
 import '../texts/home_texts.dart';
 import 'home_palette.dart';
@@ -27,9 +28,12 @@ class QuickActionCard extends StatelessWidget {
         context.go(action.destination.path);
         return;
       }
-      unawaited(switch (flow) {
-        HomeFlow.currency => sl<CurrencyFlow>().start(),
-      });
+      switch (flow) {
+        case HomeFlow.currency:
+          unawaited(sl<CurrencyFlow>().start());
+        case HomeFlow.sceneDescription:
+          unawaited(context.push<void>(sceneDescriptionPath));
+      }
     }
 
     return Material(
