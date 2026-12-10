@@ -6,6 +6,7 @@ import '../../domain/entities/slot_keys.dart';
 import '../../navigation_commands/navigation_command_ids.dart';
 import '../../ocr_commands/ocr_command_keywords.dart';
 import '../../settings_commands/settings_command_ids.dart';
+import '../../vision_commands/vision_command_keywords.dart';
 
 KeywordGroup _g(
   String id,
@@ -140,6 +141,7 @@ abstract final class CommandKeywords {
       const ['indoor', 'indoor navigation'],
     ),
     ...ocrKeywordGroups,
+    ...visionKeywordGroups,
   ];
 
   static final List<String> allIds = table
