@@ -3,6 +3,8 @@ import 'package:go_router/go_router.dart';
 
 import '../../core/accessibility/semantics_extension.dart';
 import '../../core/constants/app_dimens.dart';
+import '../../core/di/injector.dart';
+import '../currency/flow/currency_flow.dart';
 import 'dev_tools_constants.dart';
 import 'texts/dev_tools_texts_lookup.dart';
 
@@ -25,6 +27,17 @@ class DevToolsPage extends StatelessWidget {
       body: ListView(
         padding: AppDimens.pagePadding,
         children: [
+          Card(
+            child: ListTile(
+              leading: const Icon(Icons.payments),
+              title: Text(
+                lang == 'ar'
+                    ? 'تجربة التعرف على العملة'
+                    : 'Try currency recognition',
+              ),
+              onTap: () => sl<CurrencyFlow>().start(),
+            ),
+          ),
           Card(
             child: ListTile(
               leading: const Icon(Icons.download),

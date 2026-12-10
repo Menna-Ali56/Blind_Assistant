@@ -18,6 +18,8 @@ class VisionCommandSpec {
   final bool offlineHint;
 }
 
+// Currency is registered by CurrencyFlowModule (OpenCurrencyCommand),
+// so it must not be listed here or the registry throws "Already registered".
 final List<VisionCommandSpec> visionCommandSpecs = List.unmodifiable([
   const VisionCommandSpec(id: VisionCommandIds.whatInFront),
   VisionCommandSpec(id: MobileAction.openCameraObstacle.code),
@@ -25,9 +27,5 @@ final List<VisionCommandSpec> visionCommandSpecs = List.unmodifiable([
     id: MobileAction.openCameraDescribe.code,
     feature: ExecutionFeature.sceneDescription,
     offlineHint: true,
-  ),
-  VisionCommandSpec(
-    id: MobileAction.openCameraCurrency.code,
-    feature: ExecutionFeature.currency,
   ),
 ]);

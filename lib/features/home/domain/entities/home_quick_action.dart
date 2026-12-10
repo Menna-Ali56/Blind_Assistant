@@ -5,6 +5,9 @@ import '../../presentation/texts/home_texts.dart';
 
 enum HomeTone { teal, blue, purple, coral, amber, green }
 
+/// A card that starts a feature directly and does not open a page
+enum HomeFlow { currency }
+
 class HomeQuickAction {
   const HomeQuickAction({
     required this.title,
@@ -12,6 +15,8 @@ class HomeQuickAction {
     required this.icon,
     required this.tone,
     required this.destination,
+    this.flow,
+    this.hint,
   });
 
   final String title;
@@ -19,6 +24,8 @@ class HomeQuickAction {
   final IconData icon;
   final HomeTone tone;
   final AppDestination destination;
+  final HomeFlow? flow;
+  final String? hint;
 }
 
 const List<HomeQuickAction> homeQuickActions = [
@@ -42,6 +49,8 @@ const List<HomeQuickAction> homeQuickActions = [
     icon: Icons.account_balance_wallet_outlined,
     tone: HomeTone.purple,
     destination: AppDestination.detect,
+    flow: HomeFlow.currency,
+    hint: HomeTexts.recognizeMoneyHint,
   ),
   HomeQuickAction(
     title: HomeTexts.detectColorsTitle,

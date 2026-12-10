@@ -9,6 +9,7 @@ import '../core/network/server_address.dart';
 import '../core/output/output_module.dart';
 import '../features/camera_capture/camera_capture.dart';
 import '../features/consent/consent.dart';
+import '../features/currency/presentation/currency_result_route.dart';
 import '../features/dev_tools/dev_tools_constants.dart';
 import '../features/dev_tools/dev_tools_route.dart';
 import '../features/object_detection/object_detection_route.dart';
@@ -32,6 +33,7 @@ class NavigationModule implements DiModule {
           settingsRoute(),
           cameraCaptureRoute(),
           liveDetectionRoute(),
+          currencyResultRoute(),
           if (kDebugMode) devToolsRoute(),
         ],
         redirect: chainRedirects([

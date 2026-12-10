@@ -48,6 +48,8 @@ abstract final class HomeTexts {
   static const String readTextSubtitle = 'Documents, labels, and signs';
   static const String recognizeMoneyTitle = 'Recognize money';
   static const String recognizeMoneySubtitle = 'Identify notes instantly';
+  static const String recognizeMoneyHint =
+      'Opens the camera and reads the value of the note';
   static const String detectColorsTitle = 'Detect colors';
   static const String detectColorsSubtitle = 'Explore colors around you';
   static const String readExpressionsTitle = 'Expressions';
