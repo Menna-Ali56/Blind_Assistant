@@ -25,6 +25,7 @@ import '../features/ocr/quality_gate_module.dart';
 import '../features/ocr/reading/reading_module.dart';
 import '../features/ocr/recognition/ocr_recognition_module.dart';
 import '../features/permissions/permissions_module.dart';
+import '../features/scene_description/scene_description_module.dart';
 import '../features/settings/data/remote/backend_deletion_module.dart';
 import '../features/settings/settings_module.dart';
 import '../features/theme/theme_module.dart';
@@ -90,6 +91,7 @@ const List<DiModule> appModules = [
   OcrFlowModule(),
   OcrCommandsModule(),
   VisionCommandsModule(),
+  SceneDescriptionModule(),
   ObjectDetectionModule(),
   SafetyModule(),
 

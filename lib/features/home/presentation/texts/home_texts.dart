@@ -50,6 +50,10 @@ abstract final class HomeTexts {
   static const String recognizeMoneySubtitle = 'Identify notes instantly';
   static const String recognizeMoneyHint =
       'Opens the camera and reads the value of the note';
+  static const String describeSceneTitle = 'Describe scene';
+  static const String describeSceneSubtitle = 'Hear what is around you';
+  static const String describeSceneHint =
+      'Opens the camera and describes the scene in a few sentences';
   static const String detectColorsTitle = 'Detect colors';
   static const String detectColorsSubtitle = 'Explore colors around you';
   static const String readExpressionsTitle = 'Expressions';

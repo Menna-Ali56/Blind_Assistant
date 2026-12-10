@@ -5,6 +5,7 @@ import '../../core/accessibility/semantics_extension.dart';
 import '../../core/constants/app_dimens.dart';
 import '../../core/di/injector.dart';
 import '../currency/flow/currency_flow.dart';
+import '../scene_description/scene_description_route.dart';
 import 'dev_tools_constants.dart';
 import 'texts/dev_tools_texts_lookup.dart';
 
@@ -27,6 +28,15 @@ class DevToolsPage extends StatelessWidget {
       body: ListView(
         padding: AppDimens.pagePadding,
         children: [
+          Card(
+            child: ListTile(
+              leading: const Icon(Icons.image_search),
+              title: Text(
+                lang == 'ar' ? 'تجربة وصف المكان' : 'Try scene description',
+              ),
+              onTap: () => context.push(sceneDescriptionPath),
+            ),
+          ),
           Card(
             child: ListTile(
               leading: const Icon(Icons.payments),
