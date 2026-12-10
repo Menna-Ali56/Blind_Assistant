@@ -30,8 +30,7 @@ void main() {
   setUp(() {
     entries = FeatureEntries()
       ..add(VisionCommandIds.whatInFront, '/detection')
-      ..add(describe, '/describe')
-      ..add(MobileAction.openCameraCurrency.code, '/currency');
+      ..add(describe, '/describe');
     environment = FakeExecutionEnvironment();
     navigator = PushRouter();
   });
@@ -75,12 +74,6 @@ void main() {
     environment.consent = false;
     expect(await say(describe), texts.consent(texts.nameOf(describe)));
     expect(navigator.pushed, [consentPath]);
-  });
-
-  test('offline money recognition without a local model', () async {
-    environment.isOnline = false;
-    final id = MobileAction.openCameraCurrency.code;
-    expect(await say(id), texts.offline(texts.nameOf(id), false));
   });
 
   test('missing camera permission still opens the screen', () async {

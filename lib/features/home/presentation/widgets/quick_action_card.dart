@@ -1,8 +1,12 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 
 import '../../../../core/accessibility/semantics_extension.dart';
 import '../../../../core/constants/app_dimens.dart';
+import '../../../../core/di/injector.dart';
+import '../../../currency/flow/currency_flow.dart';
 import '../../domain/entities/home_quick_action.dart';
 import '../texts/home_texts.dart';
 import 'home_palette.dart';
@@ -17,7 +21,16 @@ class QuickActionCard extends StatelessWidget {
     final theme = Theme.of(context);
     final scheme = theme.colorScheme;
     final tone = HomePalette.toneOf(action.tone, scheme);
-    void open() => context.go(action.destination.path);
+    void open() {
+      final flow = action.flow;
+      if (flow == null) {
+        context.go(action.destination.path);
+        return;
+      }
+      unawaited(switch (flow) {
+        HomeFlow.currency => sl<CurrencyFlow>().start(),
+      });
+    }
 
     return Material(
       color: scheme.surfaceContainer,
@@ -90,7 +103,7 @@ class QuickActionCard extends StatelessWidget {
       ),
     ).asButton(
       label: '${action.title}. ${action.subtitle}',
-      hint: action.destination.hint,
+      hint: action.hint ?? action.destination.hint,
       onTap: open,
     );
   }
