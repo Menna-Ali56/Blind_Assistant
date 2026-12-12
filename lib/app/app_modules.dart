@@ -15,10 +15,12 @@ import '../core/tasks/tasks_module.dart';
 
 import '../features/camera/camera_module.dart';
 import '../features/camera_capture/camera_capture_module.dart';
+import '../features/cane_disclaimer/cane_disclaimer_module.dart';
 import '../features/consent/consent_module.dart';
 import '../features/currency/flow/currency_flow_module.dart';
 import '../features/currency/recognition/currency_recognition_module.dart';
 import '../features/object_detection/object_detection_module.dart';
+import '../features/obstacle_warning/obstacle_warning_module.dart';
 import '../features/ocr/flow/ocr_flow_module.dart';
 import '../features/ocr/ocr_cloud_module.dart';
 import '../features/ocr/quality_gate_module.dart';
@@ -69,6 +71,7 @@ const List<DiModule> appModules = [
   CameraCaptureModule(),
   BackendRemotesModule(),
   ConsentModule(),
+  CaneDisclaimerModule(),
 
   // register this before ExecutionModule because it reads
   // the local model catalog it provides
@@ -93,6 +96,7 @@ const List<DiModule> appModules = [
   VisionCommandsModule(),
   SceneDescriptionModule(),
   ObjectDetectionModule(),
+  ObstacleWarningModule(),
   SafetyModule(),
 
   SherpaModule(),

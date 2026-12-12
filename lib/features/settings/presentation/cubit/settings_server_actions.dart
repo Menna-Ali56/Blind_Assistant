@@ -1,5 +1,6 @@
 import 'package:dio/dio.dart';
 
+import '../../../../core/constants/app_languages.dart';
 import '../../../../core/network/server_address.dart';
 import '../../../../core/network/server_address_constants.dart';
 import '../../../../core/network/server_health_client.dart';
@@ -35,7 +36,7 @@ class SettingsServerActions {
     languageCode ?? _defaultLang,
   );
 
-  static String _defaultLang() => 'en';
+  static String _defaultLang() => AppLanguages.english;
   final ServerAddress _address;
   final ServerHealthClient _health;
   final OutputCoordinator? _output;

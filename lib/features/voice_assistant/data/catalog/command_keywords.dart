@@ -1,4 +1,3 @@
-import '../../../../core/inference/mobile_action.dart';
 import '../../../../core/navigation/app_destination.dart';
 import '../../domain/catalog/command_catalog.dart';
 import '../../domain/entities/command_locale.dart';
@@ -7,6 +6,7 @@ import '../../navigation_commands/navigation_command_ids.dart';
 import '../../ocr_commands/ocr_command_keywords.dart';
 import '../../settings_commands/settings_command_ids.dart';
 import '../../vision_commands/vision_command_keywords.dart';
+import 'camera_command_keywords.dart';
 
 KeywordGroup _g(
   String id,
@@ -100,46 +100,7 @@ abstract final class CommandKeywords {
       const ['اقفل كلمة التنبيه'],
       const ['turn off wake word'],
     ),
-    _g(
-      MobileAction.openCameraOcr.code,
-      const ['اقرا', 'اقرا الورقة'],
-      const ['read', 'read document'],
-    ),
-    _g(
-      MobileAction.openCameraCurrency.code,
-      const ['عملة', 'فلوس'],
-      const ['currency', 'money'],
-    ),
-    _g(
-      MobileAction.openCameraDescribe.code,
-      const ['وصف المكان', 'ايه حواليا'],
-      const ['describe scene', 'what is around me'],
-    ),
-    _g(
-      MobileAction.openCameraColor.code,
-      const ['لون', 'ايه اللون'],
-      const ['color', 'what color'],
-    ),
-    _g(
-      MobileAction.openCameraTrafficSign.code,
-      const ['اشارة', 'لافتة'],
-      const ['traffic sign', 'read sign'],
-    ),
-    _g(
-      MobileAction.openCameraObstacle.code,
-      const ['عائق', 'في ايه قدامي'],
-      const ['obstacle', 'what is ahead'],
-    ),
-    _g(
-      MobileAction.openCameraExpression.code,
-      const ['تعبير الوش', 'ملامح'],
-      const ['expression', 'face expression'],
-    ),
-    _g(
-      MobileAction.openCameraQr.code,
-      const ['جوه المبنى', 'ملاحة داخلية'],
-      const ['indoor', 'indoor navigation'],
-    ),
+    ...cameraCommandKeywordGroups,
     ...ocrKeywordGroups,
     ...visionKeywordGroups,
   ];
