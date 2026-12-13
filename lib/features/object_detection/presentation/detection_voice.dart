@@ -42,6 +42,12 @@ class DetectionVoice {
     _submit(text);
   }
 
+  /// Says it again even if it was said a moment ago
+  void repeat(List<ObjectMention> items) {
+    _last = null;
+    mentions(items);
+  }
+
   Future<void> idle() async {
     final done = _output.busyChanges.firstWhere((busy) => !busy);
     if (!_output.isBusy) {

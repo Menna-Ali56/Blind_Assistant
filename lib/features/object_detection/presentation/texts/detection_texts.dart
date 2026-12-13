@@ -6,6 +6,9 @@ class DetectionTexts {
     required this.title,
     required this.previewLabel,
     required this.stopAction,
+    required this.pauseAction,
+    required this.resumeAction,
+    required this.pausedMessage,
     required this.startAction,
     required this.hubHint,
     required this.hubAction,
@@ -24,6 +27,9 @@ class DetectionTexts {
   final String title;
   final String previewLabel;
   final String stopAction;
+  final String pauseAction;
+  final String resumeAction;
+  final String pausedMessage;
   final String startAction;
   final String hubHint;
   final String hubAction;

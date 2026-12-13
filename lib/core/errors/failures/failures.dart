@@ -11,6 +11,7 @@ export 'permission_failure.dart';
 export 'retry_hint.dart';
 export 'server_failure.dart';
 export 'speech_failure.dart';
+export 'stall_failure.dart';
 export 'storage_failure.dart';
 export 'timeout_failure.dart';
 export 'unknown_failure.dart';
