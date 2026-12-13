@@ -8,6 +8,7 @@ import '../core/navigation/router_factory.dart';
 import '../core/network/server_address.dart';
 import '../core/output/output_module.dart';
 import '../features/camera_capture/camera_capture.dart';
+import '../features/cane_disclaimer/cane_disclaimer.dart';
 import '../features/consent/consent.dart';
 import '../features/currency/presentation/currency_result_route.dart';
 import '../features/dev_tools/dev_tools_constants.dart';
@@ -31,6 +32,7 @@ class NavigationModule implements DiModule {
         extraRoutes: [
           permissionsRoute(),
           consentRoute(),
+          caneDisclaimerRoute(),
           settingsRoute(),
           cameraCaptureRoute(),
           liveDetectionRoute(),
@@ -44,12 +46,17 @@ class NavigationModule implements DiModule {
             locator<ConsentCubit>(),
             skipPaths: const {permissionsPath},
           ),
+          caneDisclaimerRedirect(
+            locator<MobilityGate>(),
+            guardedPaths: const {liveDetectionPath},
+          ),
           if (locator.isRegistered<ServerAddress>())
             serverAddressRedirect(
               locator<ServerAddress>(),
               skipPaths: const {
                 permissionsPath,
                 consentPath,
+                DisclaimerSettings.path,
                 DevToolsConstants.devToolsPath,
                 DevToolsConstants.voiceLabPath,
                 DevToolsConstants.modelsPath,

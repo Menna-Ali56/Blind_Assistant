@@ -56,6 +56,8 @@ const Map<String, String> englishErrorMessages = {
       'The result is not clear. Hold steady and try again.',
 };
 
+const String englishFallbackPermissionLabel = 'the required';
+
 const Map<String, String> englishPermissionLabels = {
   'camera': 'camera',
   'microphone': 'microphone',

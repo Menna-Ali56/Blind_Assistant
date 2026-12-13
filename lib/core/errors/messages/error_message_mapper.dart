@@ -1,3 +1,4 @@
+import '../../constants/app_languages.dart';
 import '../failures/failure.dart';
 import '../failures/permission_failure.dart';
 import '../failures/retry_hint.dart';
@@ -30,20 +31,24 @@ class ErrorMessageMapper {
   }
 
   bool _isArabic(String languageCode) =>
-      languageCode.toLowerCase().startsWith('ar');
+      languageCode.toLowerCase().startsWith(AppLanguages.arabic);
 
   Map<String, String> _messagesFor(String languageCode) =>
       _isArabic(languageCode) ? arabicErrorMessages : englishErrorMessages;
 
   String _permissionMessage(PermissionFailure failure, bool isArabic) {
     if (isArabic) {
-      final label = arabicPermissionLabels[failure.permission] ?? 'المطلوب';
+      final label =
+          arabicPermissionLabels[failure.permission] ??
+          arabicFallbackPermissionLabel;
       return failure.isPermanentlyDenied
           ? 'إذن $label مرفوض. افتح إعدادات الهاتف وفعّل الإذن ثم ارجع للتطبيق.'
           : 'التطبيق يحتاج إذن $label. اضغط على سماح عند ظهور الطلب.';
     }
 
-    final label = englishPermissionLabels[failure.permission] ?? 'the required';
+    final label =
+        englishPermissionLabels[failure.permission] ??
+        englishFallbackPermissionLabel;
     return failure.isPermanentlyDenied
         ? 'The $label permission is denied. Open phone settings, enable it, then return to the app.'
         : 'The app needs $label permission. Tap Allow when asked.';

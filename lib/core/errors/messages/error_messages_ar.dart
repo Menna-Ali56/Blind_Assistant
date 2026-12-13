@@ -45,6 +45,8 @@ const Map<String, String> arabicErrorMessages = {
       'النتيجة غير واضحة. ثبّت الكاميرا وحاول مرة أخرى.',
 };
 
+const String arabicFallbackPermissionLabel = 'المطلوب';
+
 const Map<String, String> arabicPermissionLabels = {
   'camera': 'الكاميرا',
   'microphone': 'الميكروفون',
