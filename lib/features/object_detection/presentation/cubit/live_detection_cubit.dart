@@ -1,3 +1,8 @@
+import 'dart:async';
+
+import 'package:baseer/features/object_detection/debug_frame_dump.dart';
+import 'package:flutter/foundation.dart';
+
 import '../../../../core/cubit/base_cubit.dart';
 import '../../../../core/errors/supervisors/error_supervisor.dart';
 import '../../../camera_capture/domain/repositories/camera_session.dart';
@@ -9,7 +14,7 @@ import '../texts/detection_texts.dart';
 import 'detection_stage.dart';
 import 'live_detection_state.dart';
 
-/// Takes a photo then detects then speaks and repeats until stopped
+/// Takes the newest live frame then detects then speaks and repeats until stopped
 class LiveDetectionCubit extends BaseCubit<LiveDetectionState> {
   LiveDetectionCubit({
     required this.session,
@@ -38,6 +43,7 @@ class LiveDetectionCubit extends BaseCubit<LiveDetectionState> {
     _enter(DetectionStage.loading);
     try {
       await session.open();
+      unawaited(dumpDebugFrame(session)); // TEMPORARY
       final ready = await _detector.load();
       if (isClosed || state.stage != DetectionStage.loading) return;
       _enter(ready ? DetectionStage.running : DetectionStage.modelMissing);
@@ -71,8 +77,13 @@ class LiveDetectionCubit extends BaseCubit<LiveDetectionState> {
   }
 
   Future<void> _step() async {
-    final photo = await session.capture();
-    final found = await _detector.detect(photo.bytes);
+    final sw = Stopwatch()..start(); // TEMPORARY
+    final frame = await session.nextFrame();
+    final found = await _detector.detectFrame(frame);
+    debugPrint(
+      'DET ${frame.width}x${frame.height} rot=${frame.rotation} '
+      'ms=${sw.elapsedMilliseconds} found=${found.length}',
+    ); // TEMPORARY
     if (!_running) return;
     final mentions = _pick(found);
     safeEmit(LiveDetectionState(stage: state.stage, mentions: mentions));

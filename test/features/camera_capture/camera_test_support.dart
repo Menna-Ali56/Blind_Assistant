@@ -1,6 +1,8 @@
 import 'dart:convert';
+import 'dart:typed_data';
 
 import 'package:baseer/core/output/output.dart';
+import 'package:baseer/features/camera/domain/entities/camera_frame.dart';
 import 'package:baseer/features/camera_capture/camera_capture.dart';
 import 'package:baseer/features/camera_capture/presentation/texts/camera_texts.dart';
 import 'package:flutter/widgets.dart';
@@ -20,8 +22,17 @@ class FakeCameraSession implements CameraSession {
   );
   Object? openError;
   Object? captureError;
+  Object? frameError;
+  final CameraFrame frame = CameraFrame(
+    format: FrameFormat.bgra8888,
+    width: 1,
+    height: 1,
+    planes: [FramePlane(bytes: Uint8List(4), bytesPerRow: 4, bytesPerPixel: 4)],
+    capturedAt: DateTime(2026),
+  );
   int opened = 0;
   int captured = 0;
+  int framesTaken = 0;
   int closed = 0;
 
   @override
@@ -37,6 +48,14 @@ class FakeCameraSession implements CameraSession {
     final error = captureError;
     if (error != null) throw error;
     return image;
+  }
+
+  @override
+  Future<CameraFrame> nextFrame() async {
+    framesTaken++;
+    final error = frameError;
+    if (error != null) throw error;
+    return frame;
   }
 
   @override

@@ -1,6 +1,7 @@
 import 'dart:isolate';
 import 'dart:typed_data';
 
+import '../../camera/domain/entities/camera_frame.dart';
 import '../domain/entities/detected_object.dart';
 import '../domain/repositories/object_detector.dart';
 import 'detection_decoder.dart';
@@ -29,10 +30,19 @@ class OrtObjectDetector implements ObjectDetector {
   }
 
   @override
-  Future<List<DetectedObject>> detect(Uint8List photo) async {
+  Future<List<DetectedObject>> detect(Uint8List photo) =>
+      _run((model) => detectWith(model, photo));
+
+  @override
+  Future<List<DetectedObject>> detectFrame(CameraFrame frame) =>
+      _run((model) => detectFrameWith(model, frame));
+
+  Future<List<DetectedObject>> _run(
+    List<DetectedObject> Function(OrtModel model) work,
+  ) async {
     final model = _model;
     if (model == null) throw StateError('detector is not loaded');
-    final job = Isolate.run(() => detectWith(model, photo));
+    final job = Isolate.run(() => work(model));
     _busy = job;
     try {
       return await job;
@@ -52,8 +62,13 @@ class OrtObjectDetector implements ObjectDetector {
   }
 }
 
-List<DetectedObject> detectWith(OrtModel model, Uint8List photo) {
-  final tensor = frameTensor(photo);
+List<DetectedObject> detectWith(OrtModel model, Uint8List photo) =>
+    _detectTensor(model, frameTensor(photo));
+
+List<DetectedObject> detectFrameWith(OrtModel model, CameraFrame frame) =>
+    _detectTensor(model, frameToTensor(frame));
+
+List<DetectedObject> _detectTensor(OrtModel model, Float32List? tensor) {
   if (tensor == null) return const [];
   const size = DetectorSettings.inputSize;
   final outputs = model.run(

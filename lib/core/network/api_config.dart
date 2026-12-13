@@ -20,8 +20,6 @@ abstract final class ApiHeaders {
   static const String idempotencyKey = 'Idempotency-Key';
   static const String deletionCapability = 'X-Deletion-Capability';
 
-  /// Keep the token but never renew the session on a 401. For calls that
-  /// must not start a new guest session (logout, best effort cancel).
   static const String skipRefreshExtra = 'skipRefresh';
 }
 

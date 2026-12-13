@@ -3,12 +3,15 @@ import 'package:flutter/widgets.dart';
 import '../../../core/errors/exceptions/camera_exception.dart';
 import '../../permissions/domain/entities/permission_kind.dart';
 import '../../permissions/domain/usecases/require_permission.dart';
+import '../domain/entities/camera_frame.dart';
 import '../domain/entities/camera_status.dart';
 import '../domain/entities/captured_image.dart';
 import '../domain/repositories/camera_service.dart';
+import 'camera_defaults.dart';
 import 'camera_driver.dart';
 import 'camera_error_codes.dart';
 import 'camera_error_mapper.dart';
+import 'latest_frame_buffer.dart';
 import 'serial_queue.dart';
 
 class DeviceCameraService implements CameraService {
@@ -24,6 +27,8 @@ class DeviceCameraService implements CameraService {
   CameraStatus _status = CameraStatus.closed;
   final SerialQueue _queue = SerialQueue();
   Future<void> _capture = Future.value();
+  final LatestFrameBuffer _frames = LatestFrameBuffer();
+  bool _streaming = false;
 
   @override
   CameraStatus get status => _status;
@@ -64,6 +69,31 @@ class DeviceCameraService implements CameraService {
     }
   }
 
+  @override
+  Future<CameraFrame> nextFrame({Duration? timeout}) async {
+    if (!_status.isReady) {
+      throw const AppCameraException(code: CameraErrorCodes.notReady);
+    }
+    await _queue.run(_startStream);
+    if (!_streaming) {
+      throw const AppCameraException(code: CameraErrorCodes.notReady);
+    }
+    return _frames.next(timeout: timeout ?? CameraDefaults.frameTimeout);
+  }
+
+  Future<void> _startStream() async {
+    if (_streaming || !_status.isReady) return;
+    await CameraErrorMapper.guard(() => _driver.startFrames(_frames.offer));
+    _streaming = true;
+  }
+
+  Future<void> _stopStream() async {
+    _frames.reset();
+    if (!_streaming) return;
+    _streaming = false;
+    await CameraErrorMapper.guard(_driver.stopFrames);
+  }
+
   Future<void> _open() async {
     if (_status.isActive) return;
     await CameraErrorMapper.guard(
@@ -87,7 +117,11 @@ class DeviceCameraService implements CameraService {
 
   Future<void> _release(CameraStatus next) async {
     _status = next;
-    await CameraErrorMapper.guard(_driver.close);
+    try {
+      await _stopStream();
+    } finally {
+      await CameraErrorMapper.guard(_driver.close);
+    }
   }
 
   void _settle(CameraStatus from, CameraStatus to) {

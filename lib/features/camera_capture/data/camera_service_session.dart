@@ -2,6 +2,7 @@ import 'package:flutter/widgets.dart';
 
 import '../../../core/errors/failures/failure.dart';
 import '../../camera/data/camera_lifecycle_observer.dart';
+import '../../camera/domain/entities/camera_frame.dart';
 import '../../camera/domain/entities/captured_image.dart';
 import '../../camera/domain/repositories/camera_service.dart';
 import '../domain/repositories/camera_session.dart';
@@ -32,6 +33,9 @@ class CameraServiceSession implements CameraSession {
 
   @override
   Future<CapturedImage> capture() => _service.capture();
+
+  @override
+  Future<CameraFrame> nextFrame() => _service.nextFrame();
 
   @override
   Future<void> close() async {
