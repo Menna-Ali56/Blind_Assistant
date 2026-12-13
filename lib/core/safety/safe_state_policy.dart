@@ -9,5 +9,7 @@ class SafeStatePolicy {
           _isHardware(report.failure));
 
   bool _isHardware(Failure failure) =>
-      failure is CameraFailure || failure is ModelFailure;
+      failure is CameraFailure ||
+      failure is ModelFailure ||
+      failure is StallFailure;
 }

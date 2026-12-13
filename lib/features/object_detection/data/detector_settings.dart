@@ -29,6 +29,10 @@ abstract final class DetectorSettings {
   static const double rightEdge = 2 / 3;
 
   static const int maxFailures = 3;
+
+  /// No finished detection for this long counts as a stall, a camera that
+  /// went quiet takes about 3 seconds to time out and the next try the same
+  static const Duration stallTimeout = Duration(seconds: 6);
   static const Duration repeatAfter = Duration(seconds: 8);
   static const Duration speechWait = Duration(seconds: 10);
   static const Duration pause = Duration(milliseconds: 300);

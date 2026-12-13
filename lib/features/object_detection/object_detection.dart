@@ -1,3 +1,5 @@
+export 'contracts/active_detection.dart';
+export 'contracts/detection_controller.dart';
 export 'data/detector_settings.dart';
 export 'domain/entities/detected_object.dart';
 export 'domain/entities/object_mention.dart';

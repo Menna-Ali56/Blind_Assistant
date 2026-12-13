@@ -35,6 +35,7 @@ import '../features/text_to_speech/text_to_speech_module.dart';
 import '../features/vision/vision_cloud_module.dart';
 
 import '../features/voice_assistant/data/sherpa_module.dart';
+import '../features/voice_assistant/detection_commands.dart';
 import '../features/voice_assistant/navigation_commands.dart';
 import '../features/voice_assistant/ocr_commands.dart';
 import '../features/voice_assistant/settings_commands/settings_commands.dart';
@@ -93,6 +94,7 @@ const List<DiModule> appModules = [
   VisionCloudModule(),
   OcrFlowModule(),
   OcrCommandsModule(),
+  DetectionCommandsModule(),
   VisionCommandsModule(),
   SceneDescriptionModule(),
   ObjectDetectionModule(),

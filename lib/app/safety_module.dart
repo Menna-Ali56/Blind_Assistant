@@ -12,13 +12,18 @@ class SafetyModule implements DiModule {
 
   @override
   void register(GetIt locator) {
-    locator.registerLazySingleton<SafeStateGuard>(
-      () => SafeStateGuard(
-        supervisor: locator<ErrorSupervisor>(),
-        tasks: locator<TaskController>(),
-        goHome: () => locator<GoRouter>().go(AppDestination.initial.path),
-      ),
-      dispose: (guard) => guard.stop(),
-    );
+    locator
+      ..registerLazySingleton<SafetyWatchdog>(
+        () => SafetyWatchdog(supervisor: locator<ErrorSupervisor>()),
+        dispose: (watchdog) => watchdog.stop(),
+      )
+      ..registerLazySingleton<SafeStateGuard>(
+        () => SafeStateGuard(
+          supervisor: locator<ErrorSupervisor>(),
+          tasks: locator<TaskController>(),
+          goHome: () => locator<GoRouter>().go(AppDestination.initial.path),
+        ),
+        dispose: (guard) => guard.stop(),
+      );
   }
 }

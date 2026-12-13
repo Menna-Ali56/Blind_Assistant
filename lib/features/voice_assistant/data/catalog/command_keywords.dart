@@ -1,4 +1,5 @@
 import '../../../../core/navigation/app_destination.dart';
+import '../../detection_commands/detection_command_keywords.dart';
 import '../../domain/catalog/command_catalog.dart';
 import '../../domain/entities/command_locale.dart';
 import '../../domain/entities/slot_keys.dart';
@@ -102,6 +103,7 @@ abstract final class CommandKeywords {
     ),
     ...cameraCommandKeywordGroups,
     ...ocrKeywordGroups,
+    ...detectionKeywordGroups,
     ...visionKeywordGroups,
   ];
 

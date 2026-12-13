@@ -11,6 +11,8 @@ const Map<String, String> englishErrorMessages = {
   'model_error': 'The AI model could not complete the operation.',
   'ocr_error': 'Text could not be recognized from the image.',
   'speech_error': 'Something went wrong while processing speech.',
+  'stalled':
+      'A safety feature stopped responding. Be careful and do not rely on the app until it is started again.',
   'speech_no_input':
       'I did not hear anything. Please try again and speak clearly.',
   'unexpected_error': 'An unexpected error occurred. Please try again.',
