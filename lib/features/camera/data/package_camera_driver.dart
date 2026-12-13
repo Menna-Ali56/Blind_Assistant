@@ -5,6 +5,7 @@ import 'package:camera/camera.dart';
 import 'package:flutter/widgets.dart';
 
 import '../../../core/errors/exceptions/camera_exception.dart';
+import '../domain/entities/camera_frame.dart';
 import 'camera_defaults.dart';
 import 'camera_driver.dart';
 import 'camera_error_codes.dart';
@@ -45,6 +46,25 @@ class PackageCameraDriver implements CameraDriver {
   });
 
   @override
+  Future<void> startFrames(void Function(CameraFrame frame) onFrame) =>
+      CameraErrorMapper.guard(() async {
+        final controller = _ready;
+        if (controller.value.isStreamingImages) return;
+        final rotation = controller.description.sensorOrientation;
+        await controller.startImageStream((image) {
+          final frame = _toFrame(image, rotation);
+          if (frame != null) onFrame(frame);
+        });
+      });
+
+  @override
+  Future<void> stopFrames() => CameraErrorMapper.guard(() async {
+    final controller = _controller;
+    if (controller == null || !controller.value.isStreamingImages) return;
+    await controller.stopImageStream();
+  });
+
+  @override
   Future<void> close() async {
     final controller = _controller;
     _controller = null;
@@ -74,6 +94,30 @@ class PackageCameraDriver implements CameraDriver {
     return cameras.firstWhere(
       (camera) => camera.lensDirection == CameraDefaults.lens,
       orElse: () => cameras.first,
+    );
+  }
+
+  CameraFrame? _toFrame(CameraImage image, int rotation) {
+    final format = switch (image.format.group) {
+      ImageFormatGroup.yuv420 => FrameFormat.yuv420,
+      ImageFormatGroup.bgra8888 => FrameFormat.bgra8888,
+      _ => null,
+    };
+    if (format == null) return null;
+    return CameraFrame(
+      format: format,
+      width: image.width,
+      height: image.height,
+      rotation: rotation,
+      capturedAt: DateTime.now(),
+      planes: [
+        for (final plane in image.planes)
+          FramePlane(
+            bytes: plane.bytes,
+            bytesPerRow: plane.bytesPerRow,
+            bytesPerPixel: plane.bytesPerPixel ?? 1,
+          ),
+      ],
     );
   }
 
