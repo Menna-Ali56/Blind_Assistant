@@ -1,3 +1,13 @@
+export 'contracts/piper_model_installer.dart';
+export 'data/asset_piper_model_installer.dart';
+export 'data/audio_wave_player.dart';
+export 'data/channels/sherpa_speech_channel.dart';
 export 'data/channels/tts_speech_channel.dart';
 export 'data/data_sources/flutter_tts_data_source.dart';
+export 'data/data_sources/sherpa_tts_data_source.dart';
+export 'data/pcm_to_wav.dart';
+export 'data/piper_asset_channel.dart';
+export 'data/piper_asset_settings.dart';
+export 'data/sherpa_tts_paths.dart';
+export 'data/sherpa_tts_settings.dart';
 export 'text_to_speech_module.dart';

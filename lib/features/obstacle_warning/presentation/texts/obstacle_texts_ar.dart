@@ -7,14 +7,14 @@ const ObstacleTexts arabicObstacleTexts = ObstacleTexts(
   templates: {
     WarningLevel.info: '${ObstacleTexts.objectSlot} ${ObstacleTexts.sideSlot}',
     WarningLevel.caution:
-        'انتبه، ${ObstacleTexts.objectSlot} ${ObstacleTexts.sideSlot}',
+        'انْتَبِه، ${ObstacleTexts.objectSlot} ${ObstacleTexts.sideSlot}',
     WarningLevel.danger:
-        'قف، ${ObstacleTexts.objectSlot} قريب ${ObstacleTexts.sideSlot}',
+        'قِف، ${ObstacleTexts.objectSlot} قَرِيب ${ObstacleTexts.sideSlot}',
   },
   sides: {
-    ObjectSide.left: 'على الشمال',
-    ObjectSide.ahead: 'قدامك',
-    ObjectSide.right: 'على اليمين',
+    ObjectSide.left: 'عَلَى اليَسَار',
+    ObjectSide.ahead: 'أَمَامَك',
+    ObjectSide.right: 'عَلَى اليَمِين',
   },
   labels: arabicObjectLabels,
 );

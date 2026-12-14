@@ -8,6 +8,9 @@ class DevToolsTexts {
     required this.voiceLabTitle,
     required this.voiceLabSubtitle,
     required this.voiceLabHint,
+    required this.navigationLabTitle,
+    required this.navigationLabSubtitle,
+    required this.navigationLabHint,
     required this.backLabel,
   });
 
@@ -19,5 +22,8 @@ class DevToolsTexts {
   final String voiceLabTitle;
   final String voiceLabSubtitle;
   final String voiceLabHint;
+  final String navigationLabTitle;
+  final String navigationLabSubtitle;
+  final String navigationLabHint;
   final String backLabel;
 }

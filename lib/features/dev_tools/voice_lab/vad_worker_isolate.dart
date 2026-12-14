@@ -7,7 +7,7 @@ import 'voice_lab_constants.dart';
 import 'voice_lab_worker_messages.dart';
 
 Future<void> vadWorkerEntry(VadInitRequest req) async {
-  await sherpa.initBindingsAsync();
+  sherpa.initBindings();
   final receivePort = ReceivePort();
   sherpa.VoiceActivityDetector? vad;
   sherpa.CircularBuffer? buffer;

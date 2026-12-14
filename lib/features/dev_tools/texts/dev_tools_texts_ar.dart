@@ -9,5 +9,8 @@ const DevToolsTexts arabicDevToolsTexts = DevToolsTexts(
   voiceLabTitle: 'مختبر الصوت',
   voiceLabSubtitle: 'تجربة التعرّف الصوتي بدون إنترنت',
   voiceLabHint: 'انقر مرتين لفتح مختبر الصوت',
+  navigationLabTitle: 'مختبر الملاحة',
+  navigationLabSubtitle: 'تجربة الإرشاد الصوتي والتخزين المؤقت للمسارات',
+  navigationLabHint: 'انقر مرتين لفتح مختبر الملاحة',
   backLabel: 'رجوع',
 );

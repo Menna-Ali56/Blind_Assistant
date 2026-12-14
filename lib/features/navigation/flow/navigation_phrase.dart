@@ -1,0 +1,16 @@
+enum NavigationPhrase {
+  loadingDestinations,
+  chooseDestination,
+  noDestinations,
+  askStart,
+  loadingRoute,
+  routeIntro,
+  step,
+  firstStepNotice,
+  waitForStep,
+  arrived,
+  cancelled,
+  savedRoute,
+  savedRouteOld,
+  noSavedRoute,
+}

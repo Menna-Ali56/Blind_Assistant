@@ -1,0 +1,48 @@
+#!/usr/bin/env bash
+set -euo pipefail
+
+if [ "$#" -ne 3 ]; then
+  echo "Usage: $0 <vad-dir> <asr-dir> <vision-dir>" >&2
+  exit 1
+fi
+
+VAD_DIR="$1"
+ASR_DIR="$2"
+VISION_DIR="$3"
+SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
+REPO_ROOT="$(cd "$SCRIPT_DIR/.." && pwd)"
+VOICE_TARGET="$REPO_ROOT/android/app/src/main/assets/voice_models"
+VISION_TARGET="$REPO_ROOT/android/app/src/main/assets/vision_models"
+
+VAD_FILE="silero_vad.onnx"
+ASR_TARGET_MODEL="omnilingual_asr_int8.onnx"
+ASR_TARGET_TOKENS="omnilingual_tokens.txt"
+DETECTOR_FILE="dfine_small_int8.onnx"
+VERSION_FILE="version.txt"
+
+ASR_SRC_MODEL="$ASR_DIR/$ASR_TARGET_MODEL"
+[ -f "$ASR_SRC_MODEL" ] || ASR_SRC_MODEL="$ASR_DIR/model.int8.onnx"
+ASR_SRC_TOKENS="$ASR_DIR/$ASR_TARGET_TOKENS"
+[ -f "$ASR_SRC_TOKENS" ] || ASR_SRC_TOKENS="$ASR_DIR/tokens.txt"
+
+for required in "$VAD_DIR/$VAD_FILE" "$ASR_SRC_MODEL" "$ASR_SRC_TOKENS" "$VISION_DIR/$DETECTOR_FILE"; do
+  if [ ! -f "$required" ]; then
+    echo "Missing required file: $required" >&2
+    exit 1
+  fi
+done
+
+mkdir -p "$VOICE_TARGET" "$VISION_TARGET"
+find "$VOICE_TARGET" -mindepth 1 ! -name '.gitkeep' -exec rm -rf {} +
+find "$VISION_TARGET" -mindepth 1 ! -name '.gitkeep' -exec rm -rf {} +
+
+cp "$VAD_DIR/$VAD_FILE" "$VOICE_TARGET/$VAD_FILE"
+cp "$ASR_SRC_MODEL" "$VOICE_TARGET/$ASR_TARGET_MODEL"
+cp "$ASR_SRC_TOKENS" "$VOICE_TARGET/$ASR_TARGET_TOKENS"
+sha256sum "$VOICE_TARGET/$ASR_TARGET_MODEL" | awk '{print $1}' > "$VOICE_TARGET/$VERSION_FILE"
+
+cp "$VISION_DIR/$DETECTOR_FILE" "$VISION_TARGET/$DETECTOR_FILE"
+sha256sum "$VISION_TARGET/$DETECTOR_FILE" | awk '{print $1}' > "$VISION_TARGET/$VERSION_FILE"
+
+echo "Staged voice_models (version: $(cat "$VOICE_TARGET/$VERSION_FILE"))"
+echo "Staged vision_models (version: $(cat "$VISION_TARGET/$VERSION_FILE"))"

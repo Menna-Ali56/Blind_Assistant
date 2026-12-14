@@ -1,9 +1,13 @@
+import 'dart:async';
+
 import 'package:flutter/widgets.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
 import '../core/cubit/app_bloc_observer.dart';
 import '../core/di/injector.dart';
 import '../core/errors/errors.dart';
+import '../core/models/bundled/bundled_model_registry.dart';
+import '../core/models/bundled/bundled_models_warmup.dart';
 import '../core/network/connectivity_monitor.dart';
 import '../core/network/server_address.dart';
 import '../core/output/output.dart';
@@ -12,6 +16,8 @@ import '../features/consent/consent.dart';
 import '../features/permissions/domain/repositories/permission_flow_progress.dart';
 import '../features/settings/data/remote/deletion_coordinator.dart';
 import '../features/settings/presentation/cubit/settings_cubit.dart';
+import '../features/text_to_speech/data/piper_warmup.dart';
+import '../features/voice_assistant/data/local_speech_transcriber.dart';
 import 'app_modules.dart';
 import 'app_providers.dart';
 import 'session_resync.dart';
@@ -45,6 +51,27 @@ Future<void> bootstrap(Widget app) async {
   sl<SafeStateGuard>().start();
 
   runApp(AppProviders(child: app));
+
+  unawaited(warmPiperModel(sl));
+  if (sl.isRegistered<BundledModelRegistry>()) {
+    final registry = sl<BundledModelRegistry>();
+    final logger = sl.isRegistered<ErrorLogger>()
+        ? sl<ErrorLogger>()
+        : const ErrorLogger();
+    final transcriber = sl.isRegistered<LocalSpeechTranscriber>()
+        ? sl<LocalSpeechTranscriber>()
+        : null;
+    unawaited(
+      warmVoiceModels(
+        installer: registry.voice,
+        transcriber: transcriber,
+        logger: logger,
+      ),
+    );
+    unawaited(warmVisionModels(installer: registry.vision, logger: logger));
+  } else if (sl.isRegistered<LocalSpeechTranscriber>()) {
+    unawaited(sl<LocalSpeechTranscriber>().warmup());
+  }
 }
 
 Future<void> _startConnectivityMonitor() async {
