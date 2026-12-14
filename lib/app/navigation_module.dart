@@ -59,6 +59,7 @@ class NavigationModule implements DiModule {
                 DisclaimerSettings.path,
                 DevToolsConstants.devToolsPath,
                 DevToolsConstants.voiceLabPath,
+                DevToolsConstants.navigationLabPath,
                 DevToolsConstants.modelsPath,
               },
               onRedirect: () =>

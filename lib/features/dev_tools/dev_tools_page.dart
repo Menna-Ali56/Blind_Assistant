@@ -70,6 +70,23 @@ class DevToolsPage extends StatelessWidget {
                   onTap: () => context.push(DevToolsConstants.voiceLabPath),
                 ),
           ),
+          Card(
+            child:
+                ListTile(
+                  minVerticalPadding: AppDimens.itemGap,
+                  leading: const Icon(Icons.alt_route),
+                  title: Text(texts.navigationLabTitle),
+                  subtitle: Text(texts.navigationLabSubtitle),
+                  trailing: const Icon(Icons.chevron_right),
+                  onTap: () =>
+                      context.push(DevToolsConstants.navigationLabPath),
+                ).asButton(
+                  label: texts.navigationLabTitle,
+                  hint: texts.navigationLabHint,
+                  onTap: () =>
+                      context.push(DevToolsConstants.navigationLabPath),
+                ),
+          ),
         ],
       ),
     );

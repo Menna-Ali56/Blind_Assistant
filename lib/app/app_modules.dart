@@ -5,6 +5,7 @@ import '../core/di/di_module.dart';
 import '../core/errors/errors_module.dart';
 import '../core/execution/execution_module.dart';
 import '../core/feedback/feedback_module.dart';
+import '../core/models/bundled/bundled_models_module.dart';
 import '../core/models/models_module.dart';
 import '../core/network/network_module.dart';
 import '../core/network/server_address_module.dart';
@@ -19,6 +20,8 @@ import '../features/cane_disclaimer/cane_disclaimer_module.dart';
 import '../features/consent/consent_module.dart';
 import '../features/currency/flow/currency_flow_module.dart';
 import '../features/currency/recognition/currency_recognition_module.dart';
+import '../features/navigation/flow/navigation_flow_module.dart';
+import '../features/navigation/navigation_cloud_module.dart';
 import '../features/object_detection/object_detection_module.dart';
 import '../features/obstacle_warning/obstacle_warning_module.dart';
 import '../features/ocr/flow/ocr_flow_module.dart';
@@ -97,8 +100,11 @@ const List<DiModule> appModules = [
   DetectionCommandsModule(),
   VisionCommandsModule(),
   SceneDescriptionModule(),
+  BundledModelsModule(),
   ObjectDetectionModule(),
   ObstacleWarningModule(),
+  NavigationCloudModule(),
+  NavigationFlowModule(),
   SafetyModule(),
 
   SherpaModule(),
