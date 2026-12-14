@@ -1,8 +1,8 @@
 import 'voice_assistant_texts.dart';
 
 const VoiceAssistantTexts arabicVoiceAssistantTexts = VoiceAssistantTexts(
-  notUnderstood: 'لم أفهم الأمر. حاول مرة أخرى.',
-  featureNotReady: 'هذه الميزة غير متاحة بعد.',
+  notUnderstood: 'لَم أَفْهَم الأَمْر. حَاوِل مَرَّة أُخْرَى.',
+  featureNotReady: 'هَذِه المِيزَة غَيْر مُتَاحَة بَعْد.',
   eyebrow: 'جاهز لمساعدتك',
   pageTitle: 'المساعد الصوتي',
   greeting: 'أهلاً! أنا بصير. كيف أساعدك؟',

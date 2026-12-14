@@ -6,32 +6,53 @@ import '../../core/errors/handlers/error_handler.dart';
 import '../../core/execution/execution.dart';
 import '../../core/output/output_module.dart';
 import 'data/cloud_utterance_processor.dart';
+import 'data/local_speech_transcriber.dart';
+import 'data/local_utterance_processor.dart';
+import 'data/local_voice_settings.dart';
 import 'data/remote/voice_api.dart';
 import 'data/voice_action_runner.dart';
+import 'domain/catalog/local_intent_classifier.dart';
 import 'domain/interaction/utterance_processor.dart';
 import 'domain/repositories/command_registry.dart';
+import 'domain/repositories/command_sink.dart';
 
+/// Registers local voice by default with cloud voice behind a flag
 class VoiceCloudModule implements DiModule {
-  const VoiceCloudModule({this.languageCode = defaultLanguageCode});
+  const VoiceCloudModule({
+    this.languageCode = defaultLanguageCode,
+    this.useCloudVoice = LocalVoiceSettings.useCloudVoice,
+  });
 
   final String Function() languageCode;
+  final bool useCloudVoice;
 
   @override
   void register(GetIt locator) {
     locator
       ..registerLazySingleton<VoiceApi>(() => VoiceApi(locator<Dio>()))
-      // cloud path for now local voice will become the main path later
+      ..registerLazySingleton<LocalSpeechTranscriber>(
+        SherpaLocalTranscriber.new,
+        dispose: (transcriber) => transcriber.dispose(),
+      )
       ..registerLazySingleton<UtteranceProcessor>(
-        () => CloudUtteranceProcessor(
-          router: locator<ExecutionRouter>(),
-          api: locator<VoiceApi>(),
-          actions: VoiceActionRunner(
-            registry: locator<CommandRegistry>(),
-            languageCode: languageCode,
-          ),
-          errors: locator<ErrorHandler>(),
-          languageCode: languageCode,
-        ),
+        () => useCloudVoice
+            ? CloudUtteranceProcessor(
+                router: locator<ExecutionRouter>(),
+                api: locator<VoiceApi>(),
+                actions: VoiceActionRunner(
+                  registry: locator<CommandRegistry>(),
+                  languageCode: languageCode,
+                ),
+                errors: locator<ErrorHandler>(),
+                languageCode: languageCode,
+              )
+            : LocalUtteranceProcessor(
+                transcriber: locator<LocalSpeechTranscriber>(),
+                classifier: LocalIntentClassifier(),
+                router: locator<CommandSink>(),
+                errors: locator<ErrorHandler>(),
+                languageCode: languageCode,
+              ),
       );
   }
 }

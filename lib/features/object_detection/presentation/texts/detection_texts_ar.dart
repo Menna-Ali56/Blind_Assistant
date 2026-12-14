@@ -9,27 +9,29 @@ const DetectionTexts arabicDetectionTexts = DetectionTexts(
   stopAction: 'إيقاف',
   pauseAction: 'إيقاف مؤقت',
   resumeAction: 'كمّل',
-  pausedMessage: 'وقفت مؤقتًا. قول كمل الكشف عشان أكمل.',
+  pausedMessage: 'تَم الإِيقَاف مُؤَقَّتًا. قُل كَمِّل الكَشْف لِلمُتَابَعَة.',
   startAction: 'ابدأ تاني',
   hubHint: 'وجّه الكاميرا قدامك وأنا هقولك الحاجات اللي شايفها ومكانها.',
   hubAction: 'ابدأ',
-  nothingSeen: 'مش شايف حاجة واضحة.',
+  nothingSeen: 'لَا أَرَى شَيْئًا وَاضِحًا.',
   sureTemplate: '${DetectionTexts.objectSlot} ${DetectionTexts.sideSlot}',
   maybeTemplate:
-      'غالبًا ${DetectionTexts.objectSlot} ${DetectionTexts.sideSlot}',
+      'غَالِبًا ${DetectionTexts.objectSlot} ${DetectionTexts.sideSlot}',
   joiner: '، ',
   sides: {
-    ObjectSide.left: 'على الشمال',
-    ObjectSide.ahead: 'قدامك',
-    ObjectSide.right: 'على اليمين',
+    ObjectSide.left: 'عَلَى اليَسَار',
+    ObjectSide.ahead: 'أَمَامَك',
+    ObjectSide.right: 'عَلَى اليَمِين',
   },
   labels: arabicObjectLabels,
   messages: {
-    DetectionStage.loading: 'بجهز الكاميرا. حرك الموبايل بالراحة.',
-    DetectionStage.running: 'بدور على الحاجات اللي قدامك.',
+    DetectionStage.loading:
+        'جَارٍ تَجْهِيز الكَامِيرَا. حَرِّك الهَاتِف بِبُطْء.',
+    DetectionStage.running: 'جَارٍ البَحْث عَن الأَشْيَاء أَمَامَك.',
     DetectionStage.modelMissing:
-        'موديل التعرف على الحاجات مش موجود على الموبايل.',
-    DetectionStage.failed: 'التعرف على الحاجات وقف. اضغط ابدأ تاني.',
-    DetectionStage.stopped: 'وقفت التعرف على الحاجات.',
+        'نَمُوذَج التَّعَرُّف عَلَى الأَشْيَاء غَيْر مَوْجُود عَلَى الهَاتِف.',
+    DetectionStage.failed:
+        'تَوَقَّف التَّعَرُّف عَلَى الأَشْيَاء. اضْغَط ابْدَأ مَرَّة أُخْرَى.',
+    DetectionStage.stopped: 'تَم إِيقَاف التَّعَرُّف عَلَى الأَشْيَاء.',
   },
 );

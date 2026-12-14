@@ -3,17 +3,18 @@ import '../vision_command_spec.dart';
 import 'vision_command_texts.dart';
 
 final VisionCommandTexts arabicVisionCommandTexts = VisionCommandTexts(
-  notReady: 'الميزة دي لسه مش جاهزة.',
-  offlineTemplate: '${VisionCommandTexts.featureSlot} محتاج إنترنت.',
-  offlineHint: 'من غير نت تقدر تقول إيه اللي قدامي.',
+  notReady: 'هَذِه المِيزَة غَيْر جَاهِزَة بَعْد.',
+  offlineTemplate:
+      '${VisionCommandTexts.featureSlot} يَحْتَاج إِلَى إِنْتَرْنِت.',
+  offlineHint: 'بِدُون إِنْتَرْنِت يُمْكِنُك قَوْل إِيه اللِّي قُدَّامِي.',
   consentTemplate:
-      '${VisionCommandTexts.featureSlot} بيبعت صورة للسيرفر ومحتاج موافقتك. '
-      'هفتحلك صفحة الموافقة.',
+      '${VisionCommandTexts.featureSlot} يُرْسِل صُورَة إِلَى الخَادِم وَيَحْتَاج مُوَافَقَتَك. '
+      'سَأَفْتَح صَفْحَة المُوافَقَة.',
   names: {
-    VisionCommandIds.whatInFront: 'التعرف على اللي قدامك',
-    MobileAction.openCameraObstacle.code: 'التعرف على اللي قدامك',
-    MobileAction.openCameraDescribe.code: 'وصف المكان',
-    MobileAction.openCameraCurrency.code: 'التعرف على الفلوس',
+    VisionCommandIds.whatInFront: 'التَّعَرُّف عَلَى مَا أَمَامَك',
+    MobileAction.openCameraObstacle.code: 'التَّعَرُّف عَلَى مَا أَمَامَك',
+    MobileAction.openCameraDescribe.code: 'وَصْف المَكَان',
+    MobileAction.openCameraCurrency.code: 'التَّعَرُّف عَلَى العُمْلَة',
   },
-  defaultName: 'الميزة دي',
+  defaultName: 'هَذِه المِيزَة',
 );

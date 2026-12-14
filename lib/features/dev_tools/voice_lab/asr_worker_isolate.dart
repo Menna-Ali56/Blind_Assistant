@@ -7,7 +7,7 @@ import 'voice_lab_constants.dart';
 import 'voice_lab_worker_messages.dart';
 
 Future<void> asrWorkerEntry(AsrInitRequest req) async {
-  await sherpa.initBindingsAsync();
+  sherpa.initBindings();
   final receivePort = ReceivePort();
   sherpa.OfflineRecognizer? recognizer;
 
