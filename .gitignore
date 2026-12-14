@@ -47,3 +47,11 @@ app.*.map.json
 # Local runtime config
 config/*.json
 !config/*.example.json
+
+# Bundled offline model assets
+android/app/src/main/assets/piper/*
+!android/app/src/main/assets/piper/.gitkeep
+android/app/src/main/assets/voice_models/*
+!android/app/src/main/assets/voice_models/.gitkeep
+android/app/src/main/assets/vision_models/*
+!android/app/src/main/assets/vision_models/.gitkeep

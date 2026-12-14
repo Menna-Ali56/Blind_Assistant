@@ -8,6 +8,7 @@ import 'detector_settings.dart';
 
 typedef FolderLookup = Future<Directory> Function();
 typedef FileHasher = Future<String> Function(String path);
+typedef BeforeModelRead = Future<void> Function();
 
 /// Finds the model on the phone and checks its hash once
 class DetectorModelFile {
@@ -15,16 +16,19 @@ class DetectorModelFile {
     this._folder = appFilesFolder,
     this._hasher = sha256OfFile,
     this.expectedHash = DetectorSettings.modelSha256,
+    this.beforeRead,
   });
 
   final FolderLookup _folder;
   final FileHasher _hasher;
   final String expectedHash;
+  final BeforeModelRead? beforeRead;
   String? _checked;
 
   Future<String?> readyPath() async {
     final checked = _checked;
     if (checked != null) return checked;
+    await beforeRead?.call();
     final sep = Platform.pathSeparator;
     final root = (await _folder()).path;
     final path =
