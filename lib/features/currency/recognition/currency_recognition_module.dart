@@ -10,16 +10,14 @@ import '../data/routed_currency_recognizer.dart';
 import 'demo_currency_catalog.dart';
 import 'demo_currency_recognizer.dart';
 
-// register this before ExecutionModule because it extends the local catalog.
-// TODO: the demo model gives fixed answers, so turn it off by default once
-// the real model or the backend is connected. Use
-// --dart-define=CURRENCY_DEMO=false to test the cloud lane meanwhile
+// register this before ExecutionModule because it extends the local catalog
+// use --dart-define=CURRENCY_DEMO=true only for local ui testing
 class CurrencyRecognitionModule implements DiModule {
   const CurrencyRecognitionModule({this.demo = _demoDefault});
 
   static const bool _demoDefault = bool.fromEnvironment(
     'CURRENCY_DEMO',
-    defaultValue: true,
+    defaultValue: false,
   );
 
   final bool demo;
