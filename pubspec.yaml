@@ -32,6 +32,8 @@ dependencies:
   path_provider: ^2.1.6
   ffi: ^2.2.0
   zxing2: ^0.2.4
+  voice_intents:
+    path: ../Blind-Assistant-AI/voice-intents/dart/voice_intents
 
 dev_dependencies:
   flutter_test:
@@ -40,3 +42,5 @@ dev_dependencies:
 
 flutter:
   uses-material-design: true
+  assets:
+    - assets/voice_intents/model.json

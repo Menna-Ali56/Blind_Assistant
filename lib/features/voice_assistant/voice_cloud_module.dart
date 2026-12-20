@@ -11,7 +11,7 @@ import 'data/local_utterance_processor.dart';
 import 'data/local_voice_settings.dart';
 import 'data/remote/voice_api.dart';
 import 'data/voice_action_runner.dart';
-import 'domain/catalog/local_intent_classifier.dart';
+import 'domain/catalog/voice_intents_classifier.dart';
 import 'domain/interaction/utterance_processor.dart';
 import 'domain/repositories/command_registry.dart';
 import 'domain/repositories/command_sink.dart';
@@ -48,7 +48,7 @@ class VoiceCloudModule implements DiModule {
               )
             : LocalUtteranceProcessor(
                 transcriber: locator<LocalSpeechTranscriber>(),
-                classifier: LocalIntentClassifier(),
+                classifier: VoiceIntentsClassifier(),
                 router: locator<CommandSink>(),
                 errors: locator<ErrorHandler>(),
                 languageCode: languageCode,
