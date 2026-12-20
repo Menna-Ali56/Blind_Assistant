@@ -16,9 +16,8 @@ import 'presentation/cubit/scene_description_cubit.dart';
 import 'presentation/scene_description_voice.dart';
 import 'scene_description_route.dart';
 
-// register this after VisionCommandsModule because it adds its screen there.
-// TODO: the demo describer gives fixed answers, so turn it off by default once
-// the backend is ready. Use --dart-define=SCENE_DEMO=false to try the cloud
+// register this after VisionCommandsModule because it adds its screen there
+// use --dart-define=SCENE_DEMO=true only for local ui testing
 class SceneDescriptionModule implements DiModule {
   const SceneDescriptionModule({
     this.languageCode = defaultLanguageCode,
@@ -27,7 +26,7 @@ class SceneDescriptionModule implements DiModule {
 
   static const bool _demoDefault = bool.fromEnvironment(
     'SCENE_DEMO',
-    defaultValue: true,
+    defaultValue: false,
   );
 
   final String Function() languageCode;
