@@ -48,6 +48,8 @@ class SherpaLocalTranscriber implements LocalSpeechTranscriber {
         modelPath: inv.asrModelPath,
         tokensPath: inv.asrTokensPath,
         sileroVadPath: inv.sileroVadPath,
+        minSpeechDuration: LocalVoiceSettings.minSpeechDuration,
+        minSilenceDuration: LocalVoiceSettings.minSilenceDuration,
         onModelLoaded: (_) {},
         onSpeechChanged: (_) {},
         onSegmentDecoded: (m) => _finish(text: m.text.trim()),

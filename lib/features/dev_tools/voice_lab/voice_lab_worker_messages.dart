@@ -1,6 +1,8 @@
 import 'dart:isolate';
 import 'dart:typed_data';
 
+import 'voice_lab_constants.dart';
+
 class AsrInitRequest {
   const AsrInitRequest({
     required this.readyPort,
@@ -20,11 +22,15 @@ class VadInitRequest {
     required this.uiPort,
     required this.asrPort,
     required this.sileroVadPath,
+    this.minSpeechDuration = VoiceLabVadDefaults.minSpeechDuration,
+    this.minSilenceDuration = VoiceLabVadDefaults.minSilenceDuration,
   });
 
   final SendPort uiPort;
   final SendPort asrPort;
   final String sileroVadPath;
+  final double minSpeechDuration;
+  final double minSilenceDuration;
 }
 
 class AudioSamplesMsg {
