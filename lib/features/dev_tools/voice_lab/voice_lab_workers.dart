@@ -3,6 +3,7 @@ import 'dart:isolate';
 
 import 'asr_worker_isolate.dart';
 import 'vad_worker_isolate.dart';
+import 'voice_lab_constants.dart';
 import 'voice_lab_worker_messages.dart';
 
 class VoiceLabWorkers {
@@ -22,6 +23,8 @@ class VoiceLabWorkers {
     required void Function(bool) onSpeechChanged,
     required void Function(SegmentDecodedMsg) onSegmentDecoded,
     required void Function(String) onError,
+    double minSpeechDuration = VoiceLabVadDefaults.minSpeechDuration,
+    double minSilenceDuration = VoiceLabVadDefaults.minSilenceDuration,
   }) async {
     await dispose();
     final port = ReceivePort();
@@ -67,6 +70,8 @@ class VoiceLabWorkers {
         uiPort: port.sendPort,
         asrPort: asrPort!,
         sileroVadPath: sileroVadPath,
+        minSpeechDuration: minSpeechDuration,
+        minSilenceDuration: minSilenceDuration,
       ),
     );
     vadPort = await vadReady.future;
