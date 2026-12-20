@@ -4,7 +4,15 @@ import 'catalog_entry.dart';
 import 'command_catalog.dart';
 import 'keyword_normalizer.dart';
 
-enum IntentAction { execute, askConfirm, unknown }
+enum IntentAction {
+  execute,
+  confirm,
+  askConfirm,
+  unavailable,
+  repeat,
+  notACommand,
+  unknown,
+}
 
 class IntentMatch {
   const IntentMatch({

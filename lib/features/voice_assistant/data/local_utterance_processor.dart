@@ -4,6 +4,7 @@ import '../../../core/tasks/task_cancel_token.dart';
 import '../domain/catalog/catalog_entry.dart';
 import '../domain/catalog/keyword_normalizer.dart';
 import '../domain/catalog/local_intent_classifier.dart';
+import '../domain/catalog/voice_intents_classifier.dart';
 import '../domain/entities/command_outcome.dart';
 import '../domain/entities/parsed_command.dart';
 import '../domain/interaction/utterance_processor.dart';
@@ -54,29 +55,52 @@ class LocalUtteranceProcessor implements UtteranceProcessor {
       }
       rethrow;
     }
+    final classifier = _classifier;
+    if (classifier is VoiceIntentsClassifier) await classifier.ensureReady();
     cancel.throwIfCancelled();
     final text = KeywordNormalizer.normalize(raw);
     if (text.isEmpty) return CommandOutcome(spoken: assistant.notUnderstood);
     if (_pendingConfirm case final pending?) {
       _pendingConfirm = null;
-      if (_hasWord(text, LocalVoiceSettings.confirmWords)) {
+      final reply = classifier is VoiceIntentsClassifier
+          ? classifier.parseReply(raw)
+          : null;
+      if (reply == VoiceIntentsClassifier.replyYes ||
+          (reply == null && _hasWord(text, LocalVoiceSettings.confirmWords))) {
         return _dispatch(pending);
       }
-      if (_hasWord(text, LocalVoiceSettings.cancelWords)) {
+      if (reply == VoiceIntentsClassifier.replyNo ||
+          (reply == null && _hasWord(text, LocalVoiceSettings.cancelWords))) {
         return CommandOutcome(spoken: local.cancelled);
       }
     }
-    final match = _classifier.classify(text);
+    final match = classifier.classify(
+      classifier is VoiceIntentsClassifier ? raw : text,
+    );
     return switch (match.action) {
       IntentAction.execute => _dispatch(match.entry!),
-      IntentAction.askConfirm => _askConfirm(match, local),
+      IntentAction.confirm || IntentAction.askConfirm => _askConfirm(
+        match,
+        local,
+        isFullPrompt: classifier is VoiceIntentsClassifier,
+      ),
+      IntentAction.unavailable => CommandOutcome(spoken: local.unavailable),
+      IntentAction.notACommand => CommandOutcome(spoken: local.notACommand),
+      IntentAction.repeat ||
       IntentAction.unknown => CommandOutcome(spoken: assistant.notUnderstood),
     };
   }
 
-  CommandOutcome _askConfirm(IntentMatch match, LocalVoiceTexts texts) {
+  CommandOutcome _askConfirm(
+    IntentMatch match,
+    LocalVoiceTexts texts, {
+    required bool isFullPrompt,
+  }) {
     _pendingConfirm = match.entry;
-    return CommandOutcome(spoken: texts.askConfirm(match.phrase!));
+    final spoken = isFullPrompt
+        ? match.phrase!
+        : texts.askConfirm(match.phrase!);
+    return CommandOutcome(spoken: spoken);
   }
 
   CommandOutcome _dispatch(CatalogEntry entry) {
