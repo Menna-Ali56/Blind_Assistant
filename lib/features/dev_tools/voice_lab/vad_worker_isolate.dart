@@ -16,8 +16,8 @@ Future<void> vadWorkerEntry(VadInitRequest req) async {
       sileroVad: sherpa.SileroVadModelConfig(
         model: req.sileroVadPath,
         threshold: VoiceLabVadDefaults.threshold,
-        minSilenceDuration: VoiceLabVadDefaults.minSilenceDuration,
-        minSpeechDuration: VoiceLabVadDefaults.minSpeechDuration,
+        minSilenceDuration: req.minSilenceDuration,
+        minSpeechDuration: req.minSpeechDuration,
         windowSize: VoiceLabVadDefaults.windowSize,
         maxSpeechDuration: VoiceLabVadDefaults.maxSpeechDuration,
       ),
