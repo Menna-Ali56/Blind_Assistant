@@ -3,6 +3,7 @@ import '../../detection_commands/detection_command_keywords.dart';
 import '../../domain/catalog/command_catalog.dart';
 import '../../domain/entities/command_locale.dart';
 import '../../domain/entities/slot_keys.dart';
+import '../../guidance_commands/guidance_command_keywords.dart';
 import '../../navigation_commands/navigation_command_ids.dart';
 import '../../ocr_commands/ocr_command_keywords.dart';
 import '../../settings_commands/settings_command_ids.dart';
@@ -105,6 +106,7 @@ abstract final class CommandKeywords {
     ...ocrKeywordGroups,
     ...detectionKeywordGroups,
     ...visionKeywordGroups,
+    ...guidanceKeywordGroups,
   ];
 
   static final List<String> allIds = table
