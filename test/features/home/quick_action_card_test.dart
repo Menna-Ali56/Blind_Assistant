@@ -2,6 +2,7 @@ import 'package:baseer/core/di/injector.dart';
 import 'package:baseer/features/currency/flow/currency_flow.dart';
 import 'package:baseer/features/home/domain/entities/home_quick_action.dart';
 import 'package:baseer/features/home/presentation/widgets/quick_action_card.dart';
+import 'package:baseer/features/navigation/navigation_route.dart';
 import 'package:baseer/features/scene_description/scene_description_route.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -58,11 +59,40 @@ void main() {
     expect(find.text('scene screen'), findsOneWidget);
   });
 
-  test('only the money and describe cards start a feature directly', () {
+  testWidgets('the indoor navigation card opens the navigation screen', (
+    tester,
+  ) async {
+    final indoor = homeQuickActions.firstWhere(
+      (action) => action.flow == HomeFlow.indoorNavigation,
+    );
+    final router = GoRouter(
+      routes: [
+        GoRoute(
+          path: '/',
+          builder: (context, state) =>
+              Scaffold(body: QuickActionCard(action: indoor)),
+        ),
+        GoRoute(
+          path: navigationPath,
+          builder: (context, state) => const Text('navigation screen'),
+        ),
+      ],
+    );
+    addTearDown(router.dispose);
+
+    await tester.pumpWidget(MaterialApp.router(routerConfig: router));
+    await tester.tap(find.byType(QuickActionCard));
+    await tester.pumpAndSettle();
+
+    expect(find.text('navigation screen'), findsOneWidget);
+  });
+
+  test('currency, scene description, and indoor navigation start flows', () {
     final flows = homeQuickActions.where((action) => action.flow != null);
     expect(flows.map((action) => action.flow), [
       HomeFlow.currency,
       HomeFlow.sceneDescription,
+      HomeFlow.indoorNavigation,
     ]);
   });
 }

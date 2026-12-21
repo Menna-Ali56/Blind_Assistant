@@ -22,6 +22,7 @@ import '../features/currency/flow/currency_flow_module.dart';
 import '../features/currency/recognition/currency_recognition_module.dart';
 import '../features/navigation/flow/navigation_flow_module.dart';
 import '../features/navigation/navigation_cloud_module.dart';
+import '../features/navigation/navigation_screen_module.dart';
 import '../features/object_detection/object_detection_module.dart';
 import '../features/obstacle_warning/obstacle_warning_module.dart';
 import '../features/ocr/flow/ocr_flow_module.dart';
@@ -30,6 +31,7 @@ import '../features/ocr/quality_gate_module.dart';
 import '../features/ocr/reading/reading_module.dart';
 import '../features/ocr/recognition/ocr_recognition_module.dart';
 import '../features/permissions/permissions_module.dart';
+import '../features/qr_scanner/qr_scanner_module.dart';
 import '../features/scene_description/scene_description_module.dart';
 import '../features/settings/data/remote/backend_deletion_module.dart';
 import '../features/settings/settings_module.dart';
@@ -39,6 +41,7 @@ import '../features/vision/vision_cloud_module.dart';
 
 import '../features/voice_assistant/data/sherpa_module.dart';
 import '../features/voice_assistant/detection_commands.dart';
+import '../features/voice_assistant/guidance_commands.dart';
 import '../features/voice_assistant/navigation_commands.dart';
 import '../features/voice_assistant/ocr_commands.dart';
 import '../features/voice_assistant/settings_commands/settings_commands.dart';
@@ -98,6 +101,7 @@ const List<DiModule> appModules = [
   OcrFlowModule(),
   OcrCommandsModule(),
   DetectionCommandsModule(),
+  GuidanceCommandsModule(),
   VisionCommandsModule(),
   SceneDescriptionModule(),
   BundledModelsModule(),
@@ -105,6 +109,8 @@ const List<DiModule> appModules = [
   ObstacleWarningModule(),
   NavigationCloudModule(),
   NavigationFlowModule(),
+  NavigationScreenModule(),
+  QrScannerModule(),
   SafetyModule(),
 
   SherpaModule(),

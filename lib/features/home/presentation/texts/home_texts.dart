@@ -58,6 +58,11 @@ abstract final class HomeTexts {
   static const String detectColorsSubtitle = 'Explore colors around you';
   static const String readExpressionsTitle = 'Expressions';
   static const String readExpressionsSubtitle = 'Understand facial emotion';
+  static const String indoorNavigationTitle = 'Indoor navigation';
+  static const String indoorNavigationSubtitle =
+      'Scan a code, get spoken steps';
+  static const String indoorNavigationHint =
+      'Opens indoor navigation. Choose a place then scan the nearby code.';
   static const String safeNavigationTitle = 'Safe navigation';
   static const String safeNavigationSubtitle = 'Detect nearby obstacles';
 }
