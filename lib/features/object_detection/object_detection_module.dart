@@ -6,7 +6,7 @@ import '../../core/errors/supervisors/error_supervisor.dart';
 import '../../core/inference/mobile_action.dart';
 import '../../core/models/bundled/bundled_model_registry.dart';
 import '../../core/output/output.dart';
-import '../../core/safety/safety_watchdog.dart';
+import '../../core/safety/safety.dart';
 import '../camera_capture/domain/repositories/camera_session.dart';
 import '../obstacle_warning/obstacle_warnings.dart';
 import '../voice_assistant/vision_commands/feature_entries.dart';
@@ -50,6 +50,7 @@ class ObjectDetectionModule implements DiModule {
           watchdog: l.isRegistered<SafetyWatchdog>()
               ? l<SafetyWatchdog>()
               : null,
+          screen: l.isRegistered<ScreenAwake>() ? l<ScreenAwake>() : null,
           obstacles: l.isRegistered<ObstacleWarnings>()
               ? l<ObstacleWarnings>()
               : null,

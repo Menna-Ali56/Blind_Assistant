@@ -14,6 +14,7 @@ const DetectionTexts englishDetectionTexts = DetectionTexts(
   hubHint: 'Point the camera ahead and I will tell you what I see and where.',
   hubAction: 'Start',
   nothingSeen: 'I do not see anything clear.',
+  tooDark: 'It is dark and I can not see well. Do not rely on me here.',
   sureTemplate: '${DetectionTexts.objectSlot} ${DetectionTexts.sideSlot}',
   maybeTemplate:
       'maybe a ${DetectionTexts.objectSlot} ${DetectionTexts.sideSlot}',

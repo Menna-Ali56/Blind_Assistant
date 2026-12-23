@@ -2,7 +2,8 @@ import 'dart:async';
 
 import '../../../../core/cubit/base_cubit.dart';
 import '../../../../core/errors/supervisors/error_supervisor.dart';
-import '../../../../core/safety/safety_watchdog.dart';
+import '../../../../core/safety/safety.dart';
+import '../../../camera/domain/entities/frame_brightness.dart';
 import '../../../camera_capture/domain/repositories/camera_session.dart';
 import '../../../obstacle_warning/obstacle_warnings.dart';
 import '../../contracts/active_detection.dart';
@@ -26,6 +27,7 @@ class LiveDetectionCubit extends BaseCubit<LiveDetectionState>
     required this._voice,
     required this._supervisor,
     SafetyWatchdog? watchdog,
+    ScreenAwake? screen,
     this._obstacles,
     this._active,
     this._pick = DetectorSettings.pick,
@@ -33,7 +35,7 @@ class LiveDetectionCubit extends BaseCubit<LiveDetectionState>
     Duration pause = DetectorSettings.pause,
   }) : _loop = DetectionLoop(maxFailures: maxFailures, pause: pause),
        super(const LiveDetectionState()) {
-    _watch = DetectionWatch(watchdog, onStall: _onStall);
+    _watch = DetectionWatch(watchdog, screen: screen, onStall: _onStall);
   }
 
   final CameraSession session;
@@ -118,7 +120,7 @@ class LiveDetectionCubit extends BaseCubit<LiveDetectionState>
     _obstacles?.onFrame(found);
     final mentions = _pick(found);
     safeEmit(LiveDetectionState(stage: state.stage, mentions: mentions));
-    _voice.mentions(mentions);
+    _voice.mentions(mentions, light: brightnessOf(frame));
   }
 
   // the watchdog already told the supervisor, this only stops the screen

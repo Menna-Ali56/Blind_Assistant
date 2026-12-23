@@ -1,3 +1,4 @@
+import '../../ocr/domain/quality/quality_thresholds.dart';
 import '../domain/usecases/pick_mentions.dart';
 
 abstract final class DetectorSettings {
@@ -25,6 +26,10 @@ abstract final class DetectorSettings {
     leftEdge: leftEdge,
     rightEdge: rightEdge,
   );
+
+  /// The same limit a photo has before it is called too dark
+  static final double darkBelow = QualityThresholds.seed.minBrightness;
+
   static const double leftEdge = 1 / 3;
   static const double rightEdge = 2 / 3;
 
@@ -33,6 +38,9 @@ abstract final class DetectorSettings {
   /// No finished detection for this long counts as a stall, a camera that
   /// went quiet takes about 3 seconds to time out and the next try the same
   static const Duration stallTimeout = Duration(seconds: 6);
+
+  /// The first result comes while the camera starts and warnings are prepared
+  static const Duration firstResultTimeout = Duration(seconds: 15);
   static const Duration repeatAfter = Duration(seconds: 8);
   static const Duration pause = Duration(milliseconds: 300);
 

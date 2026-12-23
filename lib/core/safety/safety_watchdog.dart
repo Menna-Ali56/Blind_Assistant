@@ -21,11 +21,13 @@ class SafetyWatchdog {
   WatchdogHandle watch(
     String name, {
     required Duration timeout,
+    Duration? firstTimeout,
     void Function()? onStall,
   }) {
     final handle = WatchdogHandle._(
       name: name,
       timeout: timeout,
+      firstTimeout: firstTimeout ?? timeout,
       now: _now,
       onStall: onStall,
       onRelease: _remove,
@@ -70,6 +72,7 @@ class WatchdogHandle {
   WatchdogHandle._({
     required this.name,
     required this.timeout,
+    required this.firstTimeout,
     required DateTime Function() now,
     required this._onRelease,
     this._onStall,
@@ -78,11 +81,15 @@ class WatchdogHandle {
 
   final String name;
   final Duration timeout;
+
+  /// The first beat also waits for the camera and the model to get going
+  final Duration firstTimeout;
   final DateTime Function() _now;
   final void Function(WatchdogHandle handle) _onRelease;
   final void Function()? _onStall;
 
   DateTime _lastBeat;
+  bool _started = false;
   bool _suspended = false;
   bool _stalled = false;
   bool _released = false;
@@ -93,6 +100,7 @@ class WatchdogHandle {
   void beat() {
     if (_released) return;
     _lastBeat = _now();
+    _started = true;
     _stalled = false;
   }
 
@@ -114,5 +122,5 @@ class WatchdogHandle {
       !_released &&
       !_suspended &&
       !_stalled &&
-      now.difference(_lastBeat) > timeout;
+      now.difference(_lastBeat) > (_started ? timeout : firstTimeout);
 }

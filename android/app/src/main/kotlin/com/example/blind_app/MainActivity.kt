@@ -6,8 +6,8 @@ import io.flutter.embedding.engine.FlutterEngine
 class MainActivity : FlutterActivity() {
     override fun configureFlutterEngine(flutterEngine: FlutterEngine) {
         super.configureFlutterEngine(flutterEngine)
-        AssetCopyChannel(applicationContext.assets).register(
-            flutterEngine.dartExecutor.binaryMessenger,
-        )
+        val messenger = flutterEngine.dartExecutor.binaryMessenger
+        AssetCopyChannel(applicationContext.assets).register(messenger)
+        ScreenChannel(window).register(messenger)
     }
 }

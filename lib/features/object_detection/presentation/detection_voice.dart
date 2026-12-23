@@ -30,9 +30,10 @@ class DetectionVoice {
 
   /// Waits its turn by staying silent while anything else is spoken, the
   /// next frame brings a newer list anyway
-  void mentions(List<ObjectMention> items) {
+  void mentions(List<ObjectMention> items, {double? light}) {
     if (_output.isBusy) return;
-    final text = texts.sentence(items);
+    final isDark = light != null && light < DetectorSettings.darkBelow;
+    final text = texts.sentence(items, isDark: isDark);
     final now = _now();
     final lastAt = _lastAt;
     final recent =

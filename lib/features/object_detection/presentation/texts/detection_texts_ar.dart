@@ -14,6 +14,8 @@ const DetectionTexts arabicDetectionTexts = DetectionTexts(
   hubHint: 'وجّه الكاميرا قدامك وأنا هقولك الحاجات اللي شايفها ومكانها.',
   hubAction: 'ابدأ',
   nothingSeen: 'لَا أَرَى شَيْئًا وَاضِحًا.',
+  tooDark:
+      'المَكَان مُظْلِم وَلَا أَرَى جَيِّدًا. لَا تَعْتَمِد عَلَيَّ هُنَا.',
   sureTemplate: '${DetectionTexts.objectSlot} ${DetectionTexts.sideSlot}',
   maybeTemplate:
       'غَالِبًا ${DetectionTexts.objectSlot} ${DetectionTexts.sideSlot}',

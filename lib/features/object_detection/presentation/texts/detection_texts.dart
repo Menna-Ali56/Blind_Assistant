@@ -13,6 +13,7 @@ class DetectionTexts {
     required this.hubHint,
     required this.hubAction,
     required this.nothingSeen,
+    required this.tooDark,
     required this.sureTemplate,
     required this.maybeTemplate,
     required this.joiner,
@@ -34,6 +35,7 @@ class DetectionTexts {
   final String hubHint;
   final String hubAction;
   final String nothingSeen;
+  final String tooDark;
   final String sureTemplate;
   final String maybeTemplate;
   final String joiner;
@@ -43,8 +45,11 @@ class DetectionTexts {
 
   String spoken(DetectionStage stage) => messages[stage] ?? '';
 
-  String sentence(List<ObjectMention> mentions) =>
-      mentions.isEmpty ? nothingSeen : mentions.map(mention).join(joiner);
+  /// In the dark an empty list does not mean that nothing is there
+  String sentence(List<ObjectMention> mentions, {bool isDark = false}) {
+    if (mentions.isEmpty) return isDark ? tooDark : nothingSeen;
+    return mentions.map(mention).join(joiner);
+  }
 
   String mention(ObjectMention item) =>
       (item.sure ? sureTemplate : maybeTemplate)

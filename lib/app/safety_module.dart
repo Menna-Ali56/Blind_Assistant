@@ -13,6 +13,7 @@ class SafetyModule implements DiModule {
   @override
   void register(GetIt locator) {
     locator
+      ..registerLazySingleton<ScreenAwake>(PlatformScreenAwake.new)
       ..registerLazySingleton<SafetyWatchdog>(
         () => SafetyWatchdog(supervisor: locator<ErrorSupervisor>()),
         dispose: (watchdog) => watchdog.stop(),
