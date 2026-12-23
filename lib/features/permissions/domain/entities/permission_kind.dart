@@ -8,4 +8,7 @@ enum PermissionKind {
   const PermissionKind(this.key);
 
   final String key;
+
+  /// Location is asked later by the feature that needs it
+  static const List<PermissionKind> askedAtStart = [camera, microphone];
 }

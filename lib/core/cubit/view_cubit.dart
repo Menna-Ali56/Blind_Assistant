@@ -11,7 +11,7 @@ abstract class ViewCubit<T> extends BaseCubit<ViewState<T>> {
     safeEmit(state.toLoading());
     try {
       final result = await task();
-      if (id != _runId) return; // فيه طلب أحدث
+      if (id != _runId) return; // a newer request is running
       safeEmit(state.toSuccess(result));
     } catch (error, stackTrace) {
       if (id != _runId) return;

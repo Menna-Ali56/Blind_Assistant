@@ -1,4 +1,5 @@
 import '../../../core/constants/app_defaults.dart';
+import '../../../core/errors/failures/failure.dart';
 import '../../../core/errors/mappers/exception_to_failure_mapper.dart';
 import '../../../core/errors/result/result.dart';
 import '../../../core/errors/supervisors/error_supervisor.dart';
@@ -71,11 +72,12 @@ class CurrencyFlow implements CurrencySession {
     final decision = _router.route(ExecutionFeature.currency);
     if (decision is! Unavailable) return true;
     if (decision.reason == UnavailableReason.permissionMissing) return true;
-    _supervisor.reportFailure(
-      decision.toFailure(),
-      source: CurrencyFlowPolicy.reportSource,
-    );
+    _reportFailure(decision.toFailure());
     return false;
+  }
+
+  Null _reportFailure(Failure failure) {
+    _supervisor.reportFailure(failure, source: CurrencyFlowPolicy.reportSource);
   }
 
   Future<void> _attempts() async {
@@ -87,13 +89,7 @@ class CurrencyFlow implements CurrencySession {
       if (_cancelled) return;
       final result = outcome.fold<CurrencyResult?>(
         onSuccess: (value) => value,
-        onFailure: (failure) {
-          _supervisor.reportFailure(
-            failure,
-            source: CurrencyFlowPolicy.reportSource,
-          );
-          return null;
-        },
+        onFailure: _reportFailure,
       );
       if (result == null) return;
       if (result.confidence < AppDefaults.localConfidenceThreshold) {

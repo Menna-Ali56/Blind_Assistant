@@ -17,7 +17,7 @@ class PermissionsState extends Equatable {
   AccessStatus statusOf(PermissionKind kind) =>
       statuses[kind] ?? AccessStatus.denied;
 
-  PermissionKind? get pending => PermissionKind.values
+  PermissionKind? get pending => PermissionKind.askedAtStart
       .where((kind) => !statusOf(kind).isGranted && !skipped.contains(kind))
       .firstOrNull;
 

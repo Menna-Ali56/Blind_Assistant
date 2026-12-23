@@ -1,5 +1,6 @@
 import '../../../core/output/output_module.dart';
 import '../../settings/domain/entities/app_settings.dart';
+import '../../settings/domain/wake_word_settings.dart';
 import '../../settings/presentation/cubit/settings_cubit.dart';
 import '../../settings/presentation/cubit/settings_state.dart';
 import '../../settings/presentation/cubit/text_size_step.dart';
@@ -56,12 +57,13 @@ class SettingsCommands implements CommandProvider {
       (c) => c.toggleHaptics(),
       (t) => t.haptics,
     ),
-    _toggle(
-      SettingsCommandIds.wakeWordToggle,
-      (s) => s.wakeWord,
-      (c) => c.toggleWakeWord(),
-      (t) => t.wakeWord,
-    ),
+    if (WakeWordSettings.included)
+      _toggle(
+        SettingsCommandIds.wakeWordToggle,
+        (s) => s.wakeWord,
+        (c) => c.toggleWakeWord(),
+        (t) => t.wakeWord,
+      ),
   ];
 
   VoiceCommand _cycle(String id, _Flip flip, _Label label, _Value value) =>

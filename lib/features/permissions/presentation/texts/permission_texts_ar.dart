@@ -24,4 +24,6 @@ const PermissionTexts arabicPermissionTexts = PermissionTexts(
   settingsAction: 'فتح الإعدادات',
   allowHint: 'اضْغَط عَلَى سَمَاح لِلمُتَابَعَة.',
   doneMessage: 'الأُذُونَات جَاهِزَة.',
+  failedMessage:
+      'تَعَذَّر طَلَب الإِذْن مِن هَذَا الجِهَاز. حَاوِل مَرَّة أُخْرَى.',
 );

@@ -1,7 +1,6 @@
 import 'package:flutter/material.dart' hide NavigationDestination;
 import 'package:flutter_bloc/flutter_bloc.dart';
 
-import '../../../../core/accessibility/semantics_extension.dart';
 import '../../../../core/constants/app_dimens.dart';
 import '../../../../core/errors/messages/error_message_mapper.dart';
 import '../../../camera_capture/presentation/widgets/camera_action_button.dart';
@@ -36,7 +35,7 @@ class NavigationBody extends StatelessWidget {
       builder: (context, state) => ListView(
         padding: AppDimens.pagePadding,
         children: [
-          _message(context, _textFor(state)).asLiveRegion(),
+          _message(context, _textFor(state)),
           const SizedBox(height: AppDimens.itemGap),
           ..._actions(cubit, state),
           ..._destinations(cubit, state),

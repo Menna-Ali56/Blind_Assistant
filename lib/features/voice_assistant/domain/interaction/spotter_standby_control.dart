@@ -7,6 +7,9 @@ class SpotterStandbyControl implements StandbyControl {
   final SpotterController _spotter;
 
   @override
+  bool get isAvailable => true;
+
+  @override
   Future<void> start() => _spotter.start();
 
   @override

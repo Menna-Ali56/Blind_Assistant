@@ -21,8 +21,8 @@ class CameraActionButton extends StatelessWidget {
     final button = primary
         ? FilledButton(onPressed: onTap, child: child)
         : OutlinedButton(onPressed: onTap, child: child);
-    return SizedBox(
-      height: AppDimens.buttonHeight,
+    return ConstrainedBox(
+      constraints: const BoxConstraints(minHeight: AppDimens.buttonHeight),
       child: button,
     ).asButton(label: label, onTap: onTap);
   }

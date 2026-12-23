@@ -16,6 +16,7 @@ class PermissionTexts {
     required this.settingsAction,
     required this.allowHint,
     required this.doneMessage,
+    required this.failedMessage,
   });
 
   final Map<String, String> labels;
@@ -29,6 +30,7 @@ class PermissionTexts {
   final String settingsAction;
   final String allowHint;
   final String doneMessage;
+  final String failedMessage;
 
   String label(PermissionKind kind) => labels[kind.key]!;
 

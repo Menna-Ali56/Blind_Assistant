@@ -2,8 +2,8 @@ import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
 import '../../../../core/widgets/screen_scaffold.dart';
-import '../../../permissions/permissions.dart';
 import '../../../camera/domain/entities/captured_image.dart';
+import '../../../permissions/permissions.dart';
 import '../cubit/camera_capture_cubit.dart';
 import '../widgets/camera_capture_body.dart';
 

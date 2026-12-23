@@ -32,7 +32,7 @@ class PermissionsCubit extends BaseCubit<PermissionsState> {
   PermissionTexts get texts => permissionTextsFor(languageCode());
 
   Future<void> refresh() =>
-      _guard(() async => _apply(await repository.statuses()));
+      _guard(() async => _apply(await repository.statuses()), spoken: false);
 
   Future<void> request(PermissionKind kind) => _guard(() async {
     final result = await repository.request(kind);
@@ -88,11 +88,17 @@ class PermissionsCubit extends BaseCubit<PermissionsState> {
     ),
   );
 
-  Future<void> _guard(Future<void> Function() action) async {
+  Future<void> _guard(
+    Future<void> Function() action, {
+    bool spoken = true,
+  }) async {
     try {
       await action();
     } catch (error, stackTrace) {
       addError(error, stackTrace);
+      // an unknown status counts as denied so the screen never stays empty
+      safeEmit(state.copyWith(loaded: true));
+      if (spoken) _say(texts.failedMessage);
     }
   }
 }

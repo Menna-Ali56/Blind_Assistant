@@ -20,9 +20,4 @@ final List<ToggleCase> toggleCases = [
     (s) => s.haptics,
     (s, v) => s.copyWith(haptics: v),
   ),
-  ToggleCase(
-    SettingsCommandIds.wakeWordToggle,
-    (s) => s.wakeWord,
-    (s, v) => s.copyWith(wakeWord: v),
-  ),
 ];

@@ -24,4 +24,6 @@ const PermissionTexts englishPermissionTexts = PermissionTexts(
   settingsAction: 'Open settings',
   allowHint: 'Tap Allow to continue.',
   doneMessage: 'The permissions are ready.',
+  failedMessage:
+      'This device could not ask for the permission. Please try again.',
 );

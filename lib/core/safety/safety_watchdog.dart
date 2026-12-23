@@ -1,12 +1,13 @@
 import 'dart:async';
 
+import '../constants/app_defaults.dart';
 import '../errors/errors.dart';
 
 class SafetyWatchdog {
   SafetyWatchdog({
     required this._supervisor,
     DateTime Function()? now,
-    this.checkEvery = const Duration(seconds: 1),
+    this.checkEvery = AppDefaults.watchdogInterval,
   }) : _now = now ?? DateTime.now;
 
   final ErrorSupervisor _supervisor;

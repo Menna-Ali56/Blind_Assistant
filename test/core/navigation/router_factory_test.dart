@@ -1,5 +1,6 @@
 import 'package:baseer/core/navigation/app_destination.dart';
 import 'package:baseer/core/navigation/router_factory.dart';
+import 'package:baseer/core/navigation/texts/destination_texts_lookup.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:go_router/go_router.dart';
@@ -21,7 +22,7 @@ void main() {
   testWidgets('every destination opens from the bar', (tester) async {
     await _pump(tester);
     for (final item in AppDestination.values) {
-      await tester.tap(find.text(item.label));
+      await tester.tap(find.text(destinationTextFor(item, 'en').label));
       await tester.pumpAndSettle();
       expect(find.text('page ${item.name}'), findsOneWidget);
     }

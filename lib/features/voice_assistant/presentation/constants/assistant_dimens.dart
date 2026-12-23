@@ -4,8 +4,6 @@ abstract final class AssistantDimens {
   static const double verticalPaddingTop = 20;
   static const double verticalPaddingBottom = 24;
   static const double horizontalPadding = 24;
-  static const double verticalPaddingTotal =
-      verticalPaddingTop + verticalPaddingBottom;
 
   static const EdgeInsetsDirectional pagePadding =
       EdgeInsetsDirectional.fromSTEB(
@@ -17,17 +15,12 @@ abstract final class AssistantDimens {
 
   static const double eyebrowTracking = 2;
   static const double tinyGap = 8;
-  static const double smallGap = 12;
   static const double avatarGap = 14;
   static const double titleToDetailsGap = 18;
   static const double sectionGap = 28;
-  static const double bottomSpacer = 30;
-  static const double headerToGreetingGap = 36;
 
   static const double avatarRadius = 27;
   static const double avatarIconSize = 30;
-  static const double waveIconSize = 28;
-  static const double waveIndent = 68;
   static const double bubblePadding = 18;
   static const double bubbleRadius = 22;
 

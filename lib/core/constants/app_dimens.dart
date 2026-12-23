@@ -13,6 +13,12 @@ class AppDimens {
   static const double disabledAlpha = 0.6;
   static const double lineHeight = 1.5;
   static const double itemGap = 16;
+  static const int titleLines = 2;
+
+  /// The app bar stops growing its title at this scale
+  static const double titleMaxScale = 1.34;
+  static const double chipGap = 8;
+  static const double readableWidth = 560;
   static const pagePadding = EdgeInsets.all(24);
   static const controlPadding = EdgeInsets.symmetric(
     horizontal: 14,

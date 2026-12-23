@@ -1,5 +1,5 @@
-import '../../domain/entities/app_settings.dart';
 import '../../../../core/cubit/base_cubit.dart';
+import '../../domain/entities/app_settings.dart';
 import 'settings_state.dart';
 import 'settings_store_runner.dart';
 import 'text_size_step.dart';

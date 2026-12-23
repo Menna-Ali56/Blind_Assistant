@@ -27,6 +27,9 @@ class _FakeStandby implements StandbyControl {
   final List<String> calls = [];
 
   @override
+  bool isAvailable = true;
+
+  @override
   Future<void> start() async => calls.add('start');
 
   @override

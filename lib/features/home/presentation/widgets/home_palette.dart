@@ -29,14 +29,6 @@ abstract final class HomePalette {
         background: scheme.primaryContainer,
         foreground: scheme.onPrimaryContainer,
       ),
-      HomeTone.amber => ToneColors(
-        background: scheme.tertiaryContainer,
-        foreground: scheme.onTertiaryContainer,
-      ),
-      HomeTone.coral => ToneColors(
-        background: scheme.errorContainer,
-        foreground: scheme.onErrorContainer,
-      ),
       HomeTone.blue => _shiftedTone(scheme, _blueHueShift),
       HomeTone.purple => _shiftedTone(scheme, _purpleHueShift),
       HomeTone.green => _shiftedTone(scheme, _greenHueShift),

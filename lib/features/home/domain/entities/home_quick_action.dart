@@ -1,94 +1,69 @@
 import 'package:flutter/material.dart';
 
 import '../../../../core/navigation/app_destination.dart';
-import '../../presentation/texts/home_texts.dart';
 
-enum HomeTone { teal, blue, purple, coral, amber, green }
+enum HomeTone { teal, blue, purple, green }
+
+enum HomeCard { objects, readText, money, scene, safeWalk, indoor }
 
 /// A card that starts a feature directly and does not open a page
 enum HomeFlow { currency, sceneDescription, indoorNavigation }
 
 class HomeQuickAction {
   const HomeQuickAction({
-    required this.title,
-    required this.subtitle,
+    required this.card,
     required this.icon,
     required this.tone,
     required this.destination,
     this.flow,
-    this.hint,
   });
 
-  final String title;
-  final String subtitle;
+  final HomeCard card;
   final IconData icon;
   final HomeTone tone;
   final AppDestination destination;
   final HomeFlow? flow;
-  final String? hint;
 }
 
+/// Only features that work on the phone get a card
 const List<HomeQuickAction> homeQuickActions = [
   HomeQuickAction(
-    title: HomeTexts.identifyObjectsTitle,
-    subtitle: HomeTexts.identifyObjectsSubtitle,
+    card: HomeCard.objects,
     icon: Icons.camera_alt_outlined,
     tone: HomeTone.teal,
     destination: AppDestination.detect,
   ),
   HomeQuickAction(
-    title: HomeTexts.readTextTitle,
-    subtitle: HomeTexts.readTextSubtitle,
+    card: HomeCard.readText,
     icon: Icons.text_fields,
     tone: HomeTone.blue,
     destination: AppDestination.read,
   ),
   HomeQuickAction(
-    title: HomeTexts.recognizeMoneyTitle,
-    subtitle: HomeTexts.recognizeMoneySubtitle,
+    card: HomeCard.money,
     icon: Icons.account_balance_wallet_outlined,
     tone: HomeTone.purple,
     destination: AppDestination.detect,
     flow: HomeFlow.currency,
-    hint: HomeTexts.recognizeMoneyHint,
   ),
   HomeQuickAction(
-    title: HomeTexts.describeSceneTitle,
-    subtitle: HomeTexts.describeSceneSubtitle,
+    card: HomeCard.scene,
     icon: Icons.landscape_outlined,
     tone: HomeTone.teal,
     destination: AppDestination.detect,
     flow: HomeFlow.sceneDescription,
-    hint: HomeTexts.describeSceneHint,
   ),
   HomeQuickAction(
-    title: HomeTexts.detectColorsTitle,
-    subtitle: HomeTexts.detectColorsSubtitle,
-    icon: Icons.palette_outlined,
-    tone: HomeTone.coral,
-    destination: AppDestination.detect,
-  ),
-  HomeQuickAction(
-    title: HomeTexts.readExpressionsTitle,
-    subtitle: HomeTexts.readExpressionsSubtitle,
-    icon: Icons.sentiment_satisfied_alt_outlined,
-    tone: HomeTone.amber,
-    destination: AppDestination.detect,
-  ),
-  HomeQuickAction(
-    title: HomeTexts.safeNavigationTitle,
-    subtitle: HomeTexts.safeNavigationSubtitle,
+    card: HomeCard.safeWalk,
     icon: Icons.route_outlined,
     tone: HomeTone.green,
     destination: AppDestination.detect,
   ),
   HomeQuickAction(
-    title: HomeTexts.indoorNavigationTitle,
-    subtitle: HomeTexts.indoorNavigationSubtitle,
+    card: HomeCard.indoor,
     icon: Icons.qr_code_scanner,
     tone: HomeTone.blue,
     destination: AppDestination.detect,
     flow: HomeFlow.indoorNavigation,
-    hint: HomeTexts.indoorNavigationHint,
   ),
 ];

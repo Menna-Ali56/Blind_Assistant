@@ -8,5 +8,6 @@ enum DetectionStage {
 
   bool get isActive => this == loading || this == running;
 
-  bool get canRestart => this == failed || this == stopped;
+  bool get canRestart =>
+      this == modelMissing || this == failed || this == stopped;
 }

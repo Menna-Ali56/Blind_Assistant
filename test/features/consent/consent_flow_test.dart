@@ -64,7 +64,7 @@ void main() {
     await _pumpApp(tester, permissions.cubit, consent);
     expect(find.byType(PermissionFlowPage), findsOneWidget);
 
-    for (var i = 0; i < PermissionKind.values.length; i++) {
+    for (var i = 0; i < PermissionKind.askedAtStart.length; i++) {
       await tester.tap(find.text('Allow'));
       await tester.pumpAndSettle();
     }

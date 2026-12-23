@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
 import '../../domain/entities/app_settings.dart';
+import '../../domain/wake_word_settings.dart';
 import '../cubit/settings_cubit.dart';
 import '../cubit/text_size_step.dart';
 import '../settings_strings.dart';
@@ -57,13 +58,14 @@ class SettingsPreferenceSections extends StatelessWidget {
               cubit.toggleHaptics,
               toggle: settings.haptics,
             ),
-            _row(
-              Icons.mic_none,
-              strings.wakeWord,
-              strings.onOff(settings.wakeWord),
-              cubit.toggleWakeWord,
-              toggle: settings.wakeWord,
-            ),
+            if (WakeWordSettings.included)
+              _row(
+                Icons.mic_none,
+                strings.wakeWord,
+                strings.onOff(settings.wakeWord),
+                cubit.toggleWakeWord,
+                toggle: settings.wakeWord,
+              ),
           ],
         ),
       ],

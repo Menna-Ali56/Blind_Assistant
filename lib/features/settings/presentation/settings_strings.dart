@@ -1,15 +1,14 @@
 import '../../../core/consent/consent_scope.dart';
+import '../../../core/constants/app_languages.dart';
 import '../domain/entities/app_settings.dart';
 import 'cubit/text_size_step.dart';
 
 class SettingsStrings {
   SettingsStrings.of(String languageCode)
-    : _isArabic = languageCode.toLowerCase().startsWith('ar'),
-      _t = languageCode.toLowerCase().startsWith('ar') ? _ar : _en;
-
-  final bool _isArabic;
+    : _t = languageCode.toLowerCase().startsWith(AppLanguages.arabic)
+          ? _ar
+          : _en;
   final Map<String, String> _t;
-
   String _s(String key) => _t[key]!;
 
   String get title => _s('title');
@@ -58,9 +57,10 @@ class SettingsStrings {
 
   /// What a screen reader says for a row.
   String rowLabel(String label, String value) =>
-      _isArabic ? '$label، $value' : '$label, $value';
+      '$label${_s('separator')}$value';
 
   static const Map<String, String> _ar = {
+    'separator': '، ',
     'title': 'الإعدادات',
     'eyebrow': 'الحساب والتفضيلات',
     'sectionAccessibility': 'إمكانية الوصول',
@@ -104,6 +104,7 @@ class SettingsStrings {
   };
 
   static const Map<String, String> _en = {
+    'separator': ', ',
     'title': 'Settings',
     'eyebrow': 'ACCOUNT & PREFERENCES',
     'sectionAccessibility': 'ACCESSIBILITY',

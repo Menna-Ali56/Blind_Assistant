@@ -1,3 +1,4 @@
+import '../../../core/constants/app_languages.dart';
 import '../../../core/errors/failures/network_failure.dart';
 import '../../../core/errors/result/result.dart';
 import '../../../core/inference/scene_description_result.dart';
@@ -23,7 +24,9 @@ class DemoSceneDescriber implements SceneDescriber {
     TaskCancelToken? cancel,
   }) async {
     await Future<void>.delayed(delay);
-    final arabic = _languageCode().toLowerCase().startsWith('ar');
+    final arabic = _languageCode().toLowerCase().startsWith(
+      AppLanguages.arabic,
+    );
     final step = _next++ % 3;
     return switch (step) {
       0 => ResultSuccess(

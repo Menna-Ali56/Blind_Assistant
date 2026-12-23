@@ -7,6 +7,7 @@ import '../../../core/errors/messages/error_message_mapper.dart';
 import '../../../core/models/model_download_cubit.dart';
 import '../../../core/models/model_repository.dart';
 import '../../../core/widgets/screen_scaffold.dart';
+import '../texts/dev_tools_texts_lookup.dart';
 
 /// Debug screen to try the download flow
 class ModelDownloadPage extends StatelessWidget {
@@ -15,24 +16,22 @@ class ModelDownloadPage extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final lang = Localizations.localeOf(context).languageCode;
-    final ar = lang == 'ar';
+    final texts = devToolsTextsFor(lang);
     return BlocProvider(
       create: (_) =>
           ModelDownloadCubit(sl<ModelRepository>(), 'currency')..check(),
       child: ScreenScaffold(
-        title: ar ? 'تحميل الموديل' : 'Model download',
+        title: texts.modelsTitle,
         child: BlocBuilder<ModelDownloadCubit, ModelDownloadState>(
           builder: (context, state) {
             final cubit = context.read<ModelDownloadCubit>();
             final message = switch (state.stage) {
-              ModelStage.idle ||
-              ModelStage.checking => ar ? 'جارٍ الفحص' : 'Checking',
-              ModelStage.available =>
-                ar ? 'يوجد إصدار للتحميل' : 'A version is available',
+              ModelStage.idle || ModelStage.checking => texts.modelChecking,
+              ModelStage.available => texts.modelAvailable,
               ModelStage.downloading =>
-                '${ar ? 'جارٍ التحميل' : 'Downloading'} '
+                '${texts.modelDownloading} '
                     '${(state.progress * 100).round()}%',
-              ModelStage.ready => ar ? 'الموديل جاهز' : 'Model is ready',
+              ModelStage.ready => texts.modelReady,
               ModelStage.failed => const ErrorMessageMapper().map(
                 state.failure!,
                 languageCode: lang,
@@ -49,18 +48,18 @@ class ModelDownloadPage extends StatelessWidget {
                     LinearProgressIndicator(value: state.progress),
                     TextButton(
                       onPressed: cubit.cancel,
-                      child: Text(ar ? 'إلغاء' : 'Cancel'),
+                      child: Text(texts.cancel),
                     ),
                   ],
                   if (state.stage == ModelStage.available)
                     FilledButton(
                       onPressed: cubit.download,
-                      child: Text(ar ? 'تحميل' : 'Download'),
+                      child: Text(texts.download),
                     ),
                   if (state.stage == ModelStage.failed)
                     FilledButton(
                       onPressed: cubit.check,
-                      child: Text(ar ? 'إعادة المحاولة' : 'Retry'),
+                      child: Text(texts.retry),
                     ),
                 ],
               ),

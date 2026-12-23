@@ -3,6 +3,8 @@ import 'package:flutter/material.dart';
 import '../../../core/constants/app_dimens.dart';
 import '../../../core/inference/currency_result.dart';
 import '../../../core/widgets/screen_scaffold.dart';
+import '../../../core/widgets/screen_with_actions.dart';
+import '../../camera_capture/presentation/widgets/camera_action_button.dart';
 import '../flow/texts/currency_flow_texts_lookup.dart';
 
 class CurrencyResultPage extends StatelessWidget {
@@ -22,36 +24,22 @@ class CurrencyResultPage extends StatelessWidget {
     final texts = currencyFlowTextsFor(
       Localizations.localeOf(context).languageCode,
     );
-    const buttonSize = Size.fromHeight(AppDimens.buttonHeight);
     return ScreenScaffold(
       title: texts.title,
       child: Padding(
         padding: AppDimens.pagePadding,
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          children: [
-            Expanded(
-              child: Center(
-                child: Semantics(
-                  liveRegion: true,
-                  child: Text(
-                    currencyAmountText(texts, result),
-                    textAlign: TextAlign.center,
-                    style: Theme.of(context).textTheme.displaySmall,
-                  ),
-                ),
-              ),
-            ),
-            FilledButton(
-              style: FilledButton.styleFrom(minimumSize: buttonSize),
-              onPressed: onScanAgain,
-              child: Text(texts.scanAgain),
-            ),
-            const SizedBox(height: AppDimens.itemGap),
-            OutlinedButton(
-              style: OutlinedButton.styleFrom(minimumSize: buttonSize),
-              onPressed: onClose,
-              child: Text(texts.close),
+        child: ScreenWithActions(
+          content: Text(
+            currencyAmountText(texts, result),
+            textAlign: TextAlign.center,
+            style: Theme.of(context).textTheme.displaySmall,
+          ),
+          actions: [
+            CameraActionButton(label: texts.scanAgain, onTap: onScanAgain),
+            CameraActionButton(
+              label: texts.close,
+              onTap: onClose,
+              primary: false,
             ),
           ],
         ),

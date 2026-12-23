@@ -1,8 +1,18 @@
+import java.util.Properties
+
 plugins {
     id("com.android.application")
     // The Flutter Gradle Plugin must be applied after the Android and Kotlin Gradle plugins
     id("dev.flutter.flutter-gradle-plugin")
 }
+
+// The key details live in android/key.properties which git ignores
+val keyFile = rootProject.file("key.properties")
+val keyDetails = Properties().apply {
+    if (keyFile.exists()) keyFile.inputStream().use { load(it) }
+}
+val hasReleaseKey = keyFile.exists()
+val allowHttp = providers.gradleProperty("allowHttp").orNull == "true"
 
 android {
     namespace = "com.example.blind_app"
@@ -25,11 +35,28 @@ android {
         versionName = flutter.versionName
     }
 
+    signingConfigs {
+        if (hasReleaseKey) {
+            create("release") {
+                storeFile = rootProject.file(keyDetails.getProperty("storeFile"))
+                storePassword = keyDetails.getProperty("storePassword")
+                keyAlias = keyDetails.getProperty("keyAlias")
+                keyPassword = keyDetails.getProperty("keyPassword")
+            }
+        }
+    }
+
     buildTypes {
+        debug {
+            manifestPlaceholders["cleartext"] = "true"
+        }
+        getByName("profile") {
+            manifestPlaceholders["cleartext"] = "true"
+        }
         release {
-            // Add your own signing config for the release build
-            // Signed with debug keys for now so release run works
-            signingConfig = signingConfigs.getByName("debug")
+            manifestPlaceholders["cleartext"] = allowHttp.toString()
+            // Without a key the release file stays unsigned and cannot be installed
+            if (hasReleaseKey) signingConfig = signingConfigs.getByName("release")
             proguardFiles(
                 getDefaultProguardFile("proguard-android-optimize.txt"),
                 "proguard-rules.pro",

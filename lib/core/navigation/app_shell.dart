@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 
 import 'app_destination.dart';
+import 'texts/destination_texts_lookup.dart';
 
 class AppShell extends StatelessWidget {
   const AppShell({super.key, required this.shell});
@@ -14,6 +15,7 @@ class AppShell extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final language = Localizations.localeOf(context).languageCode;
     return Scaffold(
       body: shell,
       bottomNavigationBar: NavigationBar(
@@ -24,7 +26,7 @@ class AppShell extends StatelessWidget {
             NavigationDestination(
               icon: Icon(item.icon),
               selectedIcon: Icon(item.selectedIcon),
-              label: item.label,
+              label: destinationTextFor(item, language).label,
             ),
         ],
       ),

@@ -13,7 +13,6 @@ import '../core/output/output_module.dart';
 import '../core/remote_tasks/remote_tasks_module.dart';
 import '../core/storage/storage_module.dart';
 import '../core/tasks/tasks_module.dart';
-
 import '../features/camera/camera_module.dart';
 import '../features/camera_capture/camera_capture_module.dart';
 import '../features/cane_disclaimer/cane_disclaimer_module.dart';
@@ -35,10 +34,9 @@ import '../features/qr_scanner/qr_scanner_module.dart';
 import '../features/scene_description/scene_description_module.dart';
 import '../features/settings/data/remote/backend_deletion_module.dart';
 import '../features/settings/settings_module.dart';
-import '../features/theme/theme_module.dart';
 import '../features/text_to_speech/text_to_speech_module.dart';
+import '../features/theme/theme_module.dart';
 import '../features/vision/vision_cloud_module.dart';
-
 import '../features/voice_assistant/data/sherpa_module.dart';
 import '../features/voice_assistant/detection_commands.dart';
 import '../features/voice_assistant/guidance_commands.dart';
@@ -52,7 +50,6 @@ import '../features/voice_assistant/voice_assistant_module.dart';
 import '../features/voice_assistant/voice_capture_module.dart';
 import '../features/voice_assistant/voice_cloud_module.dart';
 import '../features/voice_assistant/voice_interaction_module.dart';
-
 import 'backend_remotes_module.dart';
 import 'environment_module.dart';
 import 'navigation_module.dart';

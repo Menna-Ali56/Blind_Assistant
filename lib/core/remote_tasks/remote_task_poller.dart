@@ -2,6 +2,7 @@ import 'dart:async';
 
 import 'package:dio/dio.dart';
 
+import '../constants/app_defaults.dart';
 import '../errors/exceptions/timeout_exception.dart';
 import '../errors/failures/api_failure.dart';
 import '../network/dio_cancel.dart';
@@ -21,8 +22,8 @@ import 'remote_task_api.dart';
 class RemoteTaskPoller {
   const RemoteTaskPoller(
     this._api, {
-    this.interval = const Duration(seconds: 1),
-    this.timeout = const Duration(seconds: 60),
+    this.interval = AppDefaults.remoteTaskInterval,
+    this.timeout = AppDefaults.remoteTaskTimeout,
   });
 
   static const String _fallbackErrorCode = 'ERR_INTERNAL_SERVER_ERROR';
