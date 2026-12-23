@@ -9,6 +9,7 @@ import '../../core/errors/supervisors/error_supervisor.dart';
 import '../../core/execution/execution.dart';
 import '../../core/inference/mobile_action.dart';
 import '../../core/output/output.dart';
+import '../camera_capture/domain/entities/camera_subject.dart';
 import '../ocr/flow/route_image_source.dart';
 import '../vision/data/processors/vision_processors.dart';
 import '../voice_assistant/vision_commands/feature_entries.dart';
@@ -53,7 +54,10 @@ class SceneDescriptionModule implements DiModule {
     }
     locator.registerCubit<SceneDescriptionCubit>(
       (l) => SceneDescriptionCubit(
-        source: RouteImageSource(() => l<GoRouter>()),
+        source: RouteImageSource(
+          () => l<GoRouter>(),
+          subject: CameraSubject.scene,
+        ),
         describer: l<SceneDescriber>(),
         voice: SceneDescriptionVoice(
           output: l<OutputCoordinator>(),

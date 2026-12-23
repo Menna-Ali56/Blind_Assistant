@@ -1,3 +1,4 @@
+import '../../domain/entities/camera_subject.dart';
 import '../cubit/camera_stage.dart';
 
 class CameraTexts {
@@ -10,6 +11,7 @@ class CameraTexts {
     required this.useAction,
     required this.retryAction,
     required this.messages,
+    required this.ready,
   });
 
   final String title;
@@ -20,6 +22,10 @@ class CameraTexts {
   final String useAction;
   final String retryAction;
   final Map<CameraStage, String> messages;
+  final Map<CameraSubject, String> ready;
 
-  String spoken(CameraStage stage) => messages[stage]!;
+  String spoken(
+    CameraStage stage, {
+    CameraSubject subject = CameraSubject.text,
+  }) => stage == CameraStage.ready ? ready[subject]! : messages[stage]!;
 }

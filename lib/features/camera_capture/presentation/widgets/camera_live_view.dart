@@ -20,7 +20,7 @@ class CameraLiveView extends StatelessWidget {
         borderRadius: BorderRadius.circular(AppDimens.radius),
         child: cubit.session.buildPreview(context),
       ).asImage(texts.previewLabel),
-      message: texts.spoken(CameraStage.ready),
+      message: cubit.message(CameraStage.ready),
       actions: [
         CameraActionButton(label: texts.captureAction, onTap: cubit.capture),
       ],

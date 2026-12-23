@@ -1,3 +1,4 @@
+import '../../domain/entities/camera_subject.dart';
 import '../cubit/camera_stage.dart';
 import 'camera_texts.dart';
 
@@ -11,9 +12,6 @@ const CameraTexts arabicCameraTexts = CameraTexts(
   retryAction: 'حاول مرة أخرى',
   messages: {
     CameraStage.opening: 'جَارٍ فَتْح الكَامِيرَا.',
-    CameraStage.ready:
-        'الكَامِيرَا جَاهِزَة. أَمْسِك الهَاتِف بِثَبَات وَوَجِّهْه نَحْو النَّص. '
-        'ثُم اضْغَط عَلَى زِر التِقَاط صُورَة.',
     CameraStage.capturing: 'جَارٍ التِقَاط الصُّورَة. ابْقَ ثَابِتًا.',
     CameraStage.review:
         'تَم التِقَاط الصُّورَة. اضْغَط عَلَى اسْتِخْدَام الصُّورَة لِلمُتَابَعَة '
@@ -23,5 +21,16 @@ const CameraTexts arabicCameraTexts = CameraTexts(
         'تَعَذَّر تَشْغِيل الكَامِيرَا. اضْغَط عَلَى حَاوِل مَرَّة أُخْرَى.',
     CameraStage.captureFailed:
         'تَعَذَّر التِقَاط الصُّورَة. اضْغَط عَلَى حَاوِل مَرَّة أُخْرَى.',
+  },
+  ready: {
+    CameraSubject.text:
+        'الكَامِيرَا جَاهِزَة. أَمْسِك الهَاتِف بِثَبَات وَوَجِّهْه نَحْو النَّص. '
+        'ثُم اضْغَط عَلَى زِر التِقَاط صُورَة.',
+    CameraSubject.currency:
+        'الكَامِيرَا جَاهِزَة. افْرِد وَرَقَة النُّقُود وَوَجِّه الهَاتِف نَحْوَهَا. '
+        'ثُم اضْغَط عَلَى زِر التِقَاط صُورَة.',
+    CameraSubject.scene:
+        'الكَامِيرَا جَاهِزَة. ارْفَع الهَاتِف وَوَجِّهْه نَحْو المَكَان أَمَامَك. '
+        'ثُم اضْغَط عَلَى زِر التِقَاط صُورَة.',
   },
 );

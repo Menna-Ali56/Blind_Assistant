@@ -1,8 +1,14 @@
+import 'dart:async';
+
 import 'package:baseer/core/di/injector.dart';
 import 'package:baseer/core/inference/mobile_action.dart';
 import 'package:baseer/core/navigation/app_destination.dart';
+import 'package:baseer/features/camera_capture/domain/entities/camera_subject.dart';
 import 'package:baseer/features/camera_capture/presentation/pages/camera_capture_page.dart';
+import 'package:baseer/features/camera_capture/presentation/texts/camera_texts_ar.dart';
+import 'package:baseer/features/currency/flow/currency_flow.dart';
 import 'package:baseer/features/home/domain/entities/home_quick_action.dart';
+import 'package:baseer/features/ocr/flow/ocr_flow.dart';
 import 'package:baseer/features/permissions/domain/repositories/permission_repository.dart';
 import 'package:baseer/features/permissions/permissions.dart';
 import 'package:baseer/features/permissions/presentation/texts/permission_texts_ar.dart';
@@ -76,6 +82,24 @@ void main() {
       find.text(arabicVoiceAssistantTexts.microphoneUnavailable),
       findsOneWidget,
     );
+    await app.stop(tester);
+  });
+
+  testWidgets('each feature gives its own camera hint', (tester) async {
+    final app = AppHarness();
+    await app.start(tester);
+    for (final (subject, start) in <(CameraSubject, Future<void> Function())>[
+      (CameraSubject.text, () => sl<OcrFlow>().start()),
+      (CameraSubject.currency, () => sl<CurrencyFlow>().start()),
+    ]) {
+      unawaited(start());
+      await app.settle(tester);
+      expect(app.channel.spoken, contains(arabicCameraTexts.ready[subject]));
+      app.router.pop();
+      await app.settle(tester);
+    }
+    expect(arabicCameraTexts.ready.keys, CameraSubject.values);
+    expect(arabicCameraTexts.ready.values.toSet(), hasLength(3));
     await app.stop(tester);
   });
 }

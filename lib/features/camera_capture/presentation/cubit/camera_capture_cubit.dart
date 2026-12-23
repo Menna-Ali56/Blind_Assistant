@@ -1,6 +1,7 @@
 import '../../../../core/cubit/base_cubit.dart';
 import '../../../../core/output/output.dart';
 import '../../../camera/domain/entities/captured_image.dart';
+import '../../domain/entities/camera_subject.dart';
 import '../../domain/repositories/camera_session.dart';
 import '../texts/camera_texts.dart';
 import '../texts/camera_texts_lookup.dart';
@@ -20,7 +21,12 @@ class CameraCaptureCubit extends BaseCubit<CameraCaptureState> {
   final OutputCoordinator output;
   final String Function() languageCode;
 
+  /// Set by the feature that opened the camera
+  CameraSubject subject = CameraSubject.text;
+
   CameraTexts get texts => cameraTextsFor(languageCode());
+
+  String message(CameraStage stage) => texts.spoken(stage, subject: subject);
 
   Future<void> open() async {
     _enter(CameraStage.opening);
@@ -80,7 +86,7 @@ class CameraCaptureCubit extends BaseCubit<CameraCaptureState> {
     emit(CameraCaptureState(stage: stage, image: image));
     output.submit(
       OutputMessage(
-        text: texts.spoken(stage),
+        text: message(stage),
         languageCode: languageCode(),
         priority: stage.isFailure ? OutputPriority.high : OutputPriority.normal,
         haptic: _hapticOf(stage),
