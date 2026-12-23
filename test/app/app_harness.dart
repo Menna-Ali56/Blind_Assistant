@@ -42,7 +42,7 @@ class OpenGate implements MobilityGate {
 
 /// The real app and router with only the phone plugins replaced
 class AppHarness {
-  AppHarness({this.firstLaunch = false, this.permissions});
+  AppHarness({this.firstLaunch = false, this.permissions, this.storage});
 
   static const MethodChannel _recorderChannel = MethodChannel(
     'com.llfbandit.record/messages',
@@ -50,6 +50,7 @@ class AppHarness {
 
   final bool firstLaunch;
   final PermissionRepository? permissions;
+  final SecureStore? storage;
   final RecordingChannel channel = RecordingChannel();
   final InMemorySecureStore store = InMemorySecureStore();
   final FakeDetector detector = FakeDetector();
@@ -72,7 +73,7 @@ class AppHarness {
           },
         );
     sl
-      ..registerLazySingleton<SecureStore>(() => store)
+      ..registerLazySingleton<SecureStore>(() => storage ?? store)
       ..registerLazySingleton<ConnectivityMonitor>(FakeConnectivityMonitor.new)
       ..registerLazySingleton<AudioFocus>(NoAudioFocus.new)
       ..registerLazySingleton<CueOutput>(NoCueOutput.new)
