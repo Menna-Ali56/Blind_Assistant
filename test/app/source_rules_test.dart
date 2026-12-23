@@ -91,6 +91,20 @@ void main() {
     expect(_dartFiles().where((f) => f.path.contains('dump')), isEmpty);
   });
 
+  test('waiting times are named constants and not loose numbers', () {
+    final loose = RegExp(
+      r'^(?!.*static const).*Duration\(\w+: \d',
+      multiLine: true,
+    );
+    final wrong = [
+      for (final file in _dartFiles())
+        if (!RegExp('/demo_|/dev_tools/').hasMatch(file.path) &&
+            loose.hasMatch(file.readAsStringSync()))
+          file.path,
+    ];
+    expect(wrong, isEmpty);
+  });
+
   test('demo answers and the wake word are off by default', () {
     expect(const CurrencyRecognitionModule().demo, isFalse);
     expect(const SceneDescriptionModule().demo, isFalse);

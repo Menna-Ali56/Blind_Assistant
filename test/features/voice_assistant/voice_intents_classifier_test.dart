@@ -125,7 +125,7 @@ void main() {
 
   test('help is a command and not a question', () {
     final classifier = VoiceIntentsClassifier(engine: engine);
-    for (final words in ['مساعدة', 'help']) {
+    for (final words in ['مساعدة', 'help', 'ممكن تساعدني']) {
       final match = classifier.classify(words);
       expect(match.action, IntentAction.execute, reason: words);
       expect(match.entry!.id, SessionCommandIds.help, reason: words);

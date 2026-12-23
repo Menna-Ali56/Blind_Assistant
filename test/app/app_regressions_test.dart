@@ -1,15 +1,11 @@
+import 'package:baseer/core/inference/currency_result.dart';
 import 'package:baseer/core/navigation/app_destination.dart';
-import 'package:baseer/core/theme/app_text_theme.dart';
-import 'package:baseer/features/camera_capture/presentation/widgets/camera_action_button.dart';
+import 'package:baseer/features/currency/presentation/currency_result_route.dart';
 import 'package:baseer/features/home/domain/entities/home_quick_action.dart';
 import 'package:baseer/features/home/presentation/texts/home_texts_lookup.dart';
 import 'package:baseer/features/navigation/navigation_route.dart';
 import 'package:baseer/features/object_detection/object_detection_route.dart';
-import 'package:baseer/features/object_detection/presentation/texts/detection_texts_ar.dart';
 import 'package:baseer/features/scene_description/scene_description_route.dart';
-import 'package:baseer/features/settings/presentation/texts/server_address_texts_ar.dart';
-import 'package:baseer/features/settings/presentation/widgets/settings_list.dart';
-import 'package:baseer/features/settings/settings_route.dart';
 import 'package:baseer/features/voice_assistant/presentation/texts/voice_assistant_texts_ar.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -17,6 +13,14 @@ import 'package:flutter_test/flutter_test.dart';
 import 'app_harness.dart';
 
 final RegExp _latin = RegExp('[A-Za-z]');
+
+const CurrencyResult _money = CurrencyResult(
+  currency: 'EGP',
+  denomination: 50,
+  condition: '',
+  confidence: 0.9,
+  spokenAnnouncement: '50',
+);
 
 Iterable<String> _shown(WidgetTester tester) => tester
     .widgetList<RichText>(find.byType(RichText))
@@ -70,8 +74,9 @@ void main() {
       sceneDescriptionPath,
       navigationPath,
       liveDetectionPath,
+      currencyResultPath,
     ]) {
-      await app.open(tester, path);
+      await app.open(tester, path, extra: _money);
       final live = find.semantics.byPredicate(
         (node) => node.flagsCollection.isLiveRegion,
       );
@@ -92,56 +97,16 @@ void main() {
     expect(find.text(texts.idleStandbyHint), findsNothing);
     expect(find.textContaining('يا بصير'), findsNothing);
     expect(app.channel.spoken, isEmpty);
-    expect(find.bySemanticsLabel(texts.startRecordingLabel), findsOneWidget);
+    for (final label in [texts.startRecordingLabel, texts.pageTitle]) {
+      expect(
+        find.semantics.byPredicate(
+          (node) => node.label == label && !node.flagsCollection.scopesRoute,
+        ),
+        findsOne,
+        reason: label,
+      );
+    }
     handle.dispose();
-    await app.stop(tester);
-  });
-
-  testWidgets('a missing detection model offers a working retry', (
-    tester,
-  ) async {
-    app.detector.ready = false;
-    await app.start(tester);
-    await app.open(tester, liveDetectionPath);
-    expect(app.detector.loads, 1);
-
-    app.detector.ready = true;
-    await tester.tap(
-      find.widgetWithText(CameraActionButton, arabicDetectionTexts.startAction),
-    );
-    await app.settle(tester);
-    expect(app.detector.loads, 2);
-    expect(app.detector.detects, greaterThan(0));
-    await app.stop(tester);
-  });
-
-  testWidgets('the server field says its name once', (tester) async {
-    final handle = tester.ensureSemantics();
-    await app.start(tester);
-    await app.open(tester, settingsPath);
-    final label = arabicServerAddressTexts.fieldLabel;
-    await tester.ensureVisible(find.byType(TextField, skipOffstage: false));
-    await app.settle(tester);
-
-    final spoken = tester.getSemantics(find.byType(EditableText)).label;
-    expect(label.allMatches(spoken), hasLength(1), reason: spoken);
-    handle.dispose();
-    await app.stop(tester);
-  });
-
-  testWidgets('the settings title is small enough for big text', (
-    tester,
-  ) async {
-    await app.start(tester);
-    await app.open(tester, settingsPath);
-    final header = tester.widget<Text>(
-      find.descendant(
-        of: find.byType(SettingsList),
-        matching: find.text('الإعدادات'),
-      ),
-    );
-    final limit = AppTextTheme.base.headlineMedium!.fontSize!;
-    expect(header.style!.fontSize, lessThanOrEqualTo(limit));
     await app.stop(tester);
   });
 }

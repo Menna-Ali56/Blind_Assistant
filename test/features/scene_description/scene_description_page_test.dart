@@ -38,6 +38,10 @@ void main() {
       expect(find.text('A kitchen with a table'), findsOneWidget);
       expect(find.text('table'), findsOneWidget);
       expect(find.text('Describe another scene'), findsOneWidget);
+      final live = find.semantics.byPredicate(
+        (node) => node.flagsCollection.isLiveRegion,
+      );
+      expect(live.evaluate(), isEmpty);
     });
 
     testWidgets('shows an error with a retry button', (tester) async {
