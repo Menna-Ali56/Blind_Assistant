@@ -6,9 +6,11 @@ class BundledModelRegistry {
     required this.voice,
     required this.vision,
     required this.currency,
+    required this.ocr,
   });
 
   final BundledAssetInstaller voice;
   final BundledAssetInstaller vision;
   final BundledAssetInstaller currency;
+  final BundledAssetInstaller ocr;
 }

@@ -30,6 +30,7 @@ class BundledModelsModule implements DiModule {
           spec: BundledModelSpecs.currency,
           logger: logger,
         ),
+        ocr: BundledAssetInstaller(spec: BundledModelSpecs.ocr, logger: logger),
       ),
     );
   }

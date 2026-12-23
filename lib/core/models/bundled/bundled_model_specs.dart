@@ -5,6 +5,7 @@ import 'package:path_provider/path_provider.dart';
 import '../../../features/currency/local/currency_model_settings.dart';
 import '../../../features/dev_tools/voice_lab/voice_lab_constants.dart';
 import '../../../features/object_detection/data/detector_settings.dart';
+import '../../../features/ocr/recognition/arabic/arabic_ocr_settings.dart';
 import '../../../features/text_to_speech/data/sherpa_tts_paths.dart';
 import '../../../features/text_to_speech/data/sherpa_tts_settings.dart';
 import 'bundled_asset_channel.dart';
@@ -49,5 +50,14 @@ abstract final class BundledModelSpecs {
     requiredFile: CurrencyModelSettings.modelFile,
     targetRoot: externalModelRoot,
     logContext: BundledAssetSettings.currencyLogContext,
+  );
+
+  static const BundledAssetSpec ocr = BundledAssetSpec(
+    assetFolder: BundledAssetSettings.ocrAssetFolder,
+    targetSubfolder: ArabicOcrSettings.modelsFolder,
+    requiredFile: ArabicOcrSettings.modelFile,
+    targetRoot: externalModelRoot,
+    logContext: BundledAssetSettings.ocrLogContext,
+    expectedHash: ArabicOcrSettings.modelSha256,
   );
 }

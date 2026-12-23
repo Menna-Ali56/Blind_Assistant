@@ -4,9 +4,9 @@ import 'text_engine.dart';
 const String undeterminedLanguage = 'und';
 
 /// Keeps the engine order, drops blank blocks, numbers what is left
-OcrDocument ocrDocumentOf(List<RawTextBlock> raw) {
+OcrDocument ocrDocumentOf(RawText raw) {
   final blocks = <OcrBlock>[];
-  for (final block in raw) {
+  for (final block in raw.blocks) {
     if (block.text.trim().isEmpty) continue;
     blocks.add(
       OcrBlock(
@@ -22,7 +22,10 @@ OcrDocument ocrDocumentOf(List<RawTextBlock> raw) {
       ),
     );
   }
-  return OcrDocument(blocks: List.unmodifiable(blocks), latinOnly: true);
+  return OcrDocument(
+    blocks: List.unmodifiable(blocks),
+    latinOnly: raw.latinOnly,
+  );
 }
 
 String _languageOf(List<String> languages) => languages.firstWhere(

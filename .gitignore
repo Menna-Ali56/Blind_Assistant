@@ -57,3 +57,5 @@ android/app/src/main/assets/vision_models/*
 !android/app/src/main/assets/vision_models/.gitkeep
 android/app/src/main/assets/currency_models/*
 !android/app/src/main/assets/currency_models/.gitkeep
+android/app/src/main/assets/ocr_models/*
+!android/app/src/main/assets/ocr_models/.gitkeep
