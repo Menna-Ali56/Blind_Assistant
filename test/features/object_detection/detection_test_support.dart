@@ -1,8 +1,8 @@
 import 'dart:typed_data';
 
 import 'package:baseer/core/errors/supervisors/error_supervisor.dart';
-import 'package:baseer/features/camera/domain/entities/camera_frame.dart';
 import 'package:baseer/core/output/output.dart';
+import 'package:baseer/features/camera/domain/entities/camera_frame.dart';
 import 'package:baseer/features/object_detection/object_detection.dart';
 import 'package:baseer/features/object_detection/presentation/detection_voice.dart';
 

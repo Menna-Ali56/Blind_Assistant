@@ -42,13 +42,14 @@ class OpenGate implements MobilityGate {
 
 /// The real app and router with only the phone plugins replaced
 class AppHarness {
-  AppHarness({this.firstLaunch = false});
+  AppHarness({this.firstLaunch = false, this.permissions});
 
   static const MethodChannel _recorderChannel = MethodChannel(
     'com.llfbandit.record/messages',
   );
 
   final bool firstLaunch;
+  final PermissionRepository? permissions;
   final RecordingChannel channel = RecordingChannel();
   final InMemorySecureStore store = InMemorySecureStore();
   final FakeDetector detector = FakeDetector();
@@ -62,19 +63,21 @@ class AppHarness {
     );
     sl.allowReassignment = true;
     configureDependencies(appModules);
-    final permissions = FakePermissionRepository(
-      current: {
-        for (final kind in PermissionKind.values)
-          kind: firstLaunch ? AccessStatus.denied : AccessStatus.granted,
-      },
-    );
+    final access =
+        permissions ??
+        FakePermissionRepository(
+          current: {
+            for (final kind in PermissionKind.values)
+              kind: firstLaunch ? AccessStatus.denied : AccessStatus.granted,
+          },
+        );
     sl
       ..registerLazySingleton<SecureStore>(() => store)
       ..registerLazySingleton<ConnectivityMonitor>(FakeConnectivityMonitor.new)
       ..registerLazySingleton<AudioFocus>(NoAudioFocus.new)
       ..registerLazySingleton<CueOutput>(NoCueOutput.new)
       ..registerLazySingleton<OutputChannel>(() => channel)
-      ..registerLazySingleton<PermissionRepository>(() => permissions)
+      ..registerLazySingleton<PermissionRepository>(() => access)
       ..registerLazySingleton<ObjectDetector>(() => detector)
       ..registerFactory<CameraSession>(FakeCameraSession.new);
     await store.write(

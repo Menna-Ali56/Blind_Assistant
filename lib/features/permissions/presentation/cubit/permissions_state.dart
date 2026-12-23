@@ -8,11 +8,15 @@ class PermissionsState extends Equatable {
     this.statuses = const {},
     this.skipped = const {},
     this.loaded = false,
+    this.requestFailed = false,
   });
 
   final Map<PermissionKind, AccessStatus> statuses;
   final Set<PermissionKind> skipped;
   final bool loaded;
+
+  /// The phone could not show the permission question
+  final bool requestFailed;
 
   AccessStatus statusOf(PermissionKind kind) =>
       statuses[kind] ?? AccessStatus.denied;
@@ -27,14 +31,16 @@ class PermissionsState extends Equatable {
     Map<PermissionKind, AccessStatus>? statuses,
     Set<PermissionKind>? skipped,
     bool? loaded,
+    bool requestFailed = false,
   }) {
     return PermissionsState(
       statuses: statuses ?? this.statuses,
       skipped: skipped ?? this.skipped,
       loaded: loaded ?? this.loaded,
+      requestFailed: requestFailed,
     );
   }
 
   @override
-  List<Object> get props => [statuses, skipped, loaded];
+  List<Object> get props => [statuses, skipped, loaded, requestFailed];
 }

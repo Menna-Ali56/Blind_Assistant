@@ -1,8 +1,7 @@
-import 'package:flutter_test/flutter_test.dart';
-
 import 'package:baseer/core/cubit/view_cubit.dart';
 import 'package:baseer/core/cubit/view_state.dart';
 import 'package:baseer/core/cubit/view_status.dart';
+import 'package:flutter_test/flutter_test.dart';
 
 class _ProbeCubit extends ViewCubit<int> {}
 

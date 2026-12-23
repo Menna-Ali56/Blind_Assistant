@@ -1,8 +1,7 @@
-import 'package:flutter_test/flutter_test.dart';
-
 import 'package:baseer/core/constants/app_defaults.dart';
 import 'package:baseer/features/theme/presentation/cubit/theme_cubit.dart';
 import 'package:baseer/features/theme/presentation/cubit/theme_state.dart';
+import 'package:flutter_test/flutter_test.dart';
 
 void main() {
   late ThemeCubit cubit;

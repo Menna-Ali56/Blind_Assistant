@@ -50,7 +50,7 @@ class SettingsList extends StatelessWidget {
           header: true,
           child: Text(
             strings.title,
-            style: text.displaySmall?.copyWith(
+            style: text.headlineMedium?.copyWith(
               color: palette.title,
               fontWeight: FontWeight.w500,
             ),

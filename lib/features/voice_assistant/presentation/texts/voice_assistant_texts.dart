@@ -7,6 +7,7 @@ class VoiceAssistantTexts {
     required this.greeting,
     required this.permissionBlockedBanner,
     required this.permissionDeniedBanner,
+    required this.microphoneUnavailable,
     required this.permissionDialogTitle,
     required this.permissionDialogBody,
     required this.notNow,
@@ -34,6 +35,7 @@ class VoiceAssistantTexts {
   final String greeting;
   final String permissionBlockedBanner;
   final String permissionDeniedBanner;
+  final String microphoneUnavailable;
   final String permissionDialogTitle;
   final String permissionDialogBody;
   final String notNow;

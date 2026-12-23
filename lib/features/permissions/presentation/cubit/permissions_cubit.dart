@@ -97,7 +97,7 @@ class PermissionsCubit extends BaseCubit<PermissionsState> {
     } catch (error, stackTrace) {
       addError(error, stackTrace);
       // an unknown status counts as denied so the screen never stays empty
-      safeEmit(state.copyWith(loaded: true));
+      safeEmit(state.copyWith(loaded: true, requestFailed: spoken));
       if (spoken) _say(texts.failedMessage);
     }
   }

@@ -1,9 +1,9 @@
 import 'package:baseer/core/errors/errors.dart';
 import 'package:baseer/core/execution/execution.dart';
 import 'package:baseer/core/network/api_client.dart';
+import 'package:baseer/core/network/api_paths.dart';
 import 'package:baseer/core/network/image_data_uri.dart';
 import 'package:baseer/core/network/image_payload_encoder.dart';
-import 'package:baseer/core/network/api_paths.dart';
 import 'package:baseer/core/remote_tasks/remote_task_api.dart';
 import 'package:baseer/core/remote_tasks/remote_task_poller.dart';
 import 'package:baseer/core/tasks/task_id_generator.dart';

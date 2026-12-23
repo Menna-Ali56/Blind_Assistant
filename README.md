@@ -1,17 +1,53 @@
 # Baseer
 
-A new Flutter project.
+An Arabic voice first assistant for blind and low vision people. It is a
+Flutter app with models that run on the phone and a server for the rest.
 
-## Getting Started
+## Run
 
-This project is a starting point for a Flutter application.
+```bash
+flutter pub get
+flutter run --dart-define-from-file=config/dev.json
+```
 
-A few resources to get you started if this is your first Flutter project:
+Copy `config/dev.example.json` to `config/dev.json` first. The server address
+can also be set inside the app under settings.
 
-- [Learn Flutter](https://docs.flutter.dev/get-started/learn-flutter)
-- [Write your first Flutter app](https://docs.flutter.dev/get-started/codelab)
-- [Flutter learning resources](https://docs.flutter.dev/reference/learning-resources)
+On Linux the build needs the GStreamer packages:
 
-For help getting started with Flutter development, view the
-[online documentation](https://docs.flutter.dev/), which offers tutorials,
-samples, guidance on mobile development, and a full API reference.
+```bash
+sudo apt install libgstreamer1.0-dev libgstreamer-plugins-base1.0-dev
+```
+
+The camera, the microphone models and text recognition work on Android only.
+On Linux those screens tell the user that the feature is not available.
+
+## Models
+
+The model files are too large for git. Put them in the Android assets once:
+
+```bash
+tool/stage_bundled_models.sh <vad-dir> <asr-dir> <vision-dir> <currency-dir>
+```
+
+The app checks the sha256 of the detector and the currency model before use.
+The voice for speech has its own script, `tool/stage_piper_model.sh`.
+
+## Checks
+
+```bash
+dart format --set-exit-if-changed .
+flutter analyze
+flutter test
+```
+
+## Release build
+
+1. Copy `android/key.properties.example` to `android/key.properties`
+2. Fill in the path of the keystore and its passwords. Git ignores this file
+3. Build with `flutter build apk --release --target-platform android-arm64`
+
+Without `key.properties` the release file is not signed and cannot be
+installed. Use `flutter run --profile` to try a fast build on a phone.
+
+Store texts and the privacy draft are in `store/`.

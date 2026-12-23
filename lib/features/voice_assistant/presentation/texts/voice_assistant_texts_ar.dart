@@ -8,6 +8,7 @@ const VoiceAssistantTexts arabicVoiceAssistantTexts = VoiceAssistantTexts(
   greeting: 'أهلاً! أنا بصير. كيف أساعدك؟',
   permissionBlockedBanner: 'تم حظر إذن الميكروفون. فعّله من إعدادات الجهاز.',
   permissionDeniedBanner: 'لم يتم منح إذن الميكروفون.',
+  microphoneUnavailable: 'الميكروفون غير متاح على هذا الجهاز.',
   permissionDialogTitle: 'مطلوب إذن الميكروفون',
   permissionDialogBody:
       'اسمح بالوصول إلى الميكروفون من إعدادات جهازك لاستخدام التسجيل الصوتي.',

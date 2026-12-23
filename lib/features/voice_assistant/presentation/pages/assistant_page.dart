@@ -2,8 +2,8 @@ import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
 import '../../../../core/di/injector.dart';
-import '../../../../core/errors/supervisors/error_supervisor.dart';
 import '../../../../core/output/output.dart';
+import '../../../permissions/domain/entities/access_status.dart';
 import '../../../permissions/domain/repositories/permission_repository.dart';
 import '../../domain/interaction/voice_interaction_state.dart';
 import '../../domain/interaction/voice_phase.dart';
@@ -35,10 +35,7 @@ class _AssistantPageState extends State<AssistantPage> {
   void initState() {
     super.initState();
     _voice = sl<VoiceInteractionCubit>();
-    _microphone = MicrophonePermission(
-      sl<PermissionRepository>(),
-      sl<ErrorSupervisor>(),
-    );
+    _microphone = MicrophonePermission(sl<PermissionRepository>());
     _startStandby();
   }
 
@@ -71,22 +68,26 @@ class _AssistantPageState extends State<AssistantPage> {
 
   Future<bool> _hasMicrophone() async {
     var status = await _microphone.current();
-    if (status == null || !mounted) return false;
-    if (status.isBlocked) {
+    if (!mounted) return false;
+    if (status != null && status.isBlocked) {
       if (await showMicrophoneDialog(context)) {
         await _microphone.openSettings();
       }
       return false;
     }
-    if (!status.isGranted) status = await _microphone.request();
-    if (status == null || !mounted) return false;
-    if (status.isGranted) return true;
+    if (status != null && !status.isGranted) {
+      status = await _microphone.request();
+    }
+    if (!mounted) return false;
+    if (status != null && status.isGranted) return true;
     final texts = voiceAssistantTextsFor(
       Localizations.localeOf(context).languageCode,
     );
-    final message = status.isBlocked
-        ? texts.permissionBlockedBanner
-        : texts.permissionDeniedBanner;
+    final message = switch (status) {
+      null => texts.microphoneUnavailable,
+      AccessStatus.blocked => texts.permissionBlockedBanner,
+      _ => texts.permissionDeniedBanner,
+    };
     setState(() => _permissionMessage = message);
     _say(message);
     return false;

@@ -1,18 +1,21 @@
-import '../../../core/errors/supervisors/error_supervisor.dart';
+import '../../../core/errors/handlers/error_logger.dart';
 import '../../permissions/domain/entities/access_status.dart';
 import '../../permissions/domain/entities/permission_kind.dart';
 import '../../permissions/domain/repositories/permission_repository.dart';
 
 /// Asks for the microphone and never throws
 ///
-/// Gives null when the phone could not answer, the error is spoken then
+/// Gives null when the phone could not answer
 class MicrophonePermission {
-  const MicrophonePermission(this._permissions, this._supervisor);
+  const MicrophonePermission(
+    this._permissions, {
+    this._logger = const ErrorLogger(),
+  });
 
-  static const String _reportSource = 'assistant_microphone';
+  static const String _logContext = 'assistant_microphone';
 
   final PermissionRepository _permissions;
-  final ErrorSupervisor _supervisor;
+  final ErrorLogger _logger;
 
   Future<AccessStatus?> current() =>
       _guard(() => _permissions.statusOf(PermissionKind.microphone));
@@ -28,7 +31,7 @@ class MicrophonePermission {
     try {
       return await action();
     } catch (error, stackTrace) {
-      _supervisor.report(error, stackTrace: stackTrace, source: _reportSource);
+      _logger.log(error, stackTrace, context: _logContext);
       return null;
     }
   }
