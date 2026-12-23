@@ -2,6 +2,7 @@ import 'dart:typed_data';
 
 import '../../../../core/errors/errors.dart';
 import '../prepared_speech.dart';
+import '../prepared_speech_files.dart';
 import '../sherpa_tts_paths.dart';
 import '../sherpa_tts_settings.dart';
 import '../sherpa_tts_worker.dart';
@@ -37,11 +38,13 @@ class SherpaTtsDataSource {
     TtsPathsLocator? locatePaths,
     this._startWorker = SherpaTtsWorker.start,
     this._synthesizeTimeout = SherpaTtsSettings.synthesizeTimeout,
+    this._files,
   }) : _locatePaths = locatePaths ?? const SherpaTtsModelLocator().locate;
 
   final TtsPathsLocator _locatePaths;
   final TtsSynthesizerFactory _startWorker;
   final Duration _synthesizeTimeout;
+  final PreparedSpeechFiles? _files;
   final PreparedSpeech _prepared = PreparedSpeech();
   Future<TtsSynthesizer>? _initFuture;
   TtsSynthesizer? _worker;
@@ -94,10 +97,18 @@ class SherpaTtsDataSource {
     }
   }
 
+  bool isPrepared(String text, {required double speed}) =>
+      _prepared.find(text, speed) != null;
+
   /// Speaking [text] later skips the wait behind a long sentence
   Future<void> prepare(String text, {required double speed}) async {
-    final audio = await synthesize(text, speed: speed);
-    _prepared.keep(text.trim(), speed, audio);
+    final clean = text.trim();
+    if (isPrepared(clean, speed: speed)) return;
+    final saved = await _files?.read(clean, speed);
+    if (saved != null) return _prepared.keep(clean, speed, saved);
+    final audio = await synthesize(clean, speed: speed);
+    _prepared.keep(clean, speed, audio);
+    if (!audio.isEmpty) await _files?.write(clean, speed, audio.wav);
   }
 
   Future<void> dispose() async {

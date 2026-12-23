@@ -13,6 +13,7 @@ import 'data/channels/sherpa_speech_channel.dart';
 import 'data/channels/tts_speech_channel.dart';
 import 'data/data_sources/flutter_tts_data_source.dart';
 import 'data/data_sources/sherpa_tts_data_source.dart';
+import 'data/prepared_speech_files.dart';
 import 'data/sherpa_tts_settings.dart';
 
 /// Registers offline Sherpa Piper TTS with platform TTS fallback
@@ -52,7 +53,7 @@ class TextToSpeechModule implements DiModule {
 
     if (!locator.isRegistered<SherpaTtsDataSource>()) {
       locator.registerLazySingleton<SherpaTtsDataSource>(
-        SherpaTtsDataSource.new,
+        () => SherpaTtsDataSource(files: const PreparedSpeechFiles()),
         dispose: (source) => source.dispose(),
       );
     }

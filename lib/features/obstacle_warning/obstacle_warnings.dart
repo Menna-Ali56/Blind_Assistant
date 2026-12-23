@@ -25,6 +25,12 @@ class ObstacleWarnings {
     if (_gate.isOpen) unawaited(_voice.prepare());
   }
 
+  /// Called when the app opens, does nothing before the safety notice
+  /// is accepted
+  Future<void> prepareEarly() async {
+    if (await _gate.check()) await _voice.prepare();
+  }
+
   void onFrame(List<DetectedObject> found) {
     if (!_gate.isOpen) return;
     final warning = _filter.pass(_pick(found));

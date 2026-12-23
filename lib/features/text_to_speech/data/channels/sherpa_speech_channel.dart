@@ -4,6 +4,7 @@ import '../../../../core/output/output.dart';
 import '../audio_wave_player.dart';
 import '../data_sources/sherpa_tts_data_source.dart';
 import '../sherpa_tts_settings.dart';
+import '../speech_sentences.dart';
 
 typedef SpeechSpeedLookup = double Function();
 
@@ -56,32 +57,52 @@ class SherpaSpeechChannel implements SpeechChannel, SpeechPreparer {
       return;
     }
 
+    final speed = _speed();
+    // a prepared text is one piece and starts at once
+    final parts = _sherpa.isPrepared(normalized, speed: speed)
+        ? [normalized]
+        : speechSentencesOf(normalized);
+    var spoken = 0;
     try {
-      final audio = await _sherpa.synthesize(normalized, speed: _speed());
-      if (token != _generation) return;
-      if (audio.isEmpty) {
-        throw const SpeechException(
-          message: SherpaTtsSettings.synthFailedMessage,
-          code: SherpaTtsSettings.synthFailedCode,
-        );
+      var next = _audioOf(parts.first, speed);
+      for (; spoken < parts.length; spoken++) {
+        final audio = await next;
+        if (token != _generation) return;
+        if (spoken + 1 < parts.length) {
+          // made while this one plays, an error is met when its turn comes
+          next = _audioOf(parts[spoken + 1], speed)..ignore();
+        }
+        await _player.play(audio.wav, duration: audio.duration);
+        if (token != _generation) return;
       }
-      await _player.play(audio.wav, duration: audio.duration);
     } catch (error, stackTrace) {
-      if (error is SpeechException &&
-          (error.code == SherpaTtsSettings.missingFilesCode ||
-              error.code == SherpaTtsSettings.initFailedCode)) {
-        _fallbackActive = true;
-        _missingFilesFallback =
-            error.code == SherpaTtsSettings.missingFilesCode;
-      }
-      _logger.log(error, stackTrace, context: SherpaTtsSettings.logContext);
+      _noteFailure(error, stackTrace);
       if (token != _generation) return;
       await _fallback.speak(
-        normalized,
+        parts.skip(spoken).join(' '),
         languageCode: languageCode,
         priority: priority,
       );
     }
+  }
+
+  Future<SherpaSynthesizedAudio> _audioOf(String text, double speed) async {
+    final audio = await _sherpa.synthesize(text, speed: speed);
+    if (!audio.isEmpty) return audio;
+    throw const SpeechException(
+      message: SherpaTtsSettings.synthFailedMessage,
+      code: SherpaTtsSettings.synthFailedCode,
+    );
+  }
+
+  void _noteFailure(Object error, StackTrace stackTrace) {
+    if (error is SpeechException &&
+        (error.code == SherpaTtsSettings.missingFilesCode ||
+            error.code == SherpaTtsSettings.initFailedCode)) {
+      _fallbackActive = true;
+      _missingFilesFallback = error.code == SherpaTtsSettings.missingFilesCode;
+    }
+    _logger.log(error, stackTrace, context: SherpaTtsSettings.logContext);
   }
 
   /// Stops quietly on the first error because speaking reports it

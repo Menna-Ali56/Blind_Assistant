@@ -10,4 +10,5 @@ export 'data/piper_asset_channel.dart';
 export 'data/piper_asset_settings.dart';
 export 'data/sherpa_tts_paths.dart';
 export 'data/sherpa_tts_settings.dart';
+export 'data/speech_sentences.dart';
 export 'text_to_speech_module.dart';

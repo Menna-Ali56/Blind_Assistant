@@ -14,6 +14,7 @@ import '../core/output/output.dart';
 import '../core/safety/safety.dart';
 import '../features/consent/consent.dart';
 import '../features/currency/local/local_currency_recognizer.dart';
+import '../features/obstacle_warning/obstacle_warnings.dart';
 import '../features/permissions/domain/repositories/permission_flow_progress.dart';
 import '../features/settings/data/remote/deletion_coordinator.dart';
 import '../features/settings/presentation/cubit/settings_cubit.dart';
@@ -56,7 +57,10 @@ Future<void> bootstrap(Widget app) async {
   if (sl.isRegistered<LocalCurrencyRecognizer>()) {
     unawaited(sl<LocalCurrencyRecognizer>().warmup());
   }
-  unawaited(warmPiperModel(sl));
+  // walking warnings are made ready before the user starts walking
+  unawaited(
+    warmPiperModel(sl).then((_) => sl<ObstacleWarnings>().prepareEarly()),
+  );
   if (sl.isRegistered<BundledModelRegistry>()) {
     final registry = sl<BundledModelRegistry>();
     final logger = sl.isRegistered<ErrorLogger>()
