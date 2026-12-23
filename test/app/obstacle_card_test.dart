@@ -1,13 +1,18 @@
+import 'dart:async';
+
 import 'package:baseer/core/di/injector.dart';
 import 'package:baseer/core/inference/mobile_action.dart';
 import 'package:baseer/features/cane_disclaimer/presentation/pages/cane_disclaimer_page.dart';
+import 'package:baseer/features/cane_disclaimer/presentation/texts/disclaimer_texts_ar.dart';
 import 'package:baseer/features/object_detection/object_detection_route.dart';
+import 'package:baseer/features/home/presentation/pages/home_page.dart';
 import 'package:baseer/features/object_detection/presentation/texts/detection_texts_ar.dart';
 import 'package:baseer/features/voice_assistant/vision_commands/feature_entries.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 import '../features/object_detection/control_test_support.dart' show FakeGate;
+import '../features/obstacle_warning/obstacle_test_support.dart' as warnings;
 import 'app_harness.dart';
 
 const _texts = arabicDetectionTexts;
@@ -52,6 +57,23 @@ void main() {
     await app.open(tester, obstacleWarningsPath);
     expect(find.byType(CaneDisclaimerPage), findsOneWidget);
     expect(app.detector.detects, 0);
+    await app.stop(tester);
+  });
+
+  testWidgets('back after the first cane notice goes home', (tester) async {
+    final gate = warnings.FakeGate(isOpen: false);
+    final app = AppHarness(gate: gate);
+    await app.start(tester);
+    unawaited(app.router.push<void>(obstacleWarningsPath));
+    await app.settle(tester);
+    gate.isOpen = true;
+    await tester.tap(find.text(arabicDisclaimerTexts.acceptAction));
+    await app.settle(tester);
+    expect(find.text(_texts.obstaclesTitle), findsOneWidget);
+    expect(app.router.canPop(), isTrue);
+    app.router.pop();
+    await app.settle(tester);
+    expect(find.byType(HomePage), findsOneWidget);
     await app.stop(tester);
   });
 

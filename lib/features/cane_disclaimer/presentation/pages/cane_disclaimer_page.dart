@@ -20,7 +20,10 @@ class CaneDisclaimerPage extends StatelessWidget {
 
     Future<void> accept() async {
       await cubit.accept();
-      if (context.mounted) context.go(returnPath ?? home);
+      if (!context.mounted) return;
+      final next = returnPath ?? home;
+      // the screen below stays so going back never closes the app
+      context.canPop() ? context.pushReplacement(next) : context.go(next);
     }
 
     void decline() {
