@@ -19,9 +19,9 @@ void main() {
 
     expect(h.presenter.shown.map((r) => r.denomination), [50, 100]);
     // the user is told once that this is only an estimate
-    final note = englishCurrencyFlowTexts.estimateNote;
-    final told = h.channel.spoken.where((text) => text.contains(note));
-    expect(told, ['50 Egyptian pounds. $note']);
+    final estimate = englishCurrencyFlowTexts.estimateNote;
+    final told = h.channel.spoken.where((text) => text.contains(estimate));
+    expect(told, ['50 Egyptian pounds. $estimate']);
     expect(h.channel.spoken, contains('100 Egyptian pounds'));
   });
 
