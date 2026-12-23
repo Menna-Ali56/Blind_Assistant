@@ -117,10 +117,10 @@ class LocalUtteranceProcessor implements UtteranceProcessor {
     return CommandOutcome(spoken: texts.askConfirm(phrase));
   }
 
-  CommandOutcome _dispatch(CatalogEntry entry) {
-    _router.onCommand(ParsedCommand(id: entry.id, slots: entry.slots));
-    return const CommandOutcome();
-  }
+  /// The assistant speaks the answer itself so a tap can cut it
+  Future<CommandOutcome> _dispatch(CatalogEntry entry) async => CommandOutcome(
+    spoken: await _router.run(ParsedCommand(id: entry.id, slots: entry.slots)),
+  );
 
   bool _hasWord(String text, Set<String> words) =>
       words.contains(text) || text.split(' ').any(words.contains);

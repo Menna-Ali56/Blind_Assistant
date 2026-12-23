@@ -11,4 +11,10 @@ class RecordingCommandSink implements CommandSink {
     commands.add(command);
     if (failing) throw StateError('sink failed');
   }
+
+  @override
+  Future<String?> run(ParsedCommand command) async {
+    onCommand(command);
+    return null;
+  }
 }
