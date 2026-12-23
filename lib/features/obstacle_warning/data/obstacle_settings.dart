@@ -1,4 +1,5 @@
 import '../../../core/output/output.dart';
+import '../domain/entities/near_rules.dart';
 import '../domain/entities/warning_level.dart';
 import '../domain/entities/warning_rules.dart';
 
@@ -24,6 +25,26 @@ abstract final class ObstacleSettings {
     60,
   };
 
+  /// Fire hydrant bench dog chair sofa plant pot table
+  static const Set<int> lowLabels = {10, 13, 16, 56, 57, 58, 60};
+
+  /// Ball, bottle to bowl, food, mouse to phone, book to toothbrush
+  static const Set<int> smallLabels = {
+    32,
+    ...{39, 40, 41, 42, 43, 44, 45},
+    ...{46, 47, 48, 49, 50, 51, 52, 53, 54, 55},
+    ...{64, 65, 66, 67},
+    ...{73, 74, 75, 76, 77, 78, 79},
+  };
+
+  static const NearRules near = NearRules(
+    lowLabels: lowLabels,
+    smallLabels: smallLabels,
+    floorEdge: 0.85,
+    topEdge: 0.1,
+    sameOverlap: 0.5,
+  );
+
   static const WarningRules rules = WarningRules(
     labels: obstacleLabels,
     minScore: 0.5,
@@ -33,6 +54,7 @@ abstract final class ObstacleSettings {
     cautionSize: 0.35,
     dangerSize: 0.55,
     sideLevel: WarningLevel.info,
+    near: near,
   );
 
   static const int confirmFrames = 2;

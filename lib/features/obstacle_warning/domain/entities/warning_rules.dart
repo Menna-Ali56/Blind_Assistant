@@ -1,3 +1,4 @@
+import 'near_rules.dart';
 import 'warning_level.dart';
 
 /// Numbers that turn a box into a level
@@ -12,6 +13,7 @@ class WarningRules {
     required this.cautionSize,
     required this.dangerSize,
     required this.sideLevel,
+    required this.near,
   });
 
   final Set<int> labels;
@@ -24,4 +26,7 @@ class WarningRules {
 
   /// Highest level for objects outside the walking path
   final WarningLevel sideLevel;
+
+  /// A box that breaks these is never a danger
+  final NearRules near;
 }

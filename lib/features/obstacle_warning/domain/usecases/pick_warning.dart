@@ -12,7 +12,7 @@ class PickWarning {
   ObstacleWarning? call(List<DetectedObject> found) {
     ObstacleWarning? best;
     for (final object in found) {
-      final warning = rate(object);
+      final warning = rate(object, found);
       if (warning == null) continue;
       if (best == null || _beats(warning, best)) best = warning;
     }
