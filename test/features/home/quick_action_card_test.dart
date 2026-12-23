@@ -87,11 +87,12 @@ void main() {
     expect(find.text('navigation screen'), findsOneWidget);
   });
 
-  test('currency, scene description, and indoor navigation start flows', () {
+  test('currency, scene, obstacles and indoor navigation start flows', () {
     final flows = homeQuickActions.where((action) => action.flow != null);
     expect(flows.map((action) => action.flow), [
       HomeFlow.currency,
       HomeFlow.sceneDescription,
+      HomeFlow.obstacles,
       HomeFlow.indoorNavigation,
     ]);
   });

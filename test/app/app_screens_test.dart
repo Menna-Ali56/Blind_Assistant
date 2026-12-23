@@ -41,6 +41,7 @@ final Map<String, Object?> _screens = {
   settingsPath: null,
   cameraCapturePath: null,
   liveDetectionPath: null,
+  obstacleWarningsPath: null,
   sceneDescriptionPath: null,
   currencyResultPath: _money,
   navigationPath: null,

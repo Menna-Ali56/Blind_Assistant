@@ -7,7 +7,6 @@ import '../../../camera/domain/entities/frame_brightness.dart';
 import '../../../camera_capture/domain/repositories/camera_session.dart';
 import '../../../obstacle_warning/obstacle_warnings.dart';
 import '../../contracts/active_detection.dart';
-import '../../contracts/detection_controller.dart';
 import '../../data/detector_settings.dart';
 import '../../domain/repositories/object_detector.dart';
 import '../../domain/usecases/pick_mentions.dart';
@@ -17,10 +16,11 @@ import 'detection_loop.dart';
 import 'detection_stage.dart';
 import 'detection_watch.dart';
 import 'live_detection_state.dart';
+import 'warning_mode.dart';
 
 /// Detects on the newest live frame and speaks until it is stopped
 class LiveDetectionCubit extends BaseCubit<LiveDetectionState>
-    implements DetectionController {
+    with WarningMode {
   LiveDetectionCubit({
     required this.session,
     required this._detector,
@@ -47,11 +47,15 @@ class LiveDetectionCubit extends BaseCubit<LiveDetectionState>
   final PickMentions _pick;
   final DetectionLoop _loop;
   late final DetectionWatch _watch;
+
   DetectionTexts get texts => _voice.texts;
+  @override
+  bool get canWarn => _obstacles != null;
   bool _isRunning() => !isClosed && state.stage == DetectionStage.running;
 
   @override
   DetectionStatus get status => state.status;
+  @override
   Future<void> start() async {
     if (state.stage.isActive) return;
     _active?.attach(this);
@@ -61,17 +65,13 @@ class LiveDetectionCubit extends BaseCubit<LiveDetectionState>
       final ready = await _detector.load();
       if (isClosed || state.stage != DetectionStage.loading) return;
       _enter(ready ? DetectionStage.running : DetectionStage.modelMissing);
-      if (ready) _watch.start();
-      if (ready) _obstacles?.start();
+      if (!ready) return;
+      _watch.start();
+      _obstacles?.start();
     } catch (error, stackTrace) {
       _fail(error, stackTrace);
     }
     await _loop.run(isActive: _isRunning, step: _step, onFail: _fail);
-  }
-
-  @override
-  void restart() {
-    if (status == DetectionStatus.stopped) unawaited(start());
   }
 
   @override
@@ -143,7 +143,7 @@ class LiveDetectionCubit extends BaseCubit<LiveDetectionState>
     if (isClosed) return;
     if (stage != DetectionStage.running) _stopWatching();
     emit(LiveDetectionState(stage: stage));
-    _voice.stage(stage);
+    _voice.stage(stage, warns: warningsOn);
     // an idle screen must not keep the camera on
     if (stage.canRestart) unawaited(session.closeQuietly());
   }

@@ -59,6 +59,6 @@ class ObjectDetectionModule implements DiModule {
       );
     locator<FeatureEntries>()
       ..add(VisionCommandIds.whatInFront, liveDetectionPath)
-      ..add(MobileAction.openCameraObstacle.code, liveDetectionPath);
+      ..add(MobileAction.openCameraObstacle.code, obstacleWarningsPath);
   }
 }

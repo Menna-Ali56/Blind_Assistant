@@ -21,7 +21,8 @@ class DetectionVoice {
 
   DetectionTexts get texts => detectionTextsFor(_languageCode());
 
-  void stage(DetectionStage stage) {
+  void stage(DetectionStage stage, {bool warns = false}) {
+    if (warns) return _submit(texts.warningsOn);
     if (stage == DetectionStage.idle || stage == DetectionStage.running) return;
     final urgent =
         stage == DetectionStage.failed || stage == DetectionStage.modelMissing;

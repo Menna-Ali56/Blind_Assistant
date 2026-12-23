@@ -9,6 +9,7 @@ import '../../../../core/di/injector.dart';
 import '../../../../core/navigation/texts/destination_texts_lookup.dart';
 import '../../../currency/flow/currency_flow.dart';
 import '../../../navigation/navigation_route.dart';
+import '../../../object_detection/object_detection_route.dart';
 import '../../../scene_description/scene_description_route.dart';
 import '../../domain/entities/home_quick_action.dart';
 import '../constants/home_dimens.dart';
@@ -38,6 +39,8 @@ class QuickActionCard extends StatelessWidget {
           unawaited(sl<CurrencyFlow>().start());
         case HomeFlow.sceneDescription:
           unawaited(context.push<void>(sceneDescriptionPath));
+        case HomeFlow.obstacles:
+          unawaited(context.push<void>(obstacleWarningsPath));
         case HomeFlow.indoorNavigation:
           unawaited(context.push<void>(navigationPath));
       }

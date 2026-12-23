@@ -58,6 +58,7 @@ const HomeTexts arabicHomeTexts = HomeTexts(
     HomeCard.safeWalk: HomeCardText(
       title: 'تنبيه العوائق',
       subtitle: 'تنبيه بالأشياء القريبة منك',
+      hint: 'بيفتح الكاميرا وينبهك للحاجات اللي في طريقك',
     ),
     HomeCard.indoor: HomeCardText(
       title: 'الملاحة الداخلية',

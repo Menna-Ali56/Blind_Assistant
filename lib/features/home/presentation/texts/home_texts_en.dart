@@ -58,6 +58,7 @@ const HomeTexts englishHomeTexts = HomeTexts(
     HomeCard.safeWalk: HomeCardText(
       title: 'Obstacle warnings',
       subtitle: 'Warns about objects close to you',
+      hint: 'Opens the camera and warns you about things in your way',
     ),
     HomeCard.indoor: HomeCardText(
       title: 'Indoor navigation',

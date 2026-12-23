@@ -38,11 +38,15 @@ class _LiveDetectionBodyState extends State<LiveDetectionBody> {
           borderRadius: BorderRadius.circular(AppDimens.radius),
           child: cubit.session.buildPreview(context),
         ).asImage(texts.previewLabel),
-        message: state.paused
-            ? texts.pausedMessage
-            : state.mentions.isEmpty
-            ? texts.spoken(stage)
-            : texts.sentence(state.mentions),
+        message: [
+          if (cubit.warningsOn) texts.warningsOn,
+          if (state.paused)
+            texts.pausedMessage
+          else if (state.mentions.isEmpty)
+            texts.spoken(stage)
+          else
+            texts.sentence(state.mentions),
+        ].join('\n'),
         actions: [
           CameraActionButton(
             label: state.paused ? texts.resumeAction : texts.pauseAction,

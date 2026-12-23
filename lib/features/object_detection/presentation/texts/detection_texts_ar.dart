@@ -5,6 +5,8 @@ import 'object_labels_ar.dart';
 
 const DetectionTexts arabicDetectionTexts = DetectionTexts(
   title: 'إيه اللي قدامي',
+  obstaclesTitle: 'تنبيه العوائق',
+  warningsOn: 'تَنْبِيه العَوَائِق يَعْمَل الآن.',
   previewLabel: 'عرض الكاميرا',
   stopAction: 'إيقاف',
   pauseAction: 'إيقاف مؤقت',

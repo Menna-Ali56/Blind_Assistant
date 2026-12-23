@@ -7,7 +7,7 @@ enum HomeTone { teal, blue, purple, green }
 enum HomeCard { objects, readText, money, scene, safeWalk, indoor }
 
 /// A card that starts a feature directly and does not open a page
-enum HomeFlow { currency, sceneDescription, indoorNavigation }
+enum HomeFlow { currency, sceneDescription, obstacles, indoorNavigation }
 
 class HomeQuickAction {
   const HomeQuickAction({
@@ -58,6 +58,7 @@ const List<HomeQuickAction> homeQuickActions = [
     icon: Icons.route_outlined,
     tone: HomeTone.green,
     destination: AppDestination.detect,
+    flow: HomeFlow.obstacles,
   ),
   HomeQuickAction(
     card: HomeCard.indoor,

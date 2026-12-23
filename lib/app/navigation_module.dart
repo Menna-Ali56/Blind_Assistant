@@ -38,6 +38,7 @@ class NavigationModule implements DiModule {
           settingsRoute(),
           cameraCaptureRoute(),
           liveDetectionRoute(),
+          obstacleWarningsRoute(),
           sceneDescriptionRoute(),
           currencyResultRoute(),
           navigationRoute(),
@@ -52,7 +53,7 @@ class NavigationModule implements DiModule {
           ),
           caneDisclaimerRedirect(
             locator<MobilityGate>(),
-            guardedPaths: const {liveDetectionPath},
+            guardedPaths: walkingPaths,
           ),
           if (locator.isRegistered<ServerAddress>())
             serverAddressRedirect(

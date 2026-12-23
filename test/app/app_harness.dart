@@ -42,7 +42,12 @@ class OpenGate implements MobilityGate {
 
 /// The real app and router with only the phone plugins replaced
 class AppHarness {
-  AppHarness({this.firstLaunch = false, this.permissions, this.storage});
+  AppHarness({
+    this.firstLaunch = false,
+    this.permissions,
+    this.storage,
+    this.gate = const OpenGate(),
+  });
 
   static const MethodChannel _recorderChannel = MethodChannel(
     'com.llfbandit.record/messages',
@@ -51,6 +56,7 @@ class AppHarness {
   final bool firstLaunch;
   final PermissionRepository? permissions;
   final SecureStore? storage;
+  final MobilityGate gate;
   final RecordingChannel channel = RecordingChannel();
   final InMemorySecureStore store = InMemorySecureStore();
   final FakeDetector detector = FakeDetector();
@@ -86,7 +92,7 @@ class AppHarness {
       ServerAddressConstants.exampleUrl,
     );
     if (!firstLaunch) {
-      sl.registerLazySingleton<MobilityGate>(OpenGate.new);
+      sl.registerLazySingleton<MobilityGate>(() => gate);
       await ConsentRepositoryImpl(store).save(
         const ConsentRecord(
           granted: {ConsentScope.imageUpload},

@@ -1,9 +1,12 @@
+import '../../domain/entities/detection_purpose.dart';
 import '../../domain/entities/object_mention.dart';
 import '../cubit/detection_stage.dart';
 
 class DetectionTexts {
   const DetectionTexts({
     required this.title,
+    required this.obstaclesTitle,
+    required this.warningsOn,
     required this.previewLabel,
     required this.stopAction,
     required this.pauseAction,
@@ -26,6 +29,10 @@ class DetectionTexts {
   static const String sideSlot = '{side}';
 
   final String title;
+  final String obstaclesTitle;
+
+  /// Shown and spoken when the obstacle screen really warns
+  final String warningsOn;
   final String previewLabel;
   final String stopAction;
   final String pauseAction;
@@ -42,6 +49,11 @@ class DetectionTexts {
   final Map<ObjectSide, String> sides;
   final List<String> labels;
   final Map<DetectionStage, String> messages;
+
+  String titleOf(DetectionPurpose purpose) => switch (purpose) {
+    DetectionPurpose.objects => title,
+    DetectionPurpose.obstacles => obstaclesTitle,
+  };
 
   String spoken(DetectionStage stage) => messages[stage] ?? '';
 

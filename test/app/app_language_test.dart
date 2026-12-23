@@ -32,6 +32,7 @@ final List<String> _screens = [
   settingsPath,
   cameraCapturePath,
   liveDetectionPath,
+  obstacleWarningsPath,
   sceneDescriptionPath,
   navigationPath,
   qrScannerPath,

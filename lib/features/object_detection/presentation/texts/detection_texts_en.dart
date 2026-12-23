@@ -5,6 +5,8 @@ import 'object_labels_en.dart';
 
 const DetectionTexts englishDetectionTexts = DetectionTexts(
   title: 'What is in front of me',
+  obstaclesTitle: 'Obstacle warnings',
+  warningsOn: 'Obstacle warnings are on.',
   previewLabel: 'Camera view',
   stopAction: 'Stop',
   pauseAction: 'Pause',
