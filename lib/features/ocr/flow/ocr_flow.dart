@@ -1,7 +1,9 @@
 import '../../../core/errors/failures/api_failure.dart';
+import '../../../core/errors/failures/ocr_failure.dart';
 import '../../../core/errors/supervisors/error_supervisor.dart';
 import '../../camera/domain/entities/captured_image.dart';
 import '../contracts/cancellable_ocr_recognizer.dart';
+import '../contracts/ocr_document.dart';
 import '../contracts/ocr_recognizer.dart';
 import '../contracts/ocr_session.dart';
 import '../contracts/reading_controller.dart';
@@ -100,11 +102,17 @@ class OcrFlow implements OcrSession {
     final document = await _recognizer.recognizeOrEmpty(image, lane);
     if (_cancelled) return;
     if (document.isEmpty) {
-      _announcer.announceFailure(ApiFailure.fromCode(OcrFlowPolicy.noTextCode));
+      _sayNoText(document);
       return;
     }
     _announcer.announce(QualityIssue.blurry);
   }
+
+  void _sayNoText(OcrDocument document) => _announcer.announceFailure(
+    document.latinOnly
+        ? const OcrFailure.noLatinText()
+        : ApiFailure.fromCode(OcrFlowPolicy.noTextCode),
+  );
 
   /// Gives false only when the photo had no text and the user can retake
   Future<bool> _read(CapturedImage image) async {
@@ -114,7 +122,7 @@ class OcrFlow implements OcrSession {
     final document = await _recognizer.recognizeOrEmpty(image, lane);
     if (_cancelled) return true;
     if (document.isEmpty) {
-      _announcer.announceFailure(ApiFailure.fromCode(OcrFlowPolicy.noTextCode));
+      _sayNoText(document);
       return false;
     }
     await _reading.load(document);

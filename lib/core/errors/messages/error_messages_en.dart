@@ -3,6 +3,8 @@ import '../../constants/app_strings.dart';
 const Map<String, String> englishErrorMessages = {
   'network_error':
       'No internet connection. Check your connection and try again.',
+  'server_address_missing':
+      'This feature needs the server. Open settings and add the server address.',
   'server_error': 'The server encountered a problem. Please try again.',
   'timeout_error': 'The request took too long. Please try again.',
   'camera_unavailable': 'The camera is currently unavailable.',
@@ -18,6 +20,8 @@ const Map<String, String> englishErrorMessages = {
   'unexpected_error': 'An unexpected error occurred. Please try again.',
   'ocr_no_text':
       'No text found. Move the camera closer to the text and check the lighting.',
+  'ocr_no_latin_text':
+      'No English text found. Reading Arabic needs the server, it is not working right now.',
   'unauthorized': 'Your session has expired. Please sign in again.',
   'forbidden': 'You do not have permission to do this.',
   'not_found': 'The requested item was not found.',

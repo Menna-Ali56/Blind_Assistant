@@ -4,7 +4,7 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import '../../../../core/constants/app_dimens.dart';
 import '../../../../core/errors/messages/error_message_mapper.dart';
 import '../../../camera_capture/presentation/widgets/camera_action_button.dart';
-import '../../data/repositories/connection_failure.dart';
+import '../../../../core/errors/failures/connection_failure.dart';
 import '../../domain/entities/navigation_destination.dart';
 import '../../flow/navigation_failure_stage.dart';
 import '../../flow/navigation_phrase.dart';

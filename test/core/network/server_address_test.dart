@@ -94,6 +94,7 @@ void main() {
     } on DioException catch (error) {
       failure = const ExceptionToFailureMapper().map(error);
     }
-    expect(failure, const NetworkFailure());
+    expect(failure, isA<NetworkFailure>());
+    expect(failure.messageKey, 'server_address_missing');
   });
 }

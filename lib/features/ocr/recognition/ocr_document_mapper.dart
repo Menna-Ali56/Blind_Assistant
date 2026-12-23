@@ -22,7 +22,7 @@ OcrDocument ocrDocumentOf(List<RawTextBlock> raw) {
       ),
     );
   }
-  return OcrDocument(blocks: List.unmodifiable(blocks));
+  return OcrDocument(blocks: List.unmodifiable(blocks), latinOnly: true);
 }
 
 String _languageOf(List<String> languages) => languages.firstWhere(

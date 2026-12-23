@@ -8,7 +8,6 @@ abstract final class CacheSettings {
   static const int schemaVersion = 1;
   static const int maxSavedRoutes = 20;
   static const Duration routeMaxAge = Duration(days: 7);
-  static const int serverErrorMinStatus = 500;
 
   static const String versionKey = 'version';
   static const String destinationsKey = 'destinations';
