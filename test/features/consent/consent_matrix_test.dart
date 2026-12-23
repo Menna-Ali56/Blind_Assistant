@@ -12,6 +12,7 @@ void main() {
     ExecutionFeature.visualQuestion: ConsentScope.imageUpload,
     ExecutionFeature.conversationalAsr: ConsentScope.audioUpload,
     ExecutionFeature.route: null,
+    ExecutionFeature.walkingRoute: ConsentScope.walkLocation,
     ExecutionFeature.obstacleAwareness: null,
     ExecutionFeature.voiceCommand: null,
   };

@@ -9,6 +9,7 @@ ConsentScope? consentScopeOf(ExecutionFeature feature) => switch (feature) {
   ExecutionFeature.sceneDescription ||
   ExecutionFeature.visualQuestion => ConsentScope.imageUpload,
   ExecutionFeature.conversationalAsr => ConsentScope.audioUpload,
+  ExecutionFeature.walkingRoute => ConsentScope.walkLocation,
   // indoor routes send a scanned place code and never the phone position
   ExecutionFeature.route ||
   ExecutionFeature.obstacleAwareness ||

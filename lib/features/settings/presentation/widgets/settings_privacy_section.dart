@@ -17,6 +17,7 @@ class SettingsPrivacySection extends StatelessWidget {
   static const Map<ConsentScope, IconData> _icons = {
     ConsentScope.imageUpload: Icons.photo_camera_outlined,
     ConsentScope.audioUpload: Icons.graphic_eq,
+    ConsentScope.walkLocation: Icons.place_outlined,
   };
 
   final SettingsStrings strings;

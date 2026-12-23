@@ -50,6 +50,7 @@ import '../features/voice_assistant/voice_assistant_module.dart';
 import '../features/voice_assistant/voice_capture_module.dart';
 import '../features/voice_assistant/voice_cloud_module.dart';
 import '../features/voice_assistant/voice_interaction_module.dart';
+import '../features/walking_route/walking_route_module.dart';
 import 'backend_remotes_module.dart';
 import 'environment_module.dart';
 import 'navigation_module.dart';
@@ -109,6 +110,7 @@ const List<DiModule> appModules = [
   NavigationCloudModule(),
   NavigationFlowModule(),
   NavigationScreenModule(),
+  WalkingRouteModule(),
   QrScannerModule(),
   SafetyModule(),
 

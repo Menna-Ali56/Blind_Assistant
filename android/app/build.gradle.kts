@@ -1,3 +1,4 @@
+import java.util.Base64
 import java.util.Properties
 
 plugins {
@@ -16,6 +17,13 @@ val hasReleaseKey = keyFile.exists()
 // A store bundle carries the models in an install time asset pack
 // An APK has no asset packs so it keeps the models inside
 val isStoreBundle = gradle.startParameter.taskNames.any { it.contains("bundle", ignoreCase = true) }
+
+// Flutter hands over the build settings one by one in base64
+val hasWalkingRoutes = (project.findProperty("dart-defines") as? String).orEmpty()
+    .split(",")
+    .filter { it.isNotEmpty() }
+    .map { String(Base64.getDecoder().decode(it)) }
+    .contains("WALKING_ROUTES=true")
 
 android {
     namespace = "com.example.blind_app"
@@ -70,6 +78,13 @@ android {
                 "proguard-rules.pro",
             )
         }
+    }
+}
+
+// The location permission is declared only when a feature uses it
+if (hasWalkingRoutes) {
+    androidComponents.onVariants { variant ->
+        variant.sources.manifests.addStaticManifestFile("src/walking/AndroidManifest.xml")
     }
 }
 

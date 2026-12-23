@@ -140,7 +140,10 @@ void main() {
       find.text('$_homeMarker ${AppDestination.initial.name}'),
       findsOneWidget,
     );
-    expect(after.granted.scopes, ConsentScope.values.toSet());
+    expect(after.granted.scopes, {
+      ConsentScope.imageUpload,
+      ConsentScope.audioUpload,
+    });
   });
 
   test('an old audio choice counts only while audio is asked', () async {

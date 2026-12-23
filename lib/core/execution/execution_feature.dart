@@ -9,4 +9,5 @@ enum ExecutionFeature {
   voiceCommand,
   conversationalAsr,
   route,
+  walkingRoute,
 }

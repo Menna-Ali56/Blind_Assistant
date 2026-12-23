@@ -1,6 +1,7 @@
 import '../../../../core/inference/mobile_action.dart';
 import '../../../../core/navigation/app_destination.dart';
 import '../../detection_commands/detection_command_ids.dart';
+import '../../guidance_commands/guidance_command_ids.dart';
 import '../../navigation_commands/navigation_command_ids.dart';
 import '../../session_commands/session_command_ids.dart';
 import '../../settings_commands/settings_command_ids.dart';
@@ -20,8 +21,8 @@ CatalogEntry? mapVoiceIntentEntry(String intentId, Map<String, String> slots) {
   );
 }
 
-/// Intents this app can run. A walk to a place outside is not built yet
-/// so navigate_to_place stays out and the user hears that it is not available
+/// Intents this app can run. A walk to a place outside opens its screen, which
+/// says when no service can plan it
 final Set<String> supportedVoiceIntents = _intentToCommand.keys.toSet();
 
 final Set<String> modelCommandIds = _intentToCommand.values.toSet();
@@ -46,6 +47,7 @@ final Map<String, String> _intentToCommand = {
   'read_text': MobileAction.openCameraOcr.code,
   'read_expiry': MobileAction.openCameraOcr.code,
   'describe_scene': MobileAction.openCameraDescribe.code,
+  'navigate_to_place': GuidanceCommandIds.walk,
   'currency': MobileAction.openCameraCurrency.code,
   'what_in_front': VisionCommandIds.whatInFront,
   'obstacle_check': MobileAction.openCameraObstacle.code,

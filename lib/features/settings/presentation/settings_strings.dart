@@ -27,6 +27,7 @@ class SettingsStrings {
   String get wakeWord => _s('wakeWord');
   String get imageUpload => _s('imageUpload');
   String get audioUpload => _s('audioUpload');
+  String get walkLocation => _s('walkLocation');
   String get logout => _s('logout');
   String get logoutValue => _s('logoutValue');
   String get logoutHint => _s('logoutHint');
@@ -46,6 +47,7 @@ class SettingsStrings {
   String consentLabel(ConsentScope scope) => switch (scope) {
     ConsentScope.imageUpload => imageUpload,
     ConsentScope.audioUpload => audioUpload,
+    ConsentScope.walkLocation => walkLocation,
   };
 
   String languageValue(AppLanguage language) => _s('language_${language.name}');

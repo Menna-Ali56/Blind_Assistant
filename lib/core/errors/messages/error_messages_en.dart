@@ -6,6 +6,8 @@ const Map<String, String> englishErrorMessages = {
   'server_address_missing':
       'This feature needs the server. Open settings and add the server address.',
   'feature_not_ready': 'This feature is not available yet.',
+  'location_unavailable':
+      'Your place could not be found. Go to an open area and try again.',
   'server_error': 'The server encountered a problem. Please try again.',
   'timeout_error': 'The request took too long. Please try again.',
   'camera_unavailable': 'The camera is currently unavailable.',

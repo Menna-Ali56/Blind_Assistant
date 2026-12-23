@@ -31,6 +31,12 @@ const _cloudOnlyMicrophone = ExecutionPolicy(
   permissions: _microphone,
 );
 
+/// A walk outside starts from the position of the phone
+const _cloudOnlyLocation = ExecutionPolicy(
+  placement: ExecutionPlacement.cloudOnly,
+  permissions: {AppPermission.location},
+);
+
 /// Indoor routes start from a scanned code so the phone position is not used
 const _cloudOnly = ExecutionPolicy(
   placement: ExecutionPlacement.cloudOnly,
@@ -51,4 +57,5 @@ ExecutionPolicy executionPolicyOf(ExecutionFeature feature) =>
       ExecutionFeature.voiceCommand => _localOnlyMicrophone,
       ExecutionFeature.conversationalAsr => _cloudOnlyMicrophone,
       ExecutionFeature.route => _cloudOnly,
+      ExecutionFeature.walkingRoute => _cloudOnlyLocation,
     };

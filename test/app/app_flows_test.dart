@@ -39,6 +39,7 @@ void main() {
       HomeCard.scene: MobileAction.openCameraDescribe.code,
       HomeCard.safeWalk: MobileAction.openCameraObstacle.code,
       HomeCard.indoor: GuidanceCommandIds.start,
+      HomeCard.walkTo: GuidanceCommandIds.walk,
     };
     expect(ids.keys, HomeCard.values);
     for (final id in ids.values) {

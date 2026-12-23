@@ -11,6 +11,7 @@ import '../../../currency/flow/currency_flow.dart';
 import '../../../navigation/navigation_route.dart';
 import '../../../object_detection/object_detection_route.dart';
 import '../../../scene_description/scene_description_route.dart';
+import '../../../walking_route/walking_route_route.dart';
 import '../../domain/entities/home_quick_action.dart';
 import '../constants/home_dimens.dart';
 import '../texts/home_texts_lookup.dart';
@@ -27,7 +28,9 @@ class QuickActionCard extends StatelessWidget {
     final scheme = theme.colorScheme;
     final tone = HomePalette.toneOf(action.tone, scheme);
     final language = Localizations.localeOf(context).languageCode;
-    final text = homeTextsFor(language).card(action.card);
+    final texts = homeTextsFor(language);
+    final text = texts.card(action.card);
+    final subtitle = action.isReady ? text.subtitle : texts.notReady;
     void open() {
       final flow = action.flow;
       if (flow == null) {
@@ -43,6 +46,8 @@ class QuickActionCard extends StatelessWidget {
           unawaited(context.push<void>(obstacleWarningsPath));
         case HomeFlow.indoorNavigation:
           unawaited(context.push<void>(navigationPath));
+        case HomeFlow.walkingRoute:
+          unawaited(context.push<void>(walkingRoutePath));
       }
     }
 
@@ -100,7 +105,7 @@ class QuickActionCard extends StatelessWidget {
               ),
               const SizedBox(height: HomeDimens.smallGap),
               Text(
-                text.subtitle,
+                subtitle,
                 style: theme.textTheme.bodyMedium?.copyWith(
                   fontSize: HomeDimens.cardSubtitleSize,
                   color: scheme.onSurfaceVariant,
@@ -111,7 +116,7 @@ class QuickActionCard extends StatelessWidget {
         ),
       ),
     ).asButton(
-      label: '${text.title}. ${text.subtitle}',
+      label: '${text.title}. $subtitle',
       hint: text.hint ?? destinationTextFor(action.destination, language).hint,
       onTap: open,
     );

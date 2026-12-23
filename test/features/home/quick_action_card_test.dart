@@ -87,13 +87,30 @@ void main() {
     expect(find.text('navigation screen'), findsOneWidget);
   });
 
-  test('currency, scene, obstacles and indoor navigation start flows', () {
+  test('the cards of the camera and the routes start flows', () {
     final flows = homeQuickActions.where((action) => action.flow != null);
     expect(flows.map((action) => action.flow), [
       HomeFlow.currency,
       HomeFlow.sceneDescription,
       HomeFlow.obstacles,
       HomeFlow.indoorNavigation,
+      HomeFlow.walkingRoute,
     ]);
+  });
+
+  testWidgets('a card without its service says it is not available', (
+    tester,
+  ) async {
+    final walk = homeQuickActions.firstWhere(
+      (action) => action.card == HomeCard.walkTo,
+    );
+    await tester.pumpWidget(
+      MaterialApp(
+        home: Scaffold(body: QuickActionCard(action: walk)),
+      ),
+    );
+
+    expect(find.text('Not available yet'), findsOneWidget);
+    expect(find.text('Spoken steps for a walk outside'), findsNothing);
   });
 }

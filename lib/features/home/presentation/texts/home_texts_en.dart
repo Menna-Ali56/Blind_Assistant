@@ -36,6 +36,7 @@ const HomeTexts englishHomeTexts = HomeTexts(
   assistantSubtitle: 'Tap to speak with your assistant',
   quickActionsEyebrow: 'QUICK ACTIONS',
   quickActionsTitle: 'Explore your world',
+  notReady: 'Not available yet',
   cards: {
     HomeCard.objects: HomeCardText(
       title: 'Identify objects',
@@ -65,6 +66,11 @@ const HomeTexts englishHomeTexts = HomeTexts(
       subtitle: 'Scan a code, get spoken steps',
       hint:
           'Opens indoor navigation. Choose a place then scan the nearby code.',
+    ),
+    HomeCard.walkTo: HomeCardText(
+      title: 'Walk to a place',
+      subtitle: 'Spoken steps for a walk outside',
+      hint: 'Opens walking directions. Type a place then follow the steps.',
     ),
   },
 );

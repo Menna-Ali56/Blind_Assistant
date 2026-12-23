@@ -36,6 +36,7 @@ const HomeTexts arabicHomeTexts = HomeTexts(
   assistantSubtitle: 'اضغط واتكلم مع المساعد',
   quickActionsEyebrow: 'اختيارات سريعة',
   quickActionsTitle: 'اعرف اللي حواليك',
+  notReady: 'مش متاحة دلوقتي',
   cards: {
     HomeCard.objects: HomeCardText(
       title: 'اعرف الأشياء',
@@ -64,6 +65,11 @@ const HomeTexts arabicHomeTexts = HomeTexts(
       title: 'الملاحة الداخلية',
       subtitle: 'امسح الكود واسمع الخطوات',
       hint: 'بيفتح الملاحة الداخلية. اختار مكان وبعدها امسح الكود القريب.',
+    ),
+    HomeCard.walkTo: HomeCardText(
+      title: 'امشي لمكان',
+      subtitle: 'خطوات بالصوت للمشي بره',
+      hint: 'بيفتح طريق المشي. اكتب اسم المكان وبعدها امشي مع الخطوات.',
     ),
   },
 );

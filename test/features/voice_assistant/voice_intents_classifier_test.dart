@@ -74,7 +74,8 @@ void main() {
     expect(idOf('دي ورقه كام جنيه'), MobileAction.openCameraCurrency.code);
     expect(idOf('وصف المكان'), MobileAction.openCameraDescribe.code);
     expect(idOf('اقرأ لي الورقة'), MobileAction.openCameraOcr.code);
-    expect(actionOf('وديني لصيدلية'), IntentAction.unavailable);
+    expect(actionOf('وديني لصيدلية'), IntentAction.confirm);
+    expect(idOf('وديني لصيدلية'), GuidanceCommandIds.walk);
     expect(actionOf('انسي اللي قلته'), IntentAction.askConfirm);
     expect(actionOf('  ؟ '), IntentAction.repeat);
     expect(actionOf('هه'), IntentAction.notACommand);

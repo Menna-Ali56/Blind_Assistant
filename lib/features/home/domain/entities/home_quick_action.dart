@@ -1,13 +1,20 @@
 import 'package:flutter/material.dart';
 
+import '../../../../core/execution/feature_switches.dart';
 import '../../../../core/navigation/app_destination.dart';
 
 enum HomeTone { teal, blue, purple, green }
 
-enum HomeCard { objects, readText, money, scene, safeWalk, indoor }
+enum HomeCard { objects, readText, money, scene, safeWalk, indoor, walkTo }
 
 /// A card that starts a feature directly and does not open a page
-enum HomeFlow { currency, sceneDescription, obstacles, indoorNavigation }
+enum HomeFlow {
+  currency,
+  sceneDescription,
+  obstacles,
+  indoorNavigation,
+  walkingRoute,
+}
 
 class HomeQuickAction {
   const HomeQuickAction({
@@ -16,6 +23,7 @@ class HomeQuickAction {
     required this.tone,
     required this.destination,
     this.flow,
+    this.isReady = true,
   });
 
   final HomeCard card;
@@ -23,9 +31,11 @@ class HomeQuickAction {
   final HomeTone tone;
   final AppDestination destination;
   final HomeFlow? flow;
+
+  /// False while its service is missing, the card then says so
+  final bool isReady;
 }
 
-/// Only features that work on the phone get a card
 const List<HomeQuickAction> homeQuickActions = [
   HomeQuickAction(
     card: HomeCard.objects,
@@ -66,5 +76,13 @@ const List<HomeQuickAction> homeQuickActions = [
     tone: HomeTone.blue,
     destination: AppDestination.detect,
     flow: HomeFlow.indoorNavigation,
+  ),
+  HomeQuickAction(
+    card: HomeCard.walkTo,
+    icon: Icons.directions_walk,
+    tone: HomeTone.green,
+    destination: AppDestination.detect,
+    flow: HomeFlow.walkingRoute,
+    isReady: FeatureSwitches.walkingRoutes,
   ),
 ];

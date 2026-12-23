@@ -38,9 +38,13 @@ class GuidanceCommands implements CommandProvider {
       final navigation = _navigation();
       final status = navigation.status;
       if (status == NavigationStatus.unavailable) {
-        if (!rule.opensScreen) return CommandOutcome(spoken: texts.notOpen);
-        unawaited(_router().push<void>(navigationPath));
-        return CommandOutcome(spoken: texts.opening);
+        final screen = rule.opens;
+        if (screen == null) return CommandOutcome(spoken: texts.notOpen);
+        unawaited(_router().push<void>(screen));
+        // the walking screen speaks first and says when it is not available
+        return screen == navigationPath
+            ? CommandOutcome(spoken: texts.opening)
+            : const CommandOutcome();
       }
       if (!rule.allowed.contains(status)) {
         return CommandOutcome(spoken: texts.notAvailable);

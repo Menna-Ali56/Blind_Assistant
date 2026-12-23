@@ -29,6 +29,11 @@ final List<KeywordGroup> guidanceKeywordGroups = [
     const ['start navigation', 'start guidance'],
   ),
   _group(
+    GuidanceCommandIds.walk,
+    const ['طريق المشي', 'وصلني لمكان'],
+    const ['walking directions', 'walking route'],
+  ),
+  _group(
     GuidanceCommandIds.next,
     const ['الخطوة اللي بعدها', 'الخطوة التالية'],
     const ['next step'],

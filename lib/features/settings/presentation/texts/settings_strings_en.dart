@@ -16,6 +16,7 @@ const Map<String, String> englishSettingsStrings = {
   'wakeWord': '"Ya Baseer" voice trigger',
   'imageUpload': 'Send photos',
   'audioUpload': 'Send audio',
+  'walkLocation': 'Send location',
   'logout': 'Log out',
   'logoutValue': 'Double tap',
   'logoutHint': 'Double tap to log out',

@@ -60,7 +60,7 @@ void main() {
     }
   });
 
-  test('location is never asked and never declared', () {
+  test('location is declared only for a build with walking routes', () {
     expect(
       PermissionKind.askedAtStart,
       isNot(contains(PermissionKind.location)),
@@ -68,6 +68,10 @@ void main() {
     expect(
       _read('android/app/src/main/AndroidManifest.xml'),
       isNot(contains('LOCATION')),
+    );
+    expect(
+      _read('android/app/build.gradle.kts'),
+      contains('if (hasWalkingRoutes) {'),
     );
   });
 

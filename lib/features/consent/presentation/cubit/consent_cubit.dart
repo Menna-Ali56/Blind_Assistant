@@ -22,8 +22,13 @@ class ConsentCubit extends BaseCubit<ConsentState> {
     this.screenReader = const PlatformScreenReaderStatus(),
     ErrorLogger logger = const ErrorLogger(),
     bool openVoice = false,
+    bool walking = false,
   }) : _save = SaveConsent(repository, remote, logger: logger),
-       super(ConsentState(asked: ConsentScope.asked(openVoice: openVoice)));
+       super(
+         ConsentState(
+           asked: ConsentScope.asked(openVoice: openVoice, walking: walking),
+         ),
+       );
 
   static const String ownerId = 'consent';
 

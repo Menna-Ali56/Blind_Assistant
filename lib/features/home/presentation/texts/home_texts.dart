@@ -24,6 +24,7 @@ class HomeTexts {
     required this.quickActionsEyebrow,
     required this.quickActionsTitle,
     required this.cards,
+    required this.notReady,
   });
 
   static const int _afternoonStart = 12;
@@ -43,6 +44,7 @@ class HomeTexts {
   final String quickActionsEyebrow;
   final String quickActionsTitle;
   final Map<HomeCard, HomeCardText> cards;
+  final String notReady;
 
   HomeCardText card(HomeCard card) => cards[card]!;
 

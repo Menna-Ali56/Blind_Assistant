@@ -16,6 +16,7 @@ const Map<String, String> arabicSettingsStrings = {
   'wakeWord': '«يا بصير»',
   'imageUpload': 'إرسال الصور',
   'audioUpload': 'إرسال الصوت',
+  'walkLocation': 'إرسال الموقع',
   'logout': 'تسجيل الخروج',
   'logoutValue': 'نقرتان',
   'logoutHint': 'انقر مرتين لتسجيل الخروج',

@@ -17,6 +17,8 @@ abstract final class ApiPaths {
   static const String visionFaceExpression = '/vision/face-expression';
   static const String navigationDestinations = '/navigation/destinations';
   static const String navigationRoute = '/navigation/route';
+  static const String walkPlaces = '/navigation/walk/places';
+  static const String walkRoute = '/navigation/walk/route';
 
   static String deletionStatus(String id) => '$deletionRequests/$id';
 
