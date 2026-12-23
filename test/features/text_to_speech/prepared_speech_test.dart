@@ -1,6 +1,7 @@
 import 'dart:async';
 
 import 'package:baseer/core/constants/app_languages.dart';
+import 'package:baseer/core/errors/errors.dart';
 import 'package:baseer/core/output/output.dart';
 import 'package:baseer/features/obstacle_warning/data/obstacle_settings.dart';
 import 'package:baseer/features/obstacle_warning/presentation/obstacle_voice.dart';
@@ -70,10 +71,39 @@ void main() {
       preparer: channel,
     );
     await voice.prepare();
-    final count =
+    final obstacles =
         ObstacleSettings.obstacleLabels.length *
         ObstacleSettings.preparedLevels.length;
+    final count = obstacles + 1;
     expect(worker.calls, hasLength(count));
     expect(worker.calls.map((call) => call.$1).toSet(), hasLength(count));
+  });
+
+  test('detection has stopped is told while a long sentence is made', () async {
+    final output = OutputCoordinator(channel);
+    addTearDown(output.dispose);
+    final supervisor = ErrorSupervisor();
+    ErrorOutputBridge(
+      supervisor: supervisor,
+      coordinator: output,
+      languageCode: () => AppLanguages.arabic,
+    ).start();
+    await ObstacleVoice(
+      output: output,
+      languageCode: () => AppLanguages.arabic,
+      preparer: channel,
+    ).prepare();
+    final made = worker.calls.length;
+    stuck = Completer<void>();
+    unawaited(speak('صفحة طويلة'));
+    await pumpEventQueue();
+    expect(player.played, isEmpty);
+
+    supervisor.reportFailure(const StallFailure());
+    await Future<void>.delayed(OutputTiming.urgentStartTarget);
+
+    expect(player.played, hasLength(1));
+    expect(worker.calls, hasLength(made + 1));
+    stuck!.complete();
   });
 }

@@ -1,3 +1,4 @@
+import '../../../core/errors/errors.dart';
 import '../../../core/output/output.dart';
 import '../../object_detection/domain/entities/object_mention.dart';
 import '../data/obstacle_settings.dart';
@@ -20,8 +21,15 @@ class ObstacleVoice {
 
   ObstacleTexts get texts => obstacleTextsFor(_languageCode());
 
+  /// The same words the user hears when the watchdog sees detection stop
+  String get _stalled => ErrorPresentation.from(
+    const StallFailure(),
+    languageCode: _languageCode(),
+  ).spoken;
+
   /// Urgent warnings are only given for things in the walking path
   Future<void> prepare() => _preparer.prepare([
+    _stalled,
     for (final level in ObstacleSettings.preparedLevels)
       ...texts.sentences(
         level,
