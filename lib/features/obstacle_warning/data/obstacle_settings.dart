@@ -58,16 +58,20 @@ abstract final class ObstacleSettings {
     near: near,
   );
 
+  static const Duration forgetAfter = Duration(seconds: 20);
+  static const Duration stepTime = Duration(milliseconds: 1500);
+  static const Duration retryAfter = Duration(seconds: 6);
+
   static const RepeatRules repeat = RepeatRules(
     confirmFrames: 2,
     dangerConfirmFrames: 1,
     closerStep: 0.1,
     fartherFrames: 5,
-    forgetAfter: Duration(seconds: 20),
+    forgetAfter: forgetAfter,
     sameOverlap: 0.3,
     stepAside: 0.35,
-    stepTime: Duration(milliseconds: 1500),
-    retryAfter: Duration(seconds: 6),
+    stepTime: stepTime,
+    retryAfter: retryAfter,
   );
 
   /// Warnings older than this are dropped because they are no longer true

@@ -31,9 +31,11 @@ abstract final class LiteSettings {
   /// On the test phone 922 results took 0.6 seconds each and 1.5 at most,
   /// the slowest ever was 2.2. One camera timeout of 3 seconds with a slow
   /// result after it still fits.
+  static const Duration stallTimeout = Duration(milliseconds: 5500);
+  static const Duration firstResultTimeout = Duration(seconds: 8);
   static const DetectorLimits limits = DetectorLimits(
-    stall: Duration(milliseconds: 5500),
-    first: Duration(seconds: 8),
+    stall: stallTimeout,
+    first: firstResultTimeout,
   );
 
   /// Rows of the model label list that have no name
