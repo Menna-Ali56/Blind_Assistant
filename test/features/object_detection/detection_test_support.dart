@@ -3,6 +3,8 @@ import 'dart:typed_data';
 import 'package:baseer/core/errors/supervisors/error_supervisor.dart';
 import 'package:baseer/core/output/output.dart';
 import 'package:baseer/features/camera/domain/entities/camera_frame.dart';
+import 'package:baseer/features/object_detection/domain/entities/detector_limits.dart';
+import 'package:baseer/features/object_detection/domain/repositories/purpose_detectors.dart';
 import 'package:baseer/features/object_detection/object_detection.dart';
 import 'package:baseer/features/object_detection/presentation/detection_voice.dart';
 
@@ -14,6 +16,8 @@ class FakeDetector implements ObjectDetector {
   Object? detectError;
   List<DetectedObject> found = const [];
   void Function(int calls)? onDetect;
+  @override
+  DetectorLimits limits = DetectorSettings.limits;
   int loads = 0;
   int detects = 0;
   int closes = 0;
@@ -45,7 +49,7 @@ class DetectionHarness {
   DetectionHarness() {
     cubit = LiveDetectionCubit(
       session: session,
-      detector: detector,
+      detectors: PurposeDetectors(objects: detector, obstacles: detector),
       voice: DetectionVoice(
         output: OutputCoordinator(channel),
         languageCode: () => 'en',

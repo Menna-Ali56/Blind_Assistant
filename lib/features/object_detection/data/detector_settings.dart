@@ -1,4 +1,5 @@
 import '../../ocr/domain/quality/quality_thresholds.dart';
+import '../domain/entities/detector_limits.dart';
 import '../domain/usecases/pick_mentions.dart';
 
 abstract final class DetectorSettings {
@@ -41,6 +42,10 @@ abstract final class DetectorSettings {
 
   /// The first result comes while the camera starts and warnings are prepared
   static const Duration firstResultTimeout = Duration(seconds: 15);
+  static const DetectorLimits limits = DetectorLimits(
+    stall: stallTimeout,
+    first: firstResultTimeout,
+  );
   static const Duration repeatAfter = Duration(seconds: 8);
   static const Duration pause = Duration(milliseconds: 300);
 

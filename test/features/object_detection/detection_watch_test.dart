@@ -23,7 +23,8 @@ void main() {
     final supervisor = ErrorSupervisor();
     final watchdog = SafetyWatchdog(supervisor: supervisor, now: () => clock);
     var stalls = 0;
-    final watch = DetectionWatch(watchdog, onStall: () => stalls++)..start();
+    final watch = DetectionWatch(watchdog, onStall: () => stalls++)
+      ..start(DetectorSettings.limits);
 
     clock = clock.add(DetectorSettings.firstResultTimeout);
     watchdog.check();

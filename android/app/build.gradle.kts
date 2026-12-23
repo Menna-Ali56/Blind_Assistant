@@ -79,6 +79,10 @@ kotlin {
     }
 }
 
+dependencies {
+    implementation("com.google.ai.edge.litert:litert:1.4.1")
+}
+
 flutter {
     source = "../.."
 }

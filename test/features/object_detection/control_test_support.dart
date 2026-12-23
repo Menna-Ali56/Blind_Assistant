@@ -5,6 +5,7 @@ import 'package:baseer/core/errors/supervisors/error_supervisor.dart';
 import 'package:baseer/core/output/output.dart';
 import 'package:baseer/core/safety/safety.dart';
 import 'package:baseer/features/cane_disclaimer/domain/repositories/mobility_gate.dart';
+import 'package:baseer/features/object_detection/domain/repositories/purpose_detectors.dart';
 import 'package:baseer/features/object_detection/object_detection.dart';
 import 'package:baseer/features/object_detection/presentation/detection_voice.dart';
 import 'package:baseer/features/obstacle_warning/data/obstacle_settings.dart';
@@ -79,6 +80,7 @@ class ControlHarness {
     OutputCoordinator? output,
     Duration pause = Duration.zero,
     ScreenAwake? screen,
+    ObjectDetector? obstacleDetector,
   }) : supervisor = supervisor ?? ErrorSupervisor() {
     spy = obstacles
         ? SpyObstacles(
@@ -89,7 +91,10 @@ class ControlHarness {
     cubit = LiveDetectionCubit(
       session: session,
       screen: screen,
-      detector: detector,
+      detectors: PurposeDetectors(
+        objects: detector,
+        obstacles: obstacleDetector ?? detector,
+      ),
       voice: DetectionVoice(
         output: output ?? OutputCoordinator(channel),
         languageCode: () => 'en',

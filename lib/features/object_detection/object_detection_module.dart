@@ -13,8 +13,10 @@ import '../voice_assistant/vision_commands/feature_entries.dart';
 import '../voice_assistant/vision_commands/vision_command_spec.dart';
 import 'contracts/active_detection.dart';
 import 'data/detector_model_file.dart';
+import 'data/obstacle_detector.dart';
 import 'data/ort_object_detector.dart';
 import 'domain/repositories/object_detector.dart';
+import 'domain/repositories/purpose_detectors.dart';
 import 'object_detection_route.dart';
 import 'presentation/cubit/live_detection_cubit.dart';
 import 'presentation/detection_voice.dart';
@@ -37,11 +39,22 @@ class ObjectDetectionModule implements DiModule {
         () => OrtObjectDetector(modelFile: locator<DetectorModelFile>()),
         dispose: (detector) => detector.close(),
       )
+      ..registerLazySingleton<ObjectDetector>(
+        () => obstacleDetector(
+          beforeRead: beforeRead,
+          objects: locator<ObjectDetector>(),
+        ),
+        instanceName: obstacleDetectorName,
+        dispose: (detector) => detector.close(),
+      )
       ..registerLazySingleton<ActiveDetection>(ActiveDetection.new)
       ..registerCubit<LiveDetectionCubit>(
         (l) => LiveDetectionCubit(
           session: l<CameraSession>(),
-          detector: l<ObjectDetector>(),
+          detectors: PurposeDetectors(
+            objects: l<ObjectDetector>(),
+            obstacles: l<ObjectDetector>(instanceName: obstacleDetectorName),
+          ),
           voice: DetectionVoice(
             output: l<OutputCoordinator>(),
             languageCode: languageCode,

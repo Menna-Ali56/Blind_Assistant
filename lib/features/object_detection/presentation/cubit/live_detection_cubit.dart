@@ -8,7 +8,7 @@ import '../../../camera_capture/domain/repositories/camera_session.dart';
 import '../../../obstacle_warning/obstacle_warnings.dart';
 import '../../contracts/active_detection.dart';
 import '../../data/detector_settings.dart';
-import '../../domain/repositories/object_detector.dart';
+import '../../domain/repositories/purpose_detectors.dart';
 import '../../domain/usecases/pick_mentions.dart';
 import '../detection_voice.dart';
 import '../texts/detection_texts.dart';
@@ -23,7 +23,7 @@ class LiveDetectionCubit extends BaseCubit<LiveDetectionState>
     with WarningMode {
   LiveDetectionCubit({
     required this.session,
-    required this._detector,
+    required this._detectors,
     required this._voice,
     required this._supervisor,
     SafetyWatchdog? watchdog,
@@ -39,7 +39,7 @@ class LiveDetectionCubit extends BaseCubit<LiveDetectionState>
   }
 
   final CameraSession session;
-  final ObjectDetector _detector;
+  final PurposeDetectors _detectors;
   final DetectionVoice _voice;
   final ErrorSupervisor _supervisor;
   final ObstacleWarnings? _obstacles;
@@ -62,11 +62,11 @@ class LiveDetectionCubit extends BaseCubit<LiveDetectionState>
     _enter(DetectionStage.loading);
     try {
       await session.open();
-      final ready = await _detector.load();
+      final ready = await _detectors.of(purpose).load();
       if (isClosed || state.stage != DetectionStage.loading) return;
       _enter(ready ? DetectionStage.running : DetectionStage.modelMissing);
       if (!ready) return;
-      _watch.start();
+      _watch.start(_detectors.of(purpose).limits);
       _obstacles?.start();
     } catch (error, stackTrace) {
       _fail(error, stackTrace);
@@ -107,14 +107,14 @@ class LiveDetectionCubit extends BaseCubit<LiveDetectionState>
     _stopWatching();
     await super.close();
     await session.closeQuietly();
-    await _detector.close();
+    await _detectors.of(purpose).close();
   }
 
   /// Never waits for speech so a new obstacle is seen while something is said
   Future<void> _step() async {
     if (state.paused) return;
     final frame = await session.nextFrame();
-    final found = await _detector.detectFrame(frame);
+    final found = await _detectors.of(purpose).detectFrame(frame);
     _watch.beat();
     if (!_isRunning() || state.paused) return;
     _obstacles?.onFrame(found);

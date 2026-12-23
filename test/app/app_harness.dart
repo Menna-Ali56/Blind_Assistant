@@ -14,6 +14,7 @@ import 'package:baseer/features/camera_capture/camera_capture.dart';
 import 'package:baseer/features/cane_disclaimer/domain/repositories/mobility_gate.dart';
 import 'package:baseer/features/consent/consent.dart';
 import 'package:baseer/features/consent/data/repositories/consent_repository_impl.dart';
+import 'package:baseer/features/object_detection/data/obstacle_detector.dart';
 import 'package:baseer/features/object_detection/object_detection.dart';
 import 'package:baseer/features/permissions/domain/repositories/permission_flow_progress.dart';
 import 'package:baseer/features/permissions/domain/repositories/permission_repository.dart';
@@ -86,6 +87,10 @@ class AppHarness {
       ..registerLazySingleton<OutputChannel>(() => channel)
       ..registerLazySingleton<PermissionRepository>(() => access)
       ..registerLazySingleton<ObjectDetector>(() => detector)
+      ..registerLazySingleton<ObjectDetector>(
+        () => detector,
+        instanceName: obstacleDetectorName,
+      )
       ..registerFactory<CameraSession>(FakeCameraSession.new);
     await store.write(
       ServerAddressConstants.storageKey,

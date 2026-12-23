@@ -3,6 +3,7 @@ import 'dart:async';
 import '../../../../core/safety/safety_watchdog.dart';
 import '../../../../core/safety/screen_awake.dart';
 import '../../data/detector_settings.dart';
+import '../../domain/entities/detector_limits.dart';
 
 /// Tells when no detection finished for too long and keeps the screen on
 /// because the phone closes the camera when it sleeps
@@ -15,12 +16,12 @@ class DetectionWatch {
   WatchdogHandle? _handle;
   bool _keepsOn = false;
 
-  void start() {
+  void start(DetectorLimits limits) {
     stop();
     _handle = _watchdog?.watch(
       DetectorSettings.reportSource,
-      timeout: DetectorSettings.stallTimeout,
-      firstTimeout: DetectorSettings.firstResultTimeout,
+      timeout: limits.stall,
+      firstTimeout: limits.first,
       onStall: _onStall,
     );
     _keepOn(true);
