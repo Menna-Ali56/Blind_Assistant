@@ -14,6 +14,7 @@ class AppDimens {
   static const double lineHeight = 1.5;
   static const double itemGap = 16;
   static const int titleLines = 2;
+  static const int hintLines = 5;
 
   /// The app bar stops growing its title at this scale
   static const double titleMaxScale = 1.34;

@@ -1,4 +1,3 @@
-import 'package:baseer/core/network/server_address_constants.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/rendering.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -6,7 +5,6 @@ import 'package:flutter_test/flutter_test.dart';
 /// Text that got less height than it needs at its own width
 /// The test font is far wider than the real one so titles of the app bar are
 /// checked in the real app and not here
-/// The example link inside the server field has no spaces so it cannot wrap
 List<String> cutTexts(WidgetTester tester) {
   final titles = {
     for (final bar in find.byType(AppBar).evaluate())
@@ -18,8 +16,7 @@ List<String> cutTexts(WidgetTester tester) {
           object.hasSize &&
           !titles.contains(object) &&
           _isCut(object))
-        if (object.text.toPlainText() != ServerAddressConstants.exampleUrl)
-          object.text.toPlainText(),
+        object.text.toPlainText(),
   ];
 }
 

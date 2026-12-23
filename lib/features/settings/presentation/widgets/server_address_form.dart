@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
 import '../../../../core/accessibility/semantics_extension.dart';
+import '../../../../core/constants/app_dimens.dart';
 
 import '../cubit/server_address_feedback.dart';
 import '../cubit/settings_cubit.dart';
@@ -54,7 +55,10 @@ class ServerAddressForm extends StatelessWidget {
                 textInputAction: TextInputAction.done,
                 autocorrect: false,
                 onSubmitted: cubit.saveServerAddress,
-                decoration: InputDecoration(hintText: texts.fieldHint),
+                decoration: InputDecoration(
+                  hintText: texts.fieldHint,
+                  hintMaxLines: AppDimens.hintLines,
+                ),
               ),
             ),
             const SizedBox(height: SettingsPalette.smallGap),

@@ -9,6 +9,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 import 'app_harness.dart';
+import 'screen_checks.dart';
 
 void main() {
   late AppHarness app;
@@ -43,6 +44,23 @@ void main() {
     final spoken = tester.getSemantics(find.byType(EditableText)).label;
     expect(label.allMatches(spoken), hasLength(1), reason: spoken);
     handle.dispose();
+    await app.stop(tester);
+  });
+
+  testWidgets('the example server address is never cut', (tester) async {
+    tester.view
+      ..physicalSize = const Size(320, 568)
+      ..devicePixelRatio = 1;
+    addTearDown(tester.view.reset);
+    tester.platformDispatcher.textScaleFactorTestValue = 2;
+    addTearDown(tester.platformDispatcher.clearTextScaleFactorTestValue);
+    await app.start(tester);
+    await app.open(tester, settingsPath);
+    await tester.enterText(find.byType(TextField, skipOffstage: false), '');
+    await app.settle(tester);
+
+    expect(find.text(arabicServerAddressTexts.fieldHint), findsOneWidget);
+    expect(cutTexts(tester), isEmpty);
     await app.stop(tester);
   });
 
