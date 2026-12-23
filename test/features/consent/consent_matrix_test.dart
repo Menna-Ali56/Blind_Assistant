@@ -11,7 +11,7 @@ void main() {
     ExecutionFeature.sceneDescription: ConsentScope.imageUpload,
     ExecutionFeature.visualQuestion: ConsentScope.imageUpload,
     ExecutionFeature.conversationalAsr: ConsentScope.audioUpload,
-    ExecutionFeature.route: ConsentScope.locationShare,
+    ExecutionFeature.route: null,
     ExecutionFeature.obstacleAwareness: null,
     ExecutionFeature.voiceCommand: null,
   };
@@ -30,10 +30,9 @@ void main() {
       expect(granted.allows(scope), isFalse);
     }
 
-    granted.update({ConsentScope.imageUpload, ConsentScope.locationShare});
+    granted.update({ConsentScope.imageUpload});
 
     expect(granted.allows(ConsentScope.imageUpload), isTrue);
     expect(granted.allows(ConsentScope.audioUpload), isFalse);
-    expect(granted.allows(ConsentScope.locationShare), isTrue);
   });
 }

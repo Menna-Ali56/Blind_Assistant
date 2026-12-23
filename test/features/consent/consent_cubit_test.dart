@@ -94,16 +94,15 @@ void main() {
       await cubit.load();
 
       await cubit.decide(ConsentScope.imageUpload, allowed: true);
-      await cubit.decide(ConsentScope.audioUpload, allowed: false);
       expect(cubit.needsDecision, isTrue);
 
-      await cubit.decide(ConsentScope.locationShare, allowed: true);
+      await cubit.decide(ConsentScope.audioUpload, allowed: false);
 
       expect(cubit.needsDecision, isFalse);
       expect(cubit.state.record.policyVersion, ConsentPolicy.version);
       expect(granted.allows(ConsentScope.imageUpload), isTrue);
       expect(granted.allows(ConsentScope.audioUpload), isFalse);
-      expect(remote.saved.length, 3);
+      expect(remote.saved.length, 2);
     },
   );
 

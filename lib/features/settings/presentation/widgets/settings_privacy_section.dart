@@ -17,7 +17,6 @@ class SettingsPrivacySection extends StatelessWidget {
   static const List<(ConsentScope, IconData)> _consentScopes = [
     (ConsentScope.imageUpload, Icons.photo_camera_outlined),
     (ConsentScope.audioUpload, Icons.graphic_eq),
-    (ConsentScope.locationShare, Icons.location_on_outlined),
   ];
 
   final SettingsStrings strings;

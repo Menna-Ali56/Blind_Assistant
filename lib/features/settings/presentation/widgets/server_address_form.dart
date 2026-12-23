@@ -87,6 +87,7 @@ class ServerAddressForm extends StatelessWidget {
   String _message(ServerAddressFeedback feedback) => switch (feedback.kind) {
     ServerFeedbackKind.saved => texts.savedMessage,
     ServerFeedbackKind.invalid => texts.invalidMessage,
+    ServerFeedbackKind.insecure => texts.insecureMessage,
     ServerFeedbackKind.testOk => texts.testSuccessMessage,
     ServerFeedbackKind.testFailed => texts.testFailedMessage,
   };

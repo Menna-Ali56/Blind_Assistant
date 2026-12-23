@@ -96,12 +96,11 @@ void main() {
       'Vibration',
       'Send photos',
       'Send audio',
-      'Share location',
       'Delete my data',
     ]) {
       expect(find.text(label), findsOneWidget);
     }
-    expect(find.text('Not allowed'), findsNWidgets(3));
+    expect(find.text('Not allowed'), findsNWidgets(2));
   });
 
   testWidgets('tapping a row changes its value', (tester) async {

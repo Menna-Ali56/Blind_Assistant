@@ -44,7 +44,7 @@ void main() {
 
   test('saved consent record loads back identically', () async {
     const record = ConsentRecord(
-      granted: {ConsentScope.imageUpload, ConsentScope.locationShare},
+      granted: {ConsentScope.imageUpload, ConsentScope.audioUpload},
       policyVersion: ConsentPolicy.version,
     );
 
@@ -52,6 +52,19 @@ void main() {
     final loaded = _dataOf(await repository.load());
 
     expect(loaded, record);
+    expect(loaded?.isCurrent, isTrue);
+  });
+
+  test('an old saved location choice is ignored', () async {
+    await store.write(
+      ConsentRepositoryImpl.storageKey,
+      '{"policyVersion":"${ConsentPolicy.version}",'
+      '"granted":["imageUpload","locationShare"]}',
+    );
+
+    final loaded = _dataOf(await repository.load());
+
+    expect(loaded?.granted, {ConsentScope.imageUpload});
     expect(loaded?.isCurrent, isTrue);
   });
 

@@ -6,11 +6,14 @@ import 'package:baseer/features/navigation/domain/entities/navigation_route_resu
 import 'package:flutter_test/flutter_test.dart';
 
 import '../network/contract_files.dart';
+import 'local_voice_fixture.dart';
 
 final Map<String, Object Function(Map<String, dynamic>)> _parsers = {
   'ocr': OcrResult.fromJson,
   'voice_command': VoiceCommandResult.fromJson,
   'voice_transcribe': VoiceTranscribeResult.fromJson,
+  'cloud_transcribe': VoiceTranscribeResult.fromJson,
+  for (final status in localVoiceStatuses) 'local_voice_$status': localVoice,
   'scene_description': SceneDescriptionResult.fromJson,
   'currency_recognition': CurrencyResult.fromJson,
   'color_detection': ColorResult.fromJson,

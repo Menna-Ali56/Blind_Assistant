@@ -12,8 +12,11 @@ const ServerAddressTexts arabicServerAddressTexts = ServerAddressTexts(
   testHint: 'التحقق من الاتصال بنقطة فحص الخادم',
   testingLabel: 'جارٍ اختبار الاتصال',
   savedMessage: 'تَم حِفْظ عُنْوَان الخَادِم',
-  invalidMessage:
-      'أَدْخِل عُنْوَان خَادِم يَبْدَأ بِـ http أَو https وَيَحْتَوِي عَلَى مُضِيف صَحِيح',
+  invalidMessage: ServerAddressConstants.allowHttp
+      ? 'أَدْخِل عُنْوَان خَادِم يَبْدَأ بِـ http أَو https وَيَحْتَوِي عَلَى مُضِيف صَحِيح'
+      : 'أَدْخِل عُنْوَان خَادِم يَبْدَأ بِـ https وَيَحْتَوِي عَلَى مُضِيف صَحِيح',
+  insecureMessage:
+      'هَذَا العُنْوَان غَيْر آمِن وَلَم يُسْتَخْدَم. أَدْخِل عُنْوَانًا يَبْدَأ بِـ https',
   testSuccessMessage: 'تَم الاتِّصَال بِالخَادِم بِنَجَاح',
   testFailedMessage: 'تَعَذَّر الوُصُول إِلَى الخَادِم',
   setupRequiredSpeech:

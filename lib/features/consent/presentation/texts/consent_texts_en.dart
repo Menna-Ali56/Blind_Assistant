@@ -5,7 +5,6 @@ const ConsentTexts englishConsentTexts = ConsentTexts(
   labels: {
     ConsentScope.imageUpload: 'Send photos to cloud',
     ConsentScope.audioUpload: 'Send audio to cloud',
-    ConsentScope.locationShare: 'Share location for navigation',
   },
   purposes: {
     ConsentScope.imageUpload:
@@ -14,9 +13,6 @@ const ConsentTexts englishConsentTexts = ConsentTexts(
     ConsentScope.audioUpload:
         'Allows Baseer to upload audio for richer voice questions and '
         'conversations.',
-    ConsentScope.locationShare:
-        'Allows Baseer to share your location during navigation to guide '
-        'your route.',
   },
   title: 'Privacy consent',
   allowAction: 'Allow',

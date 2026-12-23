@@ -66,6 +66,7 @@ class SettingsCubit extends BaseCubit<SettingsState>
         settings: settings,
         failure: failure,
         serverAddress: address,
+        serverFeedback: serverActions.storedFeedback,
       ),
     );
   }

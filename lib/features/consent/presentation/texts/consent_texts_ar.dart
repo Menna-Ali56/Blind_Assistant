@@ -5,7 +5,6 @@ const ConsentTexts arabicConsentTexts = ConsentTexts(
   labels: {
     ConsentScope.imageUpload: 'إِرْسَال الصُّوَر لِلسَّحَابَة',
     ConsentScope.audioUpload: 'إِرْسَال الصَّوْت لِلسَّحَابَة',
-    ConsentScope.locationShare: 'مُشَارَكَة المَوْقِع لِلمِلَاحَة',
   },
   purposes: {
     ConsentScope.imageUpload:
@@ -13,8 +12,6 @@ const ConsentTexts arabicConsentTexts = ConsentTexts(
         'أَو الإِجَابَة عَن سُؤَالِك.',
     ConsentScope.audioUpload:
         'يَسْمَح لِبَصِير بِإِرْسَال الصَّوْت لِفَهْم الأَسْئِلَة وَالمُحَادَثَات الأَكْثَر تَعْقِيدًا.',
-    ConsentScope.locationShare:
-        'يَسْمَح لِبَصِير بِمُشَارَكَة مَوْقِعِك أَثْنَاء المِلَاحَة لِإِرْشَادِك فِي الطَّرِيق.',
   },
   title: 'موافقة الخصوصية',
   allowAction: 'سماح',

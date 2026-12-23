@@ -53,36 +53,37 @@ Future<void> _pumpApp(
 }
 
 void main() {
-  testWidgets('first launch navigates permissions -> consent -> home', (
-    tester,
-  ) async {
-    final permissions = PermissionsHarness();
-    final consent = _makeConsent();
-    addTearDown(permissions.cubit.close);
-    addTearDown(consent.close);
+  testWidgets(
+    'first launch navigates permissions, consent, home and no location',
+    (tester) async {
+      final permissions = PermissionsHarness();
+      final consent = _makeConsent();
+      addTearDown(permissions.cubit.close);
+      addTearDown(consent.close);
 
-    await _pumpApp(tester, permissions.cubit, consent);
-    expect(find.byType(PermissionFlowPage), findsOneWidget);
+      await _pumpApp(tester, permissions.cubit, consent);
+      expect(find.byType(PermissionFlowPage), findsOneWidget);
 
-    for (var i = 0; i < PermissionKind.askedAtStart.length; i++) {
-      await tester.tap(find.text('Allow'));
-      await tester.pumpAndSettle();
-    }
-    expect(find.byType(ConsentFlowPage), findsOneWidget);
+      for (var i = 0; i < PermissionKind.askedAtStart.length; i++) {
+        await tester.tap(find.text('Allow'));
+        await tester.pumpAndSettle();
+      }
+      expect(find.byType(ConsentFlowPage), findsOneWidget);
 
-    for (final label in ['Allow', 'Not now', 'Allow']) {
-      await tester.tap(find.text(label));
-      await tester.pumpAndSettle();
-    }
+      for (final label in ['Allow', 'Not now']) {
+        expect(find.textContaining('location'), findsNothing);
+        await tester.tap(find.text(label));
+        await tester.pumpAndSettle();
+      }
 
-    expect(
-      find.text('$_homeMarker ${AppDestination.initial.name}'),
-      findsOneWidget,
-    );
-    expect(consent.granted.allows(ConsentScope.imageUpload), isTrue);
-    expect(consent.granted.allows(ConsentScope.audioUpload), isFalse);
-    expect(consent.granted.allows(ConsentScope.locationShare), isTrue);
-  });
+      expect(
+        find.text('$_homeMarker ${AppDestination.initial.name}'),
+        findsOneWidget,
+      );
+      expect(consent.granted.allows(ConsentScope.imageUpload), isTrue);
+      expect(consent.granted.allows(ConsentScope.audioUpload), isFalse);
+    },
+  );
 
   testWidgets('already consented launch skips straight to home', (
     tester,

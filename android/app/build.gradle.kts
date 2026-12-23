@@ -12,7 +12,6 @@ val keyDetails = Properties().apply {
     if (keyFile.exists()) keyFile.inputStream().use { load(it) }
 }
 val hasReleaseKey = keyFile.exists()
-val allowHttp = providers.gradleProperty("allowHttp").orNull == "true"
 
 android {
     namespace = "com.example.blind_app"
@@ -54,7 +53,7 @@ android {
             manifestPlaceholders["cleartext"] = "true"
         }
         release {
-            manifestPlaceholders["cleartext"] = allowHttp.toString()
+            manifestPlaceholders["cleartext"] = "false"
             // Without a key the release file stays unsigned and cannot be installed
             if (hasReleaseKey) signingConfig = signingConfigs.getByName("release")
             proguardFiles(

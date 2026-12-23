@@ -24,7 +24,6 @@ class SettingsStrings {
   String get wakeWord => _s('wakeWord');
   String get imageUpload => _s('imageUpload');
   String get audioUpload => _s('audioUpload');
-  String get locationShare => _s('locationShare');
   String get logout => _s('logout');
   String get logoutValue => _s('logoutValue');
   String get logoutHint => _s('logoutHint');
@@ -44,7 +43,6 @@ class SettingsStrings {
   String consentLabel(ConsentScope scope) => switch (scope) {
     ConsentScope.imageUpload => imageUpload,
     ConsentScope.audioUpload => audioUpload,
-    ConsentScope.locationShare => locationShare,
   };
 
   String voiceRateValue(VoiceRate rate) => _s('rate_${rate.name}');
@@ -74,7 +72,6 @@ class SettingsStrings {
     'wakeWord': '«يا بصير»',
     'imageUpload': 'إرسال الصور',
     'audioUpload': 'إرسال الصوت',
-    'locationShare': 'مشاركة الموقع',
     'logout': 'تسجيل الخروج',
     'logoutValue': 'نقرتان',
     'logoutHint': 'انقر مرتين لتسجيل الخروج',
@@ -118,7 +115,6 @@ class SettingsStrings {
     'wakeWord': '"Ya Baseer" voice trigger',
     'imageUpload': 'Send photos',
     'audioUpload': 'Send audio',
-    'locationShare': 'Share location',
     'logout': 'Log out',
     'logoutValue': 'Double tap',
     'logoutHint': 'Double tap to log out',

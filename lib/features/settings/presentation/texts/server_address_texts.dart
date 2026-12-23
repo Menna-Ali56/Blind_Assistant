@@ -11,6 +11,7 @@ class ServerAddressTexts {
     required this.testingLabel,
     required this.savedMessage,
     required this.invalidMessage,
+    required this.insecureMessage,
     required this.testSuccessMessage,
     required this.testFailedMessage,
     required this.setupRequiredSpeech,
@@ -28,6 +29,7 @@ class ServerAddressTexts {
   final String testingLabel;
   final String savedMessage;
   final String invalidMessage;
+  final String insecureMessage;
   final String testSuccessMessage;
   final String testFailedMessage;
   final String setupRequiredSpeech;
