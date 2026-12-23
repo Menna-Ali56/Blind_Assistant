@@ -5,7 +5,6 @@ import 'execution_policy.dart';
 
 const _camera = {AppPermission.camera};
 const _microphone = {AppPermission.microphone};
-const _location = {AppPermission.location};
 
 const _localFirstCamera = ExecutionPolicy(
   placement: ExecutionPlacement.localFirst,
@@ -31,9 +30,11 @@ const _cloudOnlyMicrophone = ExecutionPolicy(
   placement: ExecutionPlacement.cloudOnly,
   permissions: _microphone,
 );
-const _cloudOnlyLocation = ExecutionPolicy(
+
+/// Indoor routes start from a scanned code so the phone position is not used
+const _cloudOnly = ExecutionPolicy(
   placement: ExecutionPlacement.cloudOnly,
-  permissions: _location,
+  permissions: {},
 );
 
 typedef PolicyLookup = ExecutionPolicy Function(ExecutionFeature feature);
@@ -49,5 +50,5 @@ ExecutionPolicy executionPolicyOf(ExecutionFeature feature) =>
       ExecutionFeature.obstacleAwareness => _localOnlyCamera,
       ExecutionFeature.voiceCommand => _localOnlyMicrophone,
       ExecutionFeature.conversationalAsr => _cloudOnlyMicrophone,
-      ExecutionFeature.route => _cloudOnlyLocation,
+      ExecutionFeature.route => _cloudOnly,
     };

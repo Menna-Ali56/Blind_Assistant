@@ -9,7 +9,7 @@ final VisionCommandTexts arabicVisionCommandTexts = VisionCommandTexts(
   offlineHint: 'بِدُون إِنْتَرْنِت يُمْكِنُك قَوْل إِيه اللِّي قُدَّامِي.',
   consentTemplate:
       '${VisionCommandTexts.featureSlot} يُرْسِل صُورَة إِلَى الخَادِم وَيَحْتَاج مُوَافَقَتَك. '
-      'سَأَفْتَح صَفْحَة المُوافَقَة.',
+      'سَأَفْتَح الإِعْدَادَات، فَعِّلْهَا مِن الخُصُوصِيَّة.',
   names: {
     VisionCommandIds.whatInFront: 'التَّعَرُّف عَلَى مَا أَمَامَك',
     MobileAction.openCameraObstacle.code: 'التَّعَرُّف عَلَى مَا أَمَامَك',

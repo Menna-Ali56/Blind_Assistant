@@ -94,6 +94,7 @@ class AppHarness {
     await sl<PermissionFlowProgress>().load();
     await sl<ConsentCubit>().load();
     await sl<SettingsCubit>().load();
+    sl<ErrorOutputBridge>().start();
     await tester.pumpWidget(const AppProviders(child: BaseerApp()));
     await settle(tester);
   }

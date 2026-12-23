@@ -15,7 +15,10 @@ class SceneDescriptionCubit extends BaseCubit<SceneDescriptionState> {
     required this._describer,
     required this._voice,
     required this._supervisor,
+    this._blockedBy = _neverBlocked,
   }) : super(const SceneDescriptionState());
+
+  static Failure? _neverBlocked() => null;
 
   static const String _reportSource = 'scene_description';
 
@@ -23,6 +26,9 @@ class SceneDescriptionCubit extends BaseCubit<SceneDescriptionState> {
   final SceneDescriber _describer;
   final SceneDescriptionVoice _voice;
   final ErrorSupervisor _supervisor;
+
+  /// Why a photo could not be described now, asked before the camera opens
+  final Failure? Function() _blockedBy;
   TaskCancelToken? _token;
   bool _busy = false;
   int _generation = 0;
@@ -35,6 +41,8 @@ class SceneDescriptionCubit extends BaseCubit<SceneDescriptionState> {
     bool stale() => isClosed || generation != _generation;
     try {
       _voice.cancelAll();
+      final blocked = _blockedBy();
+      if (blocked != null) return _fail(blocked);
       safeEmit(const SceneDescriptionState(stage: SceneStage.capturing));
       final image = await _source.capture();
       if (stale()) return;

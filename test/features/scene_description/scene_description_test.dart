@@ -1,9 +1,11 @@
 import 'dart:async';
 
+import 'package:baseer/core/errors/failures/execution_failure.dart';
 import 'package:baseer/core/errors/failures/failure.dart';
 import 'package:baseer/core/errors/failures/network_failure.dart';
 import 'package:baseer/core/errors/result/result.dart';
 import 'package:baseer/core/errors/supervisors/error_supervisor.dart';
+import 'package:baseer/core/execution/execution.dart';
 import 'package:baseer/core/inference/scene_description_result.dart';
 import 'package:baseer/core/output/output.dart';
 import 'package:baseer/core/tasks/task_cancel_token.dart';
@@ -51,9 +53,12 @@ class FakeDescriber implements SceneDescriber {
 }
 
 class Setup {
-  Setup({List<CapturedImage?> photos = const [], List<Object> reads = const []})
-    : source = FakeSource([...photos]),
-      describer = FakeDescriber([...reads]) {
+  Setup({
+    List<CapturedImage?> photos = const [],
+    List<Object> reads = const [],
+    Failure? blocked,
+  }) : source = FakeSource([...photos]),
+       describer = FakeDescriber([...reads]) {
     supervisor.reports.listen((report) => failures.add(report.failure));
     cubit = SceneDescriptionCubit(
       source: source,
@@ -63,6 +68,7 @@ class Setup {
         languageCode: () => 'en',
       ),
       supervisor: supervisor,
+      blockedBy: () => blocked,
     );
     cubit.stream.listen((state) => stages.add(state.stage));
   }
@@ -95,6 +101,18 @@ void main() {
       ]);
       expect(s.cubit.state.result, _scene);
       expect(s.said('A kitchen with a table'), isTrue);
+    });
+
+    test('offline is spoken before the camera opens', () async {
+      final offline = ExecutionFailure(UnavailableReason.offline);
+      final s = Setup(photos: [photo], blocked: offline);
+
+      await s.cubit.describe();
+      await s.settle();
+
+      expect(s.source.captures, 0);
+      expect(s.cubit.state.stage, SceneStage.failed);
+      expect(s.failures, [offline]);
     });
 
     test('closing the camera goes back to waiting silently', () async {

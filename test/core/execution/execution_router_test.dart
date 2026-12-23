@@ -19,12 +19,17 @@ void main() {
   test('missing permission blocks every lane', () {
     final environment = FakeExecutionEnvironment(grantedPermissions: {});
     expect(
-      _route(ExecutionFeature.route, environment),
+      _route(ExecutionFeature.voiceCommand, environment),
       const Unavailable(
         UnavailableReason.permissionMissing,
-        permission: AppPermission.location,
+        permission: AppPermission.microphone,
       ),
     );
+  });
+
+  test('indoor routes never ask for the phone location', () {
+    final environment = FakeExecutionEnvironment(grantedPermissions: {});
+    expect(_route(ExecutionFeature.route, environment), const RunCloud());
   });
 
   test('local only feature never goes to the cloud', () {

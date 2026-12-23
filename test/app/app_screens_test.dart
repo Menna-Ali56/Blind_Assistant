@@ -66,7 +66,8 @@ void main() {
         _resize(tester, size);
         final app = AppHarness();
         await app.start(tester);
-        sl<ThemeCubit>().changeTextScale(scale);
+        tester.platformDispatcher.textScaleFactorTestValue = scale;
+        addTearDown(tester.platformDispatcher.clearTextScaleFactorTestValue);
         final problems = <String>[];
         for (final MapEntry(key: path, value: extra) in _screens.entries) {
           await app.open(tester, path, extra: extra);
@@ -91,9 +92,10 @@ void main() {
       final handle = tester.ensureSemantics();
       final app = AppHarness();
       await app.start(tester);
-      sl<ThemeCubit>().selectVariant(variant);
       final problems = <String>[];
       for (final MapEntry(key: path, value: extra) in _screens.entries) {
+        // opening the settings applies the saved theme again
+        sl<ThemeCubit>().selectVariant(variant);
         await app.open(tester, path, extra: extra);
         for (final guideline in [
           labeledTapTargetGuideline,

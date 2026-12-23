@@ -1,6 +1,6 @@
 import 'package:baseer/core/execution/execution.dart';
 import 'package:baseer/core/inference/mobile_action.dart';
-import 'package:baseer/features/consent/consent_route.dart';
+import 'package:baseer/features/settings/settings_route.dart';
 import 'package:baseer/features/voice_assistant/vision_commands/feature_entries.dart';
 import 'package:baseer/features/voice_assistant/vision_commands/texts/vision_command_texts_lookup.dart';
 import 'package:baseer/features/voice_assistant/vision_commands/vision_command_spec.dart';
@@ -70,10 +70,10 @@ void main() {
     expect(navigator.pushed, isEmpty);
   });
 
-  test('missing consent is spoken and opens the consent page', () async {
+  test('missing consent is spoken and opens the settings', () async {
     environment.consent = false;
     expect(await say(describe), texts.consent(texts.nameOf(describe)));
-    expect(navigator.pushed, [consentPath]);
+    expect(navigator.pushed, [settingsPath]);
   });
 
   test('missing camera permission still opens the screen', () async {

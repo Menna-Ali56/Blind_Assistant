@@ -4,7 +4,9 @@ import 'package:go_router/go_router.dart';
 
 import '../../core/di/cubit_registration.dart';
 import '../../core/di/di_module.dart';
+import '../../core/errors/failures/failure.dart';
 import '../../core/errors/supervisors/error_supervisor.dart';
+import '../../core/execution/execution.dart';
 import '../../core/inference/mobile_action.dart';
 import '../../core/output/output.dart';
 import '../ocr/flow/route_image_source.dart';
@@ -32,6 +34,14 @@ class SceneDescriptionModule implements DiModule {
   final String Function() languageCode;
   final bool demo;
 
+  /// A missing camera permission is left to the camera screen to ask for
+  static Failure? _blockedBy(ExecutionRouter router) =>
+      switch (router.route(ExecutionFeature.sceneDescription)) {
+        Unavailable(reason: UnavailableReason.permissionMissing) => null,
+        final Unavailable decision => decision.toFailure(),
+        _ => null,
+      };
+
   @override
   void register(GetIt locator) {
     if (!locator.isRegistered<SceneDescriber>()) {
@@ -50,6 +60,7 @@ class SceneDescriptionModule implements DiModule {
           languageCode: languageCode,
         ),
         supervisor: l<ErrorSupervisor>(),
+        blockedBy: demo ? () => null : () => _blockedBy(l<ExecutionRouter>()),
       ),
     );
     locator<FeatureEntries>().add(
