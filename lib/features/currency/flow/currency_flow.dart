@@ -97,7 +97,8 @@ class CurrencyFlow implements CurrencySession {
       );
       if (result == null) return;
       if (result.confidence < AppDefaults.localConfidenceThreshold) {
-        _voice.notSure();
+        final last = attempt == _maxAttempts - 1;
+        last ? _voice.gaveUp() : _voice.notSure();
         continue;
       }
       _voice.result(result);
@@ -134,7 +135,10 @@ class CurrencyFlow implements CurrencySession {
     );
     if (confident) return local;
     final fallback = _router.fallback(ExecutionFeature.currency);
-    return fallback is RunCloud ? _cloud(image) : local;
+    if (fallback is! RunCloud) return local;
+    final cloud = await _cloud(image);
+    // a weak local answer leads to a retry and that helps more than an error
+    return cloud.isSuccess || !local.isSuccess ? cloud : local;
   }
 
   Future<Result<CurrencyResult>> _cloud(CapturedImage image) async {

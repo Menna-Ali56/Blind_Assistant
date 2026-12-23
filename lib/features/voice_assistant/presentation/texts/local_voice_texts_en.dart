@@ -6,5 +6,5 @@ const LocalVoiceTexts englishLocalVoiceTexts = LocalVoiceTexts(
   cancelled: 'Cancelled.',
   modelsMissing: 'Local voice models are not installed on this device.',
   unavailable: 'This feature is not available yet.',
-  notACommand: 'That is not a command.',
+  notACommand: 'I did not hear a command. Say help to hear the commands.',
 );

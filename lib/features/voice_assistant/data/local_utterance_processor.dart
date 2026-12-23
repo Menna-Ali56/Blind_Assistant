@@ -23,13 +23,19 @@ class LocalUtteranceProcessor implements UtteranceProcessor {
     required this._router,
     required this._errors,
     required this._languageCode,
+    this._isAvailable = _always,
   });
+
+  static bool _always(String id) => true;
 
   final LocalSpeechTranscriber _transcriber;
   final LocalIntentClassifier _classifier;
   final CommandSink _router;
   final ErrorHandler _errors;
   final String Function() _languageCode;
+
+  /// False for a command that no feature of this app handles
+  final bool Function(String id) _isAvailable;
 
   CatalogEntry? _pendingConfirm;
 
@@ -77,12 +83,17 @@ class LocalUtteranceProcessor implements UtteranceProcessor {
     final match = classifier.classify(
       classifier is VoiceIntentsClassifier ? raw : text,
     );
+    final entry = match.entry;
+    if (entry != null && !_isAvailable(entry.id)) {
+      return CommandOutcome(spoken: local.unavailable);
+    }
     return switch (match.action) {
       IntentAction.execute => _dispatch(match.entry!),
       IntentAction.confirm || IntentAction.askConfirm => _askConfirm(
         match,
         local,
-        isFullPrompt: classifier is VoiceIntentsClassifier,
+        isFullPrompt:
+            classifier is VoiceIntentsClassifier && classifier.isReady,
       ),
       IntentAction.unavailable => CommandOutcome(spoken: local.unavailable),
       IntentAction.notACommand => CommandOutcome(spoken: local.notACommand),

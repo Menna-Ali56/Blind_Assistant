@@ -44,6 +44,7 @@ import '../features/voice_assistant/detection_commands.dart';
 import '../features/voice_assistant/guidance_commands.dart';
 import '../features/voice_assistant/navigation_commands.dart';
 import '../features/voice_assistant/ocr_commands.dart';
+import '../features/voice_assistant/session_commands/session_commands_module.dart';
 import '../features/voice_assistant/settings_commands/settings_commands.dart';
 import '../features/voice_assistant/spotter_module.dart';
 import '../features/voice_assistant/vision_commands/vision_commands_module.dart';
@@ -102,6 +103,7 @@ const List<DiModule> appModules = [
   OcrCommandsModule(),
   DetectionCommandsModule(),
   GuidanceCommandsModule(),
+  SessionCommandsModule(),
   VisionCommandsModule(),
   SceneDescriptionModule(),
   BundledModelsModule(),

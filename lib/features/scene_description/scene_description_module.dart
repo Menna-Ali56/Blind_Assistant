@@ -1,3 +1,4 @@
+import 'package:flutter/foundation.dart';
 import 'package:get_it/get_it.dart';
 import 'package:go_router/go_router.dart';
 
@@ -17,17 +18,16 @@ import 'presentation/scene_description_voice.dart';
 import 'scene_description_route.dart';
 
 // register this after VisionCommandsModule because it adds its screen there
-// use --dart-define=SCENE_DEMO=true only for local ui testing
+// use --dart-define=SCENE_DEMO=true only for local ui testing,
+// a release build ignores it
 class SceneDescriptionModule implements DiModule {
   const SceneDescriptionModule({
     this.languageCode = defaultLanguageCode,
     this.demo = _demoDefault,
   });
 
-  static const bool _demoDefault = bool.fromEnvironment(
-    'SCENE_DEMO',
-    defaultValue: false,
-  );
+  static const bool _demoDefault =
+      !kReleaseMode && bool.fromEnvironment('SCENE_DEMO');
 
   final String Function() languageCode;
   final bool demo;

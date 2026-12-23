@@ -1045,7 +1045,7 @@ packages:
   voice_intents:
     dependency: "direct main"
     description:
-      path: "../Blind-Assistant-AI/voice-intents/dart/voice_intents"
+      path: "packages/voice_intents"
       relative: true
     source: path
     version: "1.0.0"

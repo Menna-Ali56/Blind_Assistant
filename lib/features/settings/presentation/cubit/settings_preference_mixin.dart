@@ -14,6 +14,13 @@ mixin SettingsPreferenceMixin on BaseCubit<SettingsState> {
     ),
   );
 
+  /// Goes faster or slower and stays at the last step at each end
+  Future<void> stepVoiceRate(int steps) => updateSettings((s) {
+    final last = VoiceRate.values.length - 1;
+    final index = (s.voiceRate.index + steps).clamp(0, last);
+    return s.copyWith(voiceRate: VoiceRate.values[index]);
+  });
+
   Future<void> cycleTextSize() => updateSettings(
     (s) =>
         s.copyWith(textScale: TextSizeStep.fromScale(s.textScale).next.scale),

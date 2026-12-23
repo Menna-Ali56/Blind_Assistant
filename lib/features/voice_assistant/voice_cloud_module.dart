@@ -52,6 +52,8 @@ class VoiceCloudModule implements DiModule {
                 router: locator<CommandSink>(),
                 errors: locator<ErrorHandler>(),
                 languageCode: languageCode,
+                isAvailable: (id) =>
+                    locator<CommandRegistry>().find(id) != null,
               ),
       );
   }

@@ -33,7 +33,7 @@ dependencies:
   ffi: ^2.2.0
   zxing2: ^0.2.4
   voice_intents:
-    path: ../Blind-Assistant-AI/voice-intents/dart/voice_intents
+    path: packages/voice_intents
 
 dev_dependencies:
   flutter_test:

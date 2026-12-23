@@ -27,6 +27,13 @@ class CurrencyFlowVoice {
     haptic: OutputHaptic.light,
   );
 
+  void gaveUp() => _say(
+    _texts.gaveUp,
+    key: CurrencyFlowPolicy.unsureKey,
+    owner: CurrencyFlowPolicy.outputOwner,
+    haptic: OutputHaptic.light,
+  );
+
   void result(CurrencyResult result) => _say(
     currencyAmountText(_texts, result),
     key: CurrencyFlowPolicy.resultKey,

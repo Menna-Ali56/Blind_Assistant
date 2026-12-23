@@ -7,5 +7,6 @@ const LocalVoiceTexts arabicLocalVoiceTexts = LocalVoiceTexts(
   modelsMissing:
       'نَمَاذِج الصَّوْت المَحَلِّيَّة غَيْر مَوْجُودَة عَلَى الهَاتِف.',
   unavailable: 'هَذِه المِيزَة غَيْر مُتَاحَة بَعْد.',
-  notACommand: 'هَذَا لَيْسَ أَمْرًا.',
+  notACommand:
+      'لَم أَجِد أَمْرًا فِي كَلَامِك. قُل مُسَاعَدَة لِسَمَاع الأَوَامِر.',
 );

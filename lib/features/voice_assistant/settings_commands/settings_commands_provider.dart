@@ -28,9 +28,13 @@ class SettingsCommands implements CommandProvider {
 
   @override
   late final List<VoiceCommand> commands = [
-    _cycle(
+    _command(
       SettingsCommandIds.voiceRateCycle,
-      (c) => c.cycleVoiceRate(),
+      (c, slots) => switch (slots[SettingsCommandSlots.direction]) {
+        SettingsCommandSlots.faster => c.stepVoiceRate(1),
+        SettingsCommandSlots.slower => c.stepVoiceRate(-1),
+        _ => c.cycleVoiceRate(),
+      },
       (t) => t.voiceRate,
       (t, s) => t.voiceRateValue(s.voiceRate),
     ),

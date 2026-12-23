@@ -6,6 +6,7 @@ import '../../domain/entities/slot_keys.dart';
 import '../../guidance_commands/guidance_command_keywords.dart';
 import '../../navigation_commands/navigation_command_ids.dart';
 import '../../ocr_commands/ocr_command_keywords.dart';
+import '../../session_commands/session_command_ids.dart';
 import '../../settings_commands/settings_command_ids.dart';
 import '../../vision_commands/vision_command_keywords.dart';
 import 'camera_command_keywords.dart';
@@ -64,6 +65,11 @@ abstract final class CommandKeywords {
       openCommandId(settingsCommandName),
       const ['الاعدادات', 'افتح الاعدادات'],
       const ['open settings', 'settings'],
+    ),
+    _g(
+      SessionCommandIds.help,
+      const ['مساعدة', 'الاوامر'],
+      const ['help', 'list commands'],
     ),
     _g(
       SettingsCommandIds.voiceRateCycle,

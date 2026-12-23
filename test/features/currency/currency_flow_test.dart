@@ -91,7 +91,25 @@ void main() {
     expect(h.source.captures, 2);
     expect(h.presenter.shown, isEmpty);
     expect(h.said('not sure'), isTrue);
+    expect(h.channel.spoken.last, contains('could not tell'));
   });
+
+  test(
+    'a weak note asks to flatten it when the server is unavailable',
+    () async {
+      final h = CurrencyFlowHarness(
+        photos: [photo, photo],
+        reads: [note(20, 0.3), const NetworkFailure(), note(20, 0.9)],
+        localModels: _local,
+      );
+
+      await h.run();
+
+      expect(h.failures, isEmpty);
+      expect(h.said('Flatten the note'), isTrue);
+      expect(h.presenter.shown.single.denomination, 20);
+    },
+  );
 
   test('scan another note starts a new round', () async {
     final h = CurrencyFlowHarness(

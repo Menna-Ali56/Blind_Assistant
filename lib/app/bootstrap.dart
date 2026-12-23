@@ -13,6 +13,7 @@ import '../core/network/server_address.dart';
 import '../core/output/output.dart';
 import '../core/safety/safety.dart';
 import '../features/consent/consent.dart';
+import '../features/currency/local/local_currency_recognizer.dart';
 import '../features/permissions/domain/repositories/permission_flow_progress.dart';
 import '../features/settings/data/remote/deletion_coordinator.dart';
 import '../features/settings/presentation/cubit/settings_cubit.dart';
@@ -52,6 +53,9 @@ Future<void> bootstrap(Widget app) async {
 
   runApp(AppProviders(child: app));
 
+  if (sl.isRegistered<LocalCurrencyRecognizer>()) {
+    unawaited(sl<LocalCurrencyRecognizer>().warmup());
+  }
   unawaited(warmPiperModel(sl));
   if (sl.isRegistered<BundledModelRegistry>()) {
     final registry = sl<BundledModelRegistry>();

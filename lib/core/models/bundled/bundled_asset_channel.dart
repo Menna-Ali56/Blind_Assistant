@@ -16,10 +16,12 @@ abstract final class BundledAssetSettings {
   static const String piperAssetFolder = 'piper';
   static const String voiceAssetFolder = 'voice_models';
   static const String visionAssetFolder = 'vision_models';
+  static const String currencyAssetFolder = 'currency_models';
 
   static const String piperLogContext = 'piper_installer';
   static const String voiceLogContext = 'voice_installer';
   static const String visionLogContext = 'vision_installer';
+  static const String currencyLogContext = 'currency_installer';
 }
 
 abstract interface class BundledAssetChannel {

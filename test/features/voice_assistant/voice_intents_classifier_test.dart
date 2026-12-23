@@ -1,3 +1,4 @@
+import 'dart:io';
 import 'dart:typed_data';
 
 import 'package:baseer/core/audio/audio_format.dart';
@@ -19,8 +20,12 @@ import 'package:baseer/features/voice_assistant/domain/repositories/command_regi
 import 'package:baseer/features/voice_assistant/domain/repositories/command_router.dart';
 import 'package:baseer/features/voice_assistant/navigation_commands/navigation_command_ids.dart';
 import 'package:baseer/features/voice_assistant/presentation/texts/local_voice_texts_lookup.dart';
+import 'package:baseer/core/inference/mobile_action.dart';
+import 'package:baseer/features/voice_assistant/domain/catalog/voice_intents_loader.dart';
+import 'package:baseer/features/voice_assistant/guidance_commands/guidance_command_ids.dart';
+import 'package:baseer/features/voice_assistant/session_commands/session_command_ids.dart';
+import 'package:baseer/features/voice_assistant/settings_commands/settings_command_ids.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:voice_intents/voice_intents.dart';
 
 class _FakeTranscriber implements LocalSpeechTranscriber {
   _FakeTranscriber(this.answers);
@@ -47,8 +52,8 @@ class _OneProvider implements CommandProvider {
 }
 
 void main() {
-  final engine = VoiceIntentEngine.fromFile(
-    LocalVoiceSettings.intentModelAsset,
+  final engine = voiceIntentEngineFrom(
+    File(LocalVoiceSettings.intentModelAsset).readAsStringSync(),
   );
   final clip = AudioClip(Uint8List(4));
   final localTexts = localVoiceTextsFor(AppLanguages.arabic);
@@ -71,6 +76,7 @@ void main() {
       ),
       errors: const ErrorHandler(),
       languageCode: () => AppLanguages.arabic,
+      isAvailable: (id) => registry.find(id) != null,
     );
   }
 
@@ -81,23 +87,54 @@ void main() {
     expect(VoiceLabVadDefaults.minSilenceDuration, 0.5);
   });
 
-  test('classifies run unavailable repeat and not_a_command with model', () {
+  test('model labels are kept but built features are available', () {
     final classifier = VoiceIntentsClassifier(engine: engine);
-    expect(classifier.classify('افتح الإعدادات').action, IntentAction.execute);
-    expect(classifier.classify('وقف').action, IntentAction.execute);
-    expect(
-      classifier.classify('دي ورقه كام جنيه').action,
-      IntentAction.unavailable,
-    );
-    expect(
-      classifier.classify('انسي اللي قلته').action,
-      IntentAction.askConfirm,
-    );
-    expect(classifier.classify('  ؟ ').action, IntentAction.repeat);
-    expect(classifier.classify('هه').action, IntentAction.notACommand);
+    IntentAction actionOf(String raw) => classifier.classify(raw).action;
+    String? idOf(String raw) => classifier.classify(raw).entry?.id;
+
+    expect(actionOf('افتح الإعدادات'), IntentAction.execute);
+    expect(idOf('وقف'), SessionCommandIds.pause);
+    expect(actionOf('دي ورقه كام جنيه'), IntentAction.execute);
+    expect(idOf('دي ورقه كام جنيه'), MobileAction.openCameraCurrency.code);
+    expect(idOf('وصف المكان'), MobileAction.openCameraDescribe.code);
+    expect(idOf('اقرأ لي الورقة'), MobileAction.openCameraOcr.code);
+    expect(actionOf('وديني لصيدلية'), IntentAction.unavailable);
+    expect(actionOf('انسي اللي قلته'), IntentAction.askConfirm);
+    expect(actionOf('  ؟ '), IntentAction.repeat);
+    expect(actionOf('هه'), IntentAction.notACommand);
   });
 
-  test('currency speaks unavailable message and never a value', () async {
+  test('commands the model does not know still use keywords', () {
+    final classifier = VoiceIntentsClassifier(engine: engine);
+    final next = classifier.classify('قول لي الخطوة التالية');
+
+    expect(next.action, IntentAction.execute);
+    expect(next.entry!.id, GuidanceCommandIds.next);
+    expect(
+      classifier.classify('please open settings').entry!.id,
+      openCommandId(settingsCommandName),
+    );
+  });
+
+  test('slower and faster carry their direction', () {
+    final classifier = VoiceIntentsClassifier(engine: engine);
+    final slower = classifier.classify('أبطأ').entry!;
+
+    expect(slower.id, SettingsCommandIds.voiceRateCycle);
+    expect(slower.slots['direction'], 'slower');
+  });
+
+  test('a broken model file falls back to keywords', () async {
+    final classifier = VoiceIntentsClassifier(
+      loader: () => Future.error(const FormatException('bad file')),
+    );
+    await classifier.ensureReady();
+
+    expect(classifier.isReady, isFalse);
+    expect(classifier.classify('افتح الاعدادات').action, IntentAction.execute);
+  });
+
+  test('a command without a feature is said to be unavailable', () async {
     var runs = 0;
     final p = buildProcessor(
       ['دي ورقه كام جنيه'],
