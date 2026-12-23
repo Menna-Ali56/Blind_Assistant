@@ -9,6 +9,7 @@ import 'line_speaker.dart';
 import 'reading_line.dart';
 import 'reading_lines.dart';
 import 'reading_policy.dart';
+import 'reading_status_feed.dart';
 import 'texts/reading_texts_lookup.dart';
 
 /// Reads a document line by line and answers the reading voice commands.
@@ -28,26 +29,24 @@ class LineReadingController implements ReadingController {
   final LineSpeaker _speaker;
   final ErrorSupervisor _supervisor;
   final String Function() _languageCode;
-  final StreamController<ReadingStatus> _statuses =
-      StreamController<ReadingStatus>.broadcast();
+  final ReadingStatusFeed _feed = ReadingStatusFeed();
 
   List<ReadingLine> _lines = const [];
-  ReadingStatus _status = ReadingStatus.empty;
   int _index = 0;
   int _run = 0;
 
   @override
-  ReadingStatus get status => _status;
+  ReadingStatus get status => _feed.current;
 
   @override
-  Stream<ReadingStatus> get statuses => _statuses.stream;
+  Stream<ReadingStatus> get statuses => _feed.changes;
 
   @override
   Future<void> load(OcrDocument document) async {
     if (await _takeOver() == null) return;
     _lines = readingLinesOf(document, fallbackLanguage: _languageCode());
     _index = 0;
-    _setStatus(_lines.isEmpty ? ReadingStatus.empty : ReadingStatus.ready);
+    _feed.update(_lines.isEmpty ? ReadingStatus.empty : ReadingStatus.ready);
   }
 
   @override
@@ -55,14 +54,14 @@ class LineReadingController implements ReadingController {
 
   @override
   Future<void> pause() async {
-    if (_status != ReadingStatus.reading) return;
+    if (status != ReadingStatus.reading) return;
     if (await _takeOver() == null) return;
-    _setStatus(ReadingStatus.paused);
+    _feed.update(ReadingStatus.paused);
   }
 
   @override
   Future<void> resume() async {
-    if (_status != ReadingStatus.paused) return;
+    if (status != ReadingStatus.paused) return;
     await _readFrom(_index);
   }
 
@@ -72,12 +71,12 @@ class LineReadingController implements ReadingController {
   @override
   Future<void> nextLine() async {
     final active =
-        _status == ReadingStatus.reading || _status == ReadingStatus.paused;
+        status == ReadingStatus.reading || status == ReadingStatus.paused;
     if (!active) return;
     final next = _index + 1;
     if (next < _lines.length) return _readFrom(next);
     if (await _takeOver() == null) return;
-    _setStatus(ReadingStatus.finished);
+    _feed.update(ReadingStatus.finished);
   }
 
   @override
@@ -85,13 +84,13 @@ class LineReadingController implements ReadingController {
     if (await _takeOver() == null) return;
     _lines = const [];
     _index = 0;
-    _setStatus(ReadingStatus.empty);
+    _feed.update(ReadingStatus.empty);
   }
 
   Future<void> dispose() async {
     _run++;
     await _speaker.stop();
-    await _statuses.close();
+    await _feed.close();
   }
 
   /// Starts reading at [index] and returns without waiting for it to end
@@ -100,7 +99,7 @@ class LineReadingController implements ReadingController {
     final run = await _takeOver();
     if (run == null) return;
     _index = index;
-    _setStatus(ReadingStatus.reading);
+    _feed.update(ReadingStatus.reading);
     unawaited(_loop(run));
   }
 
@@ -132,23 +131,17 @@ class LineReadingController implements ReadingController {
         stackTrace: stackTrace,
         source: ReadingPolicy.reportSource,
       );
-      _setStatus(ReadingStatus.paused);
+      _feed.update(ReadingStatus.paused);
     }
   }
 
   /// The last line stays current so repeat can read it again
   Future<void> _finish() async {
-    _setStatus(ReadingStatus.finished);
+    _feed.update(ReadingStatus.finished);
     final language = _languageCode();
     await _speaker.speak(
       readingTextsFor(language).finished,
       languageCode: language,
     );
-  }
-
-  void _setStatus(ReadingStatus status) {
-    if (_status == status) return;
-    _status = status;
-    if (!_statuses.isClosed) _statuses.add(status);
   }
 }

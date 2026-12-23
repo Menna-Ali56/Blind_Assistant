@@ -4,8 +4,6 @@ import 'package:baseer/core/output/output.dart';
 import 'package:baseer/core/storage/in_memory_secure_store.dart';
 import 'package:baseer/features/consent/consent.dart';
 import 'package:baseer/features/consent/data/repositories/consent_repository_impl.dart';
-import 'package:baseer/features/settings/domain/entities/app_settings.dart';
-import 'package:baseer/features/settings/domain/repositories/settings_repository.dart';
 import 'package:baseer/features/settings/domain/usecases/delete_user_data.dart';
 import 'package:baseer/features/settings/domain/usecases/load_settings.dart';
 import 'package:baseer/features/settings/domain/usecases/save_settings.dart';
@@ -15,25 +13,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_test/flutter_test.dart';
 
-class MemoryRepository implements SettingsRepository {
-  AppSettings stored = const AppSettings();
-
-  @override
-  Future<Result<AppSettings>> load() async =>
-      ResultSuccess<AppSettings>(stored);
-
-  @override
-  Future<Result<void>> save(AppSettings settings) async {
-    stored = settings;
-    return const ResultSuccess<void>(null);
-  }
-
-  @override
-  Future<Result<void>> deleteAll() async {
-    stored = const AppSettings();
-    return const ResultSuccess<void>(null);
-  }
-}
+import 'memory_settings_repository.dart';
 
 void main() {
   late SettingsCubit cubit;

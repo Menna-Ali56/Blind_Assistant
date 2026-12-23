@@ -1,9 +1,9 @@
 import '../../../core/errors/handlers/error_logger.dart';
 import '../../../core/models/bundled/bundled_asset_channel.dart';
 import '../../../core/models/bundled/bundled_asset_installer.dart';
-import '../../../core/models/bundled/bundled_asset_spec.dart';
 import '../../../core/models/bundled/bundled_install_result.dart';
 import '../../../core/models/bundled/bundled_model_specs.dart';
+import '../../../core/models/bundled/verified_model_file.dart';
 import '../contracts/piper_model_installer.dart';
 import 'sherpa_tts_paths.dart';
 
@@ -13,17 +13,12 @@ class AssetPiperModelInstaller implements PiperModelInstaller {
     BundledAssetChannel channel = const MethodChannelBundledAssetChannel(),
     TtsFolderLookup folder = defaultTtsFolder,
     ErrorLogger logger = const ErrorLogger(),
+    FileHasher hasher = sha256OfFile,
   }) : _delegate = BundledAssetInstaller(
-         spec: BundledAssetSpec(
-           assetFolder: BundledModelSpecs.piper.assetFolder,
-           targetSubfolder: BundledModelSpecs.piper.targetSubfolder,
-           requiredFile: BundledModelSpecs.piper.requiredFile,
-           targetRoot: folder,
-           logContext: BundledModelSpecs.piper.logContext,
-           markerFile: BundledModelSpecs.piper.markerFile,
-         ),
+         spec: BundledModelSpecs.piper.withRoot(folder),
          channel: channel,
          logger: logger,
+         hasher: hasher,
        );
 
   final BundledAssetInstaller _delegate;

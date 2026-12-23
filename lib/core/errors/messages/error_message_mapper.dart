@@ -9,6 +9,10 @@ import 'error_messages_en.dart';
 class ErrorMessageMapper {
   const ErrorMessageMapper();
 
+  static const String _permissionBlockedKey = 'permission_blocked';
+  static const String _permissionNeededKey = 'permission_needed';
+  static const String _labelSlot = '{label}';
+
   static const Map<RetryHint, String> _actionKeys = {
     RetryHint.sameRequest: 'action_retry',
     RetryHint.newCapture: 'action_new_capture',
@@ -37,20 +41,16 @@ class ErrorMessageMapper {
       _isArabic(languageCode) ? arabicErrorMessages : englishErrorMessages;
 
   String _permissionMessage(PermissionFailure failure, bool isArabic) {
-    if (isArabic) {
-      final label =
-          arabicPermissionLabels[failure.permission] ??
-          arabicFallbackPermissionLabel;
-      return failure.isPermanentlyDenied
-          ? 'إذن $label مرفوض. افتح إعدادات الهاتف وفعّل الإذن ثم ارجع للتطبيق.'
-          : 'التطبيق يحتاج إذن $label. اضغط على سماح عند ظهور الطلب.';
-    }
-
-    final label =
-        englishPermissionLabels[failure.permission] ??
-        englishFallbackPermissionLabel;
-    return failure.isPermanentlyDenied
-        ? 'The $label permission is denied. Open phone settings, enable it, then return to the app.'
-        : 'The app needs $label permission. Tap Allow when asked.';
+    final (labels, fallback) = isArabic
+        ? (arabicPermissionLabels, arabicFallbackPermissionLabel)
+        : (englishPermissionLabels, englishFallbackPermissionLabel);
+    final messages = isArabic ? arabicErrorMessages : englishErrorMessages;
+    final key = failure.isPermanentlyDenied
+        ? _permissionBlockedKey
+        : _permissionNeededKey;
+    return messages[key]!.replaceAll(
+      _labelSlot,
+      labels[failure.permission] ?? fallback,
+    );
   }
 }

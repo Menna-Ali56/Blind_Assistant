@@ -47,6 +47,7 @@ void main() {
     final root = await _tempDir();
     final channel = _FakePiperAssetChannel(version: 'hash-a');
     final installer = AssetPiperModelInstaller(
+      hasher: (_) async => SherpaTtsSettings.modelSha256,
       channel: channel,
       folder: () async => root,
     );
@@ -61,6 +62,7 @@ void main() {
     final root = await _tempDir();
     final channel = _FakePiperAssetChannel(version: 'hash-a');
     final installer = AssetPiperModelInstaller(
+      hasher: (_) async => SherpaTtsSettings.modelSha256,
       channel: channel,
       folder: () async => root,
     );
@@ -74,6 +76,7 @@ void main() {
   test('returns failure when assets are missing or copy throws', () async {
     final root = await _tempDir();
     final missing = AssetPiperModelInstaller(
+      hasher: (_) async => SherpaTtsSettings.modelSha256,
       channel: _FakePiperAssetChannel(version: null),
       folder: () async => root,
     );
@@ -84,6 +87,7 @@ void main() {
 
     final logger = RecordingLogger();
     final failing = AssetPiperModelInstaller(
+      hasher: (_) async => SherpaTtsSettings.modelSha256,
       channel: _FakePiperAssetChannel(version: 'hash-a', shouldFailCopy: true),
       folder: () async => root,
       logger: logger,

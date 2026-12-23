@@ -56,6 +56,10 @@ const Map<String, String> englishErrorMessages = {
       'This feature is not available offline right now.',
   'execution_low_confidence':
       'The result is not clear. Hold steady and try again.',
+  'permission_blocked':
+      'The {label} permission is denied. Open phone settings, enable it, then return to the app.',
+  'permission_needed':
+      'The app needs {label} permission. Tap Allow when asked.',
 };
 
 const String englishFallbackPermissionLabel = 'the required';

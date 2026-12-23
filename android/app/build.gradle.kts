@@ -13,6 +13,10 @@ val keyDetails = Properties().apply {
 }
 val hasReleaseKey = keyFile.exists()
 
+// A store bundle carries the models in an install time asset pack
+// An APK has no asset packs so it keeps the models inside
+val isStoreBundle = gradle.startParameter.taskNames.any { it.contains("bundle", ignoreCase = true) }
+
 android {
     namespace = "com.example.blind_app"
     compileSdk = flutter.compileSdkVersion
@@ -45,6 +49,11 @@ android {
         }
     }
 
+    if (isStoreBundle) {
+        assetPacks += ":model_pack"
+        sourceSets.getByName("main").assets.setSrcDirs(emptyList<String>())
+    }
+
     buildTypes {
         debug {
             manifestPlaceholders["cleartext"] = "true"
@@ -72,4 +81,12 @@ kotlin {
 
 flutter {
     source = "../.."
+}
+
+if (isStoreBundle) {
+    tasks.configureEach {
+        if (name.contains("AssetPack") || name.contains("Bundle")) {
+            dependsOn(":model_pack:stageModels")
+        }
+    }
 }

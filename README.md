@@ -30,7 +30,8 @@ The model files are too large for git. Put them in the Android assets once:
 tool/stage_bundled_models.sh <vad-dir> <asr-dir> <vision-dir> <currency-dir>
 ```
 
-The app checks the sha256 of the detector and the currency model before use.
+The app checks the sha256 of every large model. The detector and the currency
+model are checked before use, the speech models right after they are copied.
 The voice for speech has its own script, `tool/stage_piper_model.sh`.
 
 ## Checks
@@ -46,6 +47,12 @@ flutter test
 1. Copy `android/key.properties.example` to `android/key.properties`
 2. Fill in the path of the keystore and its passwords. Git ignores this file
 3. Build with `flutter build apk --release --target-platform android-arm64`
+
+For Google Play build `flutter build appbundle --release`. The models then go
+into the install time asset pack `android/model_pack`, so the base app stays
+small. The bundle build copies them from the Android assets by itself.
+
+A release build talks to `https` server addresses only.
 
 Without `key.properties` the release file is not signed and cannot be
 installed. Use `flutter run --profile` to try a fast build on a phone.

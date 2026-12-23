@@ -13,31 +13,7 @@ import 'qr_scan_stage.dart';
 import 'qr_scanner_state.dart';
 
 class QrScannerCubit extends BaseCubit<QrScannerState> {
-  factory QrScannerCubit({
-    required CameraSession session,
-    required QrDecoder decoder,
-    required QrScannerVoice voice,
-    required ErrorSupervisor supervisor,
-    LookupQrLocation lookup = const LookupQrLocation(),
-    Duration pause = QrScannerSettings.pause,
-    Duration hintAfter = QrScannerSettings.hintAfter,
-    Duration timeout = QrScannerSettings.timeout,
-    int maxFailures = QrScannerSettings.maxFailures,
-    DateTime Function()? now,
-  }) => QrScannerCubit._(
-    session: session,
-    decoder: decoder,
-    voice: voice,
-    supervisor: supervisor,
-    lookup: lookup,
-    pause: pause,
-    hintAfter: hintAfter,
-    timeout: timeout,
-    maxFailures: maxFailures,
-    now: now,
-  );
-
-  QrScannerCubit._({
+  QrScannerCubit({
     required this.session,
     required this._decoder,
     required this._voice,
@@ -63,7 +39,6 @@ class QrScannerCubit extends BaseCubit<QrScannerState> {
   final DateTime Function() _now;
 
   DateTime? _lastInvalid;
-
   QrScannerTexts get texts => _voice.texts;
 
   bool get _scanning => !isClosed && state.stage == QrScanStage.scanning;
@@ -167,7 +142,7 @@ class QrScannerCubit extends BaseCubit<QrScannerState> {
 
   @override
   Future<void> close() async {
-    // The found message must finish; the navigation speech queues behind it.
+    // the found message must finish and navigation speech waits behind it
     if (state.stage != QrScanStage.found) _voice.cancel();
     await super.close();
     await _closeCamera();

@@ -9,7 +9,6 @@ import 'package:baseer/core/inference/mobile_action.dart';
 import 'package:baseer/core/output/output.dart';
 import 'package:baseer/core/tasks/task_cancel_token.dart';
 import 'package:baseer/features/dev_tools/voice_lab/voice_lab_constants.dart';
-import 'package:baseer/features/voice_assistant/data/local_speech_transcriber.dart';
 import 'package:baseer/features/voice_assistant/data/local_utterance_processor.dart';
 import 'package:baseer/features/voice_assistant/data/local_voice_settings.dart';
 import 'package:baseer/features/voice_assistant/domain/catalog/local_intent_classifier.dart';
@@ -17,7 +16,6 @@ import 'package:baseer/features/voice_assistant/domain/catalog/voice_intents_cla
 import 'package:baseer/features/voice_assistant/domain/catalog/voice_intents_loader.dart';
 import 'package:baseer/features/voice_assistant/domain/entities/command_outcome.dart';
 import 'package:baseer/features/voice_assistant/domain/entities/voice_command.dart';
-import 'package:baseer/features/voice_assistant/domain/repositories/command_provider.dart';
 import 'package:baseer/features/voice_assistant/domain/repositories/command_registry.dart';
 import 'package:baseer/features/voice_assistant/domain/repositories/command_router.dart';
 import 'package:baseer/features/voice_assistant/guidance_commands/guidance_command_ids.dart';
@@ -27,29 +25,7 @@ import 'package:baseer/features/voice_assistant/session_commands/session_command
 import 'package:baseer/features/voice_assistant/settings_commands/settings_command_ids.dart';
 import 'package:flutter_test/flutter_test.dart';
 
-class _FakeTranscriber implements LocalSpeechTranscriber {
-  _FakeTranscriber(this.answers);
-  final List<String> answers;
-  var _index = 0;
-
-  @override
-  Future<void> warmup() async {}
-
-  @override
-  Future<String> transcribe(AudioClip c, {required TaskCancelToken cancel}) =>
-      Future.value(answers[_index++]);
-
-  @override
-  Future<void> dispose() async {}
-}
-
-class _OneProvider implements CommandProvider {
-  _OneProvider(this.command);
-  final VoiceCommand command;
-
-  @override
-  List<VoiceCommand> get commands => [command];
-}
+import 'local_processor_fakes.dart';
 
 void main() {
   final engine = voiceIntentEngineFrom(
@@ -62,11 +38,11 @@ void main() {
     List<String> answers,
     VoiceCommand command,
   ) {
-    final registry = CommandRegistry()..add(_OneProvider(command));
+    final registry = CommandRegistry()..add(OneProvider(command));
     final out = OutputCoordinator(const SilentOutputChannel());
     addTearDown(out.dispose);
     return LocalUtteranceProcessor(
-      transcriber: _FakeTranscriber(answers),
+      transcriber: FakeTranscriber(answers),
       classifier: VoiceIntentsClassifier(engine: engine),
       router: CommandRouter(
         registry: registry,
@@ -132,6 +108,28 @@ void main() {
 
     expect(classifier.isReady, isFalse);
     expect(classifier.classify('افتح الاعدادات').action, IntentAction.execute);
+  });
+
+  test('a model that failed once is loaded again', () async {
+    var tries = 0;
+    final classifier = VoiceIntentsClassifier(
+      loader: () async => ++tries == 1 ? throw const FormatException() : engine,
+    );
+    await classifier.ensureReady();
+    expect(classifier.isReady, isFalse);
+    await classifier.ensureReady();
+
+    expect(classifier.isReady, isTrue);
+    expect(tries, 2);
+  });
+
+  test('help is a command and not a question', () {
+    final classifier = VoiceIntentsClassifier(engine: engine);
+    for (final words in ['مساعدة', 'help']) {
+      final match = classifier.classify(words);
+      expect(match.action, IntentAction.execute, reason: words);
+      expect(match.entry!.id, SessionCommandIds.help, reason: words);
+    }
   });
 
   test('a command without a feature is said to be unavailable', () async {

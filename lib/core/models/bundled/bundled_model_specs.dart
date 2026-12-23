@@ -23,6 +23,7 @@ abstract final class BundledModelSpecs {
     requiredFile: SherpaTtsSettings.modelFile,
     targetRoot: defaultTtsFolder,
     logContext: BundledAssetSettings.piperLogContext,
+    expectedHash: SherpaTtsSettings.modelSha256,
   );
 
   static const BundledAssetSpec voice = BundledAssetSpec(
@@ -31,6 +32,7 @@ abstract final class BundledModelSpecs {
     requiredFile: VoiceLabModelFiles.asrModel,
     targetRoot: externalModelRoot,
     logContext: BundledAssetSettings.voiceLogContext,
+    expectedHash: VoiceLabModelFiles.asrSha256,
   );
 
   static const BundledAssetSpec vision = BundledAssetSpec(

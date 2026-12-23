@@ -59,6 +59,10 @@ const Map<String, String> arabicErrorMessages = {
       'هَذِه المِيزَة غَيْر مُتَاحَة بِدُون إِنْتَرْنِت حَالِيًّا.',
   'execution_low_confidence':
       'النَّتِيجَة غَيْر وَاضِحَة. ثَبِّت الكَامِيرَا وَحَاوِل مَرَّة أُخْرَى.',
+  'permission_blocked':
+      'إذن {label} مرفوض. افتح إعدادات الهاتف وفعّل الإذن ثم ارجع للتطبيق.',
+  'permission_needed':
+      'التطبيق يحتاج إذن {label}. اضغط على سماح عند ظهور الطلب.',
 };
 
 const String arabicFallbackPermissionLabel = 'المَطْلُوب';

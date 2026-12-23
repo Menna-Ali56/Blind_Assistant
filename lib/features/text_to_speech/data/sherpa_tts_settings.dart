@@ -4,6 +4,8 @@ import '../../settings/domain/entities/app_settings.dart';
 abstract final class SherpaTtsSettings {
   static const String modelFolder = 'models/vits-piper-ar_JO-kareem-medium';
   static const String modelFile = 'ar_JO-kareem-medium.onnx';
+  static const String modelSha256 =
+      'e8cf4ac98d47831f8a8150b90d25938b74bb6168cd03f431a8d43aa8bc8d8309';
   static const String tokensFile = 'tokens.txt';
   static const String dataDirName = 'espeak-ng-data';
 
