@@ -1,4 +1,5 @@
 import '../../../core/output/output.dart';
+import '../../object_detection/domain/entities/object_mention.dart';
 import '../data/obstacle_settings.dart';
 import '../domain/entities/obstacle_warning.dart';
 import 'texts/obstacle_texts.dart';
@@ -7,12 +8,27 @@ import 'texts/obstacle_texts_lookup.dart';
 /// Sends a warning to the priority queue with its tone and haptic
 /// The same key makes a new warning replace an old one still waiting
 class ObstacleVoice {
-  ObstacleVoice({required this._output, required this._languageCode});
+  ObstacleVoice({
+    required this._output,
+    required this._languageCode,
+    this._preparer = const NoSpeechPreparer(),
+  });
 
   final OutputCoordinator _output;
   final String Function() _languageCode;
+  final SpeechPreparer _preparer;
 
   ObstacleTexts get texts => obstacleTextsFor(_languageCode());
+
+  /// Urgent warnings are only given for things in the walking path
+  Future<void> prepare() => _preparer.prepare([
+    for (final level in ObstacleSettings.preparedLevels)
+      ...texts.sentences(
+        level,
+        ObstacleSettings.obstacleLabels,
+        ObjectSide.ahead,
+      ),
+  ], languageCode: _languageCode());
 
   void say(ObstacleWarning warning) => _output.submit(
     OutputMessage(

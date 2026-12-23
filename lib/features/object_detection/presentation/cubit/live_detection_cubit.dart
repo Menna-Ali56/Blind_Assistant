@@ -60,6 +60,7 @@ class LiveDetectionCubit extends BaseCubit<LiveDetectionState>
       if (isClosed || state.stage != DetectionStage.loading) return;
       _enter(ready ? DetectionStage.running : DetectionStage.modelMissing);
       if (ready) _watch.start();
+      if (ready) _obstacles?.start();
     } catch (error, stackTrace) {
       _fail(error, stackTrace);
     }
@@ -107,6 +108,7 @@ class LiveDetectionCubit extends BaseCubit<LiveDetectionState>
     await _detector.close();
   }
 
+  /// Never waits for speech so a new obstacle is seen while something is said
   Future<void> _step() async {
     if (state.paused) return;
     final frame = await session.nextFrame();
@@ -117,10 +119,6 @@ class LiveDetectionCubit extends BaseCubit<LiveDetectionState>
     final mentions = _pick(found);
     safeEmit(LiveDetectionState(stage: state.stage, mentions: mentions));
     _voice.mentions(mentions);
-    // waiting for the speech to end is not a stall
-    _watch.suspend();
-    await _voice.idle();
-    if (!state.paused) _watch.resume();
   }
 
   // the watchdog already told the supervisor, this only stops the screen

@@ -30,10 +30,20 @@ class ObstacleWarningModule implements DiModule {
         voice: ObstacleVoice(
           output: locator<OutputCoordinator>(),
           languageCode: languageCode,
+          preparer: _preparerOf(locator),
         ),
         gate: locator<MobilityGate>(),
       ),
       dispose: (warnings) => warnings.stop(),
     );
+  }
+
+  SpeechPreparer _preparerOf(GetIt locator) {
+    final speech = locator.isRegistered<SpeechChannel>()
+        ? locator<SpeechChannel>()
+        : null;
+    return speech is SpeechPreparer
+        ? speech as SpeechPreparer
+        : const NoSpeechPreparer();
   }
 }

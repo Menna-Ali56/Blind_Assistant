@@ -1,6 +1,7 @@
 import 'dart:typed_data';
 
 import '../../../../core/errors/errors.dart';
+import '../prepared_speech.dart';
 import '../sherpa_tts_paths.dart';
 import '../sherpa_tts_settings.dart';
 import '../sherpa_tts_worker.dart';
@@ -41,6 +42,7 @@ class SherpaTtsDataSource {
   final TtsPathsLocator _locatePaths;
   final TtsSynthesizerFactory _startWorker;
   final Duration _synthesizeTimeout;
+  final PreparedSpeech _prepared = PreparedSpeech();
   Future<TtsSynthesizer>? _initFuture;
   TtsSynthesizer? _worker;
 
@@ -75,6 +77,8 @@ class SherpaTtsDataSource {
   }) async {
     final normalized = text.trim();
     if (normalized.isEmpty) return SherpaSynthesizedAudio.empty;
+    final ready = _prepared.find(normalized, speed);
+    if (ready != null) return ready;
     final worker = await initialize();
     try {
       final call = worker.synthesize(normalized, speed: speed);
@@ -90,7 +94,14 @@ class SherpaTtsDataSource {
     }
   }
 
+  /// Speaking [text] later skips the wait behind a long sentence
+  Future<void> prepare(String text, {required double speed}) async {
+    final audio = await synthesize(text, speed: speed);
+    _prepared.keep(text.trim(), speed, audio);
+  }
+
   Future<void> dispose() async {
+    _prepared.clear();
     final worker = _worker;
     _worker = _initFuture = null;
     await worker?.dispose();

@@ -34,7 +34,6 @@ abstract final class DetectorSettings {
   /// went quiet takes about 3 seconds to time out and the next try the same
   static const Duration stallTimeout = Duration(seconds: 6);
   static const Duration repeatAfter = Duration(seconds: 8);
-  static const Duration speechWait = Duration(seconds: 10);
   static const Duration pause = Duration(milliseconds: 300);
 
   static const String ownerId = 'live_detection';

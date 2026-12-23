@@ -8,7 +8,7 @@ import '../sherpa_tts_settings.dart';
 typedef SpeechSpeedLookup = double Function();
 
 /// SpeechChannel backed by offline Piper TTS with platform fallback
-class SherpaSpeechChannel implements SpeechChannel {
+class SherpaSpeechChannel implements SpeechChannel, SpeechPreparer {
   SherpaSpeechChannel({
     required this._sherpa,
     required this._player,
@@ -81,6 +81,23 @@ class SherpaSpeechChannel implements SpeechChannel {
         languageCode: languageCode,
         priority: priority,
       );
+    }
+  }
+
+  /// Stops quietly on the first error because speaking reports it
+  @override
+  Future<void> prepare(
+    List<String> texts, {
+    required String languageCode,
+  }) async {
+    final speed = _speed();
+    for (final text in texts) {
+      if (_fallbackActive || !_isArabic(languageCode)) return;
+      try {
+        await _sherpa.prepare(text, speed: speed);
+      } on SpeechException {
+        return;
+      }
     }
   }
 

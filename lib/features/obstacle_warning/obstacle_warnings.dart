@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import '../cane_disclaimer/domain/repositories/mobility_gate.dart';
 import '../object_detection/domain/entities/detected_object.dart';
 import 'domain/usecases/pick_warning.dart';
@@ -18,6 +20,10 @@ class ObstacleWarnings {
   final WarningFilter _filter;
   final ObstacleVoice _voice;
   final MobilityGate _gate;
+
+  void start() {
+    if (_gate.isOpen) unawaited(_voice.prepare());
+  }
 
   void onFrame(List<DetectedObject> found) {
     if (!_gate.isOpen) return;

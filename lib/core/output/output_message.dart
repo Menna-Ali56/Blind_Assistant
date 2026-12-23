@@ -22,4 +22,20 @@ class OutputMessage {
   final String? ownerId;
 
   final Duration? expiresAfter;
+
+  /// A newer message of the same topic takes the place of the older one
+  bool sameTopic(OutputMessage other) => key != null && key == other.key;
+
+  bool sameSpeech(OutputMessage other) =>
+      text == other.text &&
+      languageCode == other.languageCode &&
+      key == other.key &&
+      ownerId == other.ownerId;
+
+  bool isBelow(OutputMessage other) => priority.index < other.priority.index;
+
+  /// Only urgent speech may cut a sentence that is being spoken now
+  bool cuts(OutputMessage active) =>
+      priority.interrupts(active.priority) ||
+      (priority.isUrgent && sameTopic(active) && !isBelow(active));
 }

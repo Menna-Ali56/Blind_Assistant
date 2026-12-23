@@ -20,5 +20,15 @@ class ObstacleTexts {
       .replaceAll(objectSlot, labelOf(warning.labelId))
       .replaceAll(sideSlot, sides[warning.side] ?? '');
 
+  /// Every sentence [level] can say about [labelIds] on [side]
+  List<String> sentences(
+    WarningLevel level,
+    Iterable<int> labelIds,
+    ObjectSide side,
+  ) => [
+    for (final id in labelIds)
+      sentence(ObstacleWarning(labelId: id, side: side, level: level, size: 0)),
+  ];
+
   String labelOf(int id) => id >= 0 && id < labels.length ? labels[id] : '';
 }

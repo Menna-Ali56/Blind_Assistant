@@ -76,25 +76,27 @@ class ControlHarness {
     ActiveDetection? active,
     bool obstacles = false,
     bool gateOpen = true,
+    OutputCoordinator? output,
+    Duration pause = Duration.zero,
   }) : supervisor = supervisor ?? ErrorSupervisor() {
     spy = obstacles
         ? SpyObstacles(
             gate: FakeGate(isOpen: gateOpen),
-            output: OutputCoordinator(channel),
+            output: output ?? OutputCoordinator(channel),
           )
         : null;
     cubit = LiveDetectionCubit(
       session: session,
       detector: detector,
       voice: DetectionVoice(
-        output: OutputCoordinator(channel),
+        output: output ?? OutputCoordinator(channel),
         languageCode: () => 'en',
       ),
       supervisor: this.supervisor,
       watchdog: watchdog,
       obstacles: spy,
       active: active,
-      pause: Duration.zero,
+      pause: pause,
     );
   }
 

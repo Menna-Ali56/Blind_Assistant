@@ -1,5 +1,3 @@
-import 'dart:async';
-
 import '../../../core/output/output.dart';
 import '../data/detector_settings.dart';
 import '../domain/entities/object_mention.dart';
@@ -30,7 +28,10 @@ class DetectionVoice {
     _submit(texts.spoken(stage), urgent: urgent);
   }
 
+  /// Waits its turn by staying silent while anything else is spoken, the
+  /// next frame brings a newer list anyway
   void mentions(List<ObjectMention> items) {
+    if (_output.isBusy) return;
     final text = texts.sentence(items);
     final now = _now();
     final lastAt = _lastAt;
@@ -44,23 +45,10 @@ class DetectionVoice {
 
   /// Says it again even if it was said a moment ago
   void repeat(List<ObjectMention> items) {
-    _last = null;
-    mentions(items);
-  }
-
-  Future<void> idle() async {
-    final done = _output.busyChanges.firstWhere((busy) => !busy);
-    if (!_output.isBusy) {
-      done.ignore();
-      return;
-    }
-    try {
-      await done.timeout(DetectorSettings.speechWait);
-    } on TimeoutException {
-      return;
-    } on StateError {
-      return;
-    }
+    cancel();
+    _last = texts.sentence(items);
+    _lastAt = _now();
+    _submit(texts.sentence(items));
   }
 
   void cancel() => _output.cancelOwner(DetectorSettings.ownerId);

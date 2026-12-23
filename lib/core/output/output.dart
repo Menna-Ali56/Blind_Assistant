@@ -8,4 +8,6 @@ export 'output_message.dart';
 export 'output_module.dart';
 export 'output_priority.dart';
 export 'output_queue.dart';
+export 'output_timing.dart';
 export 'screen_reader_aware_channel.dart';
+export 'speech_preparer.dart';

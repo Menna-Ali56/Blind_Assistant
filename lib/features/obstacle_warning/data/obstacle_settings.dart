@@ -45,6 +45,12 @@ abstract final class ObstacleSettings {
 
   static const String ownerId = 'obstacle_warning';
 
+  /// Levels whose sentences are made ready before walking starts
+  static const List<WarningLevel> preparedLevels = [
+    WarningLevel.danger,
+    WarningLevel.caution,
+  ];
+
   static const Map<WarningLevel, OutputPriority> priorities = {
     WarningLevel.info: OutputPriority.normal,
     WarningLevel.caution: OutputPriority.high,
