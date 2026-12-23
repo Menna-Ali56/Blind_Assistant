@@ -9,6 +9,8 @@ const CameraTexts englishCameraTexts = CameraTexts(
   captureAction: 'Capture photo',
   retakeAction: 'Retake',
   useAction: 'Use photo',
+  nextPageAction: 'Add next page',
+  nextPageHint: 'Tap add next page if there are more pages.',
   retryAction: 'Try again',
   messages: {
     CameraStage.opening: 'Opening the camera.',

@@ -9,6 +9,9 @@ const CameraTexts arabicCameraTexts = CameraTexts(
   captureAction: 'التقاط صورة',
   retakeAction: 'إعادة الالتقاط',
   useAction: 'استخدام الصورة',
+  nextPageAction: 'إضافة الصفحة التالية',
+  nextPageHint:
+      'أَو اضْغَط عَلَى إِضَافَة الصَّفْحَة التَّالِيَة إِذَا كَان هُنَاك صَفَحَات أُخْرَى.',
   retryAction: 'حاول مرة أخرى',
   messages: {
     CameraStage.opening: 'جَارٍ فَتْح الكَامِيرَا.',

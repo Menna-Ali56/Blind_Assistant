@@ -9,6 +9,8 @@ class CameraTexts {
     required this.captureAction,
     required this.retakeAction,
     required this.useAction,
+    required this.nextPageAction,
+    required this.nextPageHint,
     required this.retryAction,
     required this.messages,
     required this.ready,
@@ -20,6 +22,10 @@ class CameraTexts {
   final String captureAction;
   final String retakeAction;
   final String useAction;
+  final String nextPageAction;
+
+  /// Added to the review message when more pages can follow
+  final String nextPageHint;
   final String retryAction;
   final Map<CameraStage, String> messages;
   final Map<CameraSubject, String> ready;
@@ -27,5 +33,10 @@ class CameraTexts {
   String spoken(
     CameraStage stage, {
     CameraSubject subject = CameraSubject.text,
-  }) => stage == CameraStage.ready ? ready[subject]! : messages[stage]!;
+  }) => switch (stage) {
+    CameraStage.ready => ready[subject]!,
+    CameraStage.review when subject.hasPages =>
+      '${messages[stage]!} $nextPageHint',
+    _ => messages[stage]!,
+  };
 }

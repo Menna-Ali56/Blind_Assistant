@@ -28,9 +28,15 @@ class CameraReviewView extends StatelessWidget {
           errorBuilder: (context, error, stackTrace) => const SizedBox.shrink(),
         ),
       ).asImage(texts.reviewLabel),
-      message: texts.spoken(CameraStage.review),
+      message: cubit.message(CameraStage.review),
       actions: [
         CameraActionButton(label: texts.useAction, onTap: cubit.use),
+        if (cubit.subject.hasPages)
+          CameraActionButton(
+            label: texts.nextPageAction,
+            onTap: cubit.useAndAddPage,
+            primary: false,
+          ),
         CameraActionButton(
           label: texts.retakeAction,
           onTap: cubit.retake,
