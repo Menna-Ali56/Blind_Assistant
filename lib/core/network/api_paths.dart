@@ -14,7 +14,6 @@ abstract final class ApiPaths {
   static const String visionColor = '/vision/color';
   static const String visionTrafficSigns = '/vision/traffic-signs';
   static const String visionFaceExpression = '/vision/face-expression';
-  static const String visionObstacles = '/vision/obstacles';
   static const String navigationDestinations = '/navigation/destinations';
   static const String navigationRoute = '/navigation/route';
 

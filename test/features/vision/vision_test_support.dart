@@ -37,7 +37,6 @@ Map<String, List<RouteReply>> allVisionSuccessReplies() => {
   ApiPaths.visionColor: [visionSuccessReply('color_detection')],
   ApiPaths.visionTrafficSigns: [visionSuccessReply('traffic_sign_recognition')],
   ApiPaths.visionFaceExpression: [visionSuccessReply('face_expression')],
-  ApiPaths.visionObstacles: [visionSuccessReply('obstacle_detection')],
 };
 
 ({

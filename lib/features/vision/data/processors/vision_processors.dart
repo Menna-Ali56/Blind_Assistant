@@ -78,13 +78,3 @@ class FaceExpressionCloudProcessor
     TaskCancelToken? c,
   ) => _api.faceExpression(imageBase64, cancel: c);
 }
-
-class ObstacleCloudProcessor extends VisionCloudProcessor<ObstacleResult> {
-  const ObstacleCloudProcessor(VisionCloudRunner runner, this._api)
-    : super(runner, ExecutionFeature.obstacleAwareness);
-  final VisionApi _api;
-
-  @override
-  Future<ObstacleResult> callApi(String imageBase64, TaskCancelToken? c) =>
-      _api.obstacles(imageBase64, cancel: c);
-}

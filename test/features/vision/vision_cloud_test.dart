@@ -11,7 +11,7 @@ import 'vision_test_support.dart';
 
 void main() {
   test(
-    'calls all 6 vision endpoints, parses fixtures, and enforces matrix',
+    'calls all 5 vision endpoints, parses fixtures, and enforces matrix',
     () async {
       final h = buildVisionHarness(allVisionSuccessReplies());
 
@@ -36,19 +36,6 @@ void main() {
       expect(h.adapter.to(ApiPaths.visionDescribe).single.data, {
         ApiKeys.imageBase64: startsWith(ImageDataUri.jpegPrefix),
       });
-
-      final obstacle = await ObstacleCloudProcessor(
-        h.runner,
-        h.api,
-      ).process(sampleVisionImage);
-      expect(
-        ((obstacle as ResultFailure).failure as ExecutionFailure).reason,
-        UnavailableReason.noLocalModel,
-      );
-      expect(
-        (await h.api.obstacles('data:image/jpeg;base64,AA==')).hazardDetected,
-        isTrue,
-      );
 
       h.env.consent = false;
       final denied = await CurrencyCloudProcessor(

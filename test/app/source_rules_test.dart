@@ -91,6 +91,28 @@ void main() {
     expect(_dartFiles().where((f) => f.path.contains('dump')), isEmpty);
   });
 
+  test('no code can send an obstacle photo to the server', () {
+    final senders = [
+      for (final file in _dartFiles())
+        if (RegExp(
+          'ObstacleCloud|/vision/obstacles',
+        ).hasMatch(file.readAsStringSync()))
+          file.path,
+    ];
+    expect(senders, isEmpty);
+  });
+
+  test('widgets that no screen uses stay deleted', () {
+    final unused = [
+      for (final file in _dartFiles())
+        if (RegExp(
+          'ErrorRetryView|QualityRetakeButton',
+        ).hasMatch(file.readAsStringSync()))
+          file.path,
+    ];
+    expect(unused, isEmpty);
+  });
+
   test('waiting times are named constants and not loose numbers', () {
     final loose = RegExp(
       r'^(?!.*static const).*Duration\(\w+: \d',

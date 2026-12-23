@@ -55,16 +55,6 @@ class VisionApi {
     cancel,
   );
 
-  Future<ObstacleResult> obstacles(
-    String imageBase64, {
-    TaskCancelToken? cancel,
-  }) => _post(
-    ApiPaths.visionObstacles,
-    imageBase64,
-    ObstacleResult.fromJson,
-    cancel,
-  );
-
   Future<T> _post<T>(
     String path,
     String imageBase64,

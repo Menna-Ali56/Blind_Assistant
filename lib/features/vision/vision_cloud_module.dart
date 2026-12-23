@@ -57,12 +57,6 @@ class VisionCloudModule implements DiModule {
             locator<VisionCloudRunner>(),
             locator<VisionApi>(),
           ),
-        )
-        ..registerLazySingleton<ObstacleCloudProcessor>(
-          () => ObstacleCloudProcessor(
-            locator<VisionCloudRunner>(),
-            locator<VisionApi>(),
-          ),
         );
     }
   }
