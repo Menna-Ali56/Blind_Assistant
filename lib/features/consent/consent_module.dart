@@ -7,15 +7,22 @@ import '../../core/di/di_module.dart';
 import '../../core/errors/errors.dart';
 import '../../core/output/output.dart';
 import '../../core/storage/secure_store.dart';
+import '../voice_assistant/data/local_voice_settings.dart';
 import 'data/repositories/consent_repository_impl.dart';
 import 'domain/repositories/consent_remote.dart';
 import 'domain/repositories/consent_repository.dart';
 import 'presentation/cubit/consent_cubit.dart';
 
 class ConsentModule implements DiModule {
-  const ConsentModule({this.languageCode = defaultLanguageCode});
+  const ConsentModule({
+    this.languageCode = defaultLanguageCode,
+    this.openVoice = LocalVoiceSettings.useCloudVoice,
+  });
 
   final String Function() languageCode;
+
+  /// The same switch that lets open voice questions send audio
+  final bool openVoice;
 
   @override
   void register(GetIt locator) {
@@ -36,6 +43,7 @@ class ConsentModule implements DiModule {
           granted: l<GrantedConsent>(),
           output: l<OutputCoordinator>(),
           languageCode: languageCode,
+          openVoice: openVoice,
           remote: l<ConsentRemote>(),
           screenReader: l.isRegistered<ScreenReaderStatus>()
               ? l<ScreenReaderStatus>()

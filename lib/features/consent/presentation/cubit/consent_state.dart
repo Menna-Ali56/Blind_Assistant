@@ -8,22 +8,23 @@ class ConsentState extends Equatable {
     this.record = const ConsentRecord(),
     this.decided = const {},
     this.loaded = false,
+    this.asked = const {ConsentScope.imageUpload},
   });
 
   final ConsentRecord record;
   final Set<ConsentScope> decided;
   final bool loaded;
 
+  /// The questions this version of the app asks
+  final Set<ConsentScope> asked;
+
   bool allows(ConsentScope scope) => record.allows(scope);
 
-  ConsentScope? get pending {
-    if (record.isCurrent) return null;
-    return ConsentScope.values
-        .where((scope) => !decided.contains(scope))
-        .firstOrNull;
-  }
+  ConsentScope? get pending => asked
+      .where((scope) => !decided.contains(scope) && !record.hasAnswer(scope))
+      .firstOrNull;
 
-  bool get isComplete => loaded && (record.isCurrent || pending == null);
+  bool get isComplete => loaded && pending == null;
 
   ConsentState copyWith({
     ConsentRecord? record,
@@ -34,9 +35,10 @@ class ConsentState extends Equatable {
       record: record ?? this.record,
       decided: decided ?? this.decided,
       loaded: loaded ?? this.loaded,
+      asked: asked,
     );
   }
 
   @override
-  List<Object?> get props => [record, decided, loaded];
+  List<Object?> get props => [record, decided, loaded, asked];
 }

@@ -55,6 +55,7 @@ void main() {
 
   ConsentCubit makeCubit({
     ScreenReaderStatus reader = const _FixedScreenReader(),
+    bool openVoice = false,
   }) => ConsentCubit(
     repository: repository,
     granted: granted,
@@ -62,6 +63,7 @@ void main() {
     languageCode: () => 'en',
     remote: remote,
     screenReader: reader,
+    openVoice: openVoice,
   );
 
   setUp(() {
@@ -89,7 +91,7 @@ void main() {
   test(
     'deciding all scopes finalizes policyVersion and syncs remote',
     () async {
-      final cubit = makeCubit();
+      final cubit = makeCubit(openVoice: true);
       addTearDown(cubit.close);
       await cubit.load();
 

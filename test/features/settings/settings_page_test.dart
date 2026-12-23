@@ -75,12 +75,11 @@ void main() {
       'High contrast',
       'Vibration',
       'Send photos',
-      'Send audio',
       'Delete my data',
     ]) {
       expect(find.text(label), findsOneWidget);
     }
-    expect(find.text('Not allowed'), findsNWidgets(2));
+    expect(find.text('Not allowed'), findsOneWidget);
   });
 
   testWidgets('tapping a row changes its value', (tester) async {
@@ -100,7 +99,8 @@ void main() {
 
     expect(find.bySemanticsLabel('Voice speed, Normal'), findsOneWidget);
     expect(find.bySemanticsLabel('Send photos, Not allowed'), findsOneWidget);
-    expect(find.bySemanticsLabel('Send audio, Not allowed'), findsOneWidget);
+    // audio is never sent while open voice questions are off
+    expect(find.bySemanticsLabel(RegExp('audio')), findsNothing);
 
     handle.dispose();
   });
@@ -109,8 +109,8 @@ void main() {
     tester,
   ) async {
     await pumpPage(tester);
-    await consentCubit.toggle(ConsentScope.audioUpload);
-    expect(grantedConsent.allows(ConsentScope.audioUpload), isTrue);
+    await consentCubit.toggle(ConsentScope.imageUpload);
+    expect(grantedConsent.allows(ConsentScope.imageUpload), isTrue);
 
     await tester.tap(find.text('Delete my data'));
     await tester.pumpAndSettle();
@@ -120,7 +120,7 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(find.text('Data deleted'), findsOneWidget);
-    expect(grantedConsent.allows(ConsentScope.audioUpload), isFalse);
+    expect(grantedConsent.allows(ConsentScope.imageUpload), isFalse);
 
     await tester.tap(find.text('Back to settings'));
     await tester.pumpAndSettle();
@@ -137,5 +137,20 @@ void main() {
 
     expect(find.text('Data deleted'), findsNothing);
     expect(find.text('Voice speed'), findsOneWidget);
+  });
+
+  testWidgets('the audio row comes back with open voice questions', (
+    tester,
+  ) async {
+    await consentCubit.close();
+    consentCubit = ConsentCubit(
+      repository: ConsentRepositoryImpl(InMemorySecureStore()),
+      granted: grantedConsent,
+      output: OutputCoordinator(const SilentOutputChannel()),
+      languageCode: () => 'en',
+      openVoice: true,
+    );
+    await pumpPage(tester);
+    expect(find.text('Send audio'), findsOneWidget);
   });
 }

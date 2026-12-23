@@ -8,6 +8,8 @@ abstract final class ConsentRecordMapper {
     'version': schemaVersion,
     'policyVersion': record.policyVersion,
     'granted': [for (final scope in record.granted) scope.key],
+    if (record.answered case final answered?)
+      'answered': [for (final scope in answered) scope.key],
   };
 
   static ConsentRecord fromJson(Map<String, Object?> json) {
@@ -15,19 +17,16 @@ abstract final class ConsentRecordMapper {
     final policyVersion = version is String && version.isNotEmpty
         ? version
         : null;
-    final raw = json['granted'];
-    final granted = <ConsentScope>{};
-    if (raw is List) {
-      for (final item in raw) {
-        final match = ConsentScope.values
-            .where((scope) => scope.key == item)
-            .firstOrNull;
-        if (match != null) granted.add(match);
-      }
-    }
     return ConsentRecord(
-      granted: Set.unmodifiable(granted),
+      granted: _scopes(json['granted']) ?? const {},
+      answered: _scopes(json['answered']),
       policyVersion: policyVersion,
     );
   }
+
+  static Set<ConsentScope>? _scopes(Object? raw) => raw is! List
+      ? null
+      : Set.unmodifiable(
+          ConsentScope.values.where((scope) => raw.contains(scope.key)),
+        );
 }

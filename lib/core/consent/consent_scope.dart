@@ -5,4 +5,10 @@ enum ConsentScope {
   audioUpload;
 
   String get key => name;
+
+  /// Audio is asked only while open voice questions can send it
+  static Set<ConsentScope> asked({required bool openVoice}) => {
+    imageUpload,
+    if (openVoice) audioUpload,
+  };
 }
