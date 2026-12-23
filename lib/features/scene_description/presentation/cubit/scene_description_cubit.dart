@@ -4,6 +4,7 @@ import '../../../../core/errors/mappers/exception_to_failure_mapper.dart';
 import '../../../../core/errors/supervisors/error_supervisor.dart';
 import '../../../../core/inference/scene_description_result.dart';
 import '../../../../core/tasks/task_cancel_token.dart';
+import '../../../camera/domain/entities/captured_image.dart';
 import '../../../ocr/flow/captured_image_source.dart';
 import '../../contracts/scene_describer.dart';
 import '../scene_description_voice.dart';
@@ -55,7 +56,10 @@ class SceneDescriptionCubit extends BaseCubit<SceneDescriptionState> {
       final token = _token = TaskCancelToken();
       final outcome = await _describer.describe(image, cancel: token);
       if (stale()) return;
-      outcome.fold<void>(onSuccess: _done, onFailure: _fail);
+      outcome.fold<void>(
+        onSuccess: (result) => _done(result, image),
+        onFailure: _fail,
+      );
     } catch (error) {
       if (!stale()) _fail(const ExceptionToFailureMapper().map(error));
     } finally {
@@ -78,8 +82,14 @@ class SceneDescriptionCubit extends BaseCubit<SceneDescriptionState> {
     safeEmit(const SceneDescriptionState());
   }
 
-  void _done(SceneDescriptionResult result) {
-    safeEmit(SceneDescriptionState(stage: SceneStage.done, result: result));
+  void _done(SceneDescriptionResult result, CapturedImage image) {
+    safeEmit(
+      SceneDescriptionState(
+        stage: SceneStage.done,
+        result: result,
+        image: image,
+      ),
+    );
     _voice.result(result.description);
   }
 

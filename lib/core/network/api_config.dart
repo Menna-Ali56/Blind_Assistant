@@ -33,4 +33,5 @@ abstract final class ApiKeys {
   static const String modelVersion = 'modelVersion';
   static const String processingTimeMs = 'processingTimeMs';
   static const String imageBase64 = 'imageBase64';
+  static const String question = 'question';
 }

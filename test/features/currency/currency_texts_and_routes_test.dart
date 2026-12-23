@@ -4,8 +4,6 @@ import 'package:baseer/core/execution/execution.dart';
 import 'package:baseer/core/inference/currency_result.dart';
 import 'package:baseer/features/currency/data/routed_currency_recognizer.dart';
 import 'package:baseer/features/currency/flow/texts/currency_flow_texts_lookup.dart';
-import 'package:baseer/features/currency/recognition/demo_currency_catalog.dart';
-import 'package:baseer/features/currency/recognition/demo_currency_recognizer.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 import 'currency_flow_harness.dart';
@@ -41,33 +39,10 @@ void main() {
     });
   });
 
-  group('demo model', () {
-    test('gives fixed answers in turn and one is weak', () async {
-      final demo = DemoCurrencyRecognizer(delay: Duration.zero);
-      final confidences = <double>[];
-      for (var i = 0; i < 4; i++) {
-        final result = await demo.recognize(photo, lane: ExecutionLane.local);
-        confidences.add(
-          result.fold(onSuccess: (r) => r.confidence, onFailure: (_) => -1.0),
-        );
-      }
-      expect(confidences, [0.92, 0.35, 0.88, 0.92]);
-    });
-
-    test('catalog only covers currency', () {
-      const catalog = DemoCurrencyCatalog();
-      expect(catalog.isReady(ExecutionFeature.currency), isTrue);
-      expect(catalog.isReady(ExecutionFeature.sceneDescription), isFalse);
-    });
-
-    test('composite catalog is ready when any member is', () {
-      const catalog = CompositeModelCatalog([
-        NoLocalModels(),
-        DemoCurrencyCatalog(),
-      ]);
-      expect(catalog.isReady(ExecutionFeature.currency), isTrue);
-      expect(catalog.isReady(ExecutionFeature.documentReading), isFalse);
-    });
+  test('composite catalog is ready when any member is', () {
+    const catalog = CompositeModelCatalog([NoLocalModels(), _CurrencyOnly()]);
+    expect(catalog.isReady(ExecutionFeature.currency), isTrue);
+    expect(catalog.isReady(ExecutionFeature.documentReading), isFalse);
   });
 
   group('routed recognizer', () {
@@ -89,4 +64,12 @@ void main() {
       expect(cloud.cancels, 1);
     });
   });
+}
+
+class _CurrencyOnly implements LocalModelCatalog {
+  const _CurrencyOnly();
+
+  @override
+  bool isReady(ExecutionFeature feature) =>
+      feature == ExecutionFeature.currency;
 }

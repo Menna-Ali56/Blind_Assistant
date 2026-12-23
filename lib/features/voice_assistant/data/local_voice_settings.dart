@@ -1,6 +1,8 @@
+import '../../../core/execution/feature_switches.dart';
+
 /// Settings for local offline voice command processing
 abstract final class LocalVoiceSettings {
-  static const bool useCloudVoice = false;
+  static const bool useCloudVoice = FeatureSwitches.openVoiceQuestions;
 
   static const double minSpeechDuration = 0.1;
   static const double minSilenceDuration = 0.1;

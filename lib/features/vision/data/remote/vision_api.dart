@@ -1,6 +1,7 @@
 import 'package:dio/dio.dart';
 
 import '../../../../core/inference/inference_results.dart';
+import '../../../../core/inference/photo_answer.dart';
 import '../../../../core/network/api_config.dart';
 import '../../../../core/network/api_envelope.dart';
 import '../../../../core/network/api_paths.dart';
@@ -20,6 +21,19 @@ class VisionApi {
     imageBase64,
     SceneDescriptionResult.fromJson,
     cancel,
+  );
+
+  /// Follows docs/waiting_services.md because the server has no such path yet
+  Future<PhotoAnswer> ask(
+    String imageBase64,
+    String question, {
+    TaskCancelToken? cancel,
+  }) => _post(
+    ApiPaths.visionAsk,
+    imageBase64,
+    PhotoAnswer.fromJson,
+    cancel,
+    more: {ApiKeys.question: question},
   );
 
   Future<CurrencyResult> currency(
@@ -59,11 +73,12 @@ class VisionApi {
     String path,
     String imageBase64,
     T Function(Map<String, dynamic>) fromJson,
-    TaskCancelToken? cancel,
-  ) async {
+    TaskCancelToken? cancel, {
+    Map<String, Object?> more = const {},
+  }) async {
     final response = await _dio.post<dynamic>(
       path,
-      data: {ApiKeys.imageBase64: imageBase64},
+      data: {ApiKeys.imageBase64: imageBase64, ...more},
       cancelToken: cancel == null ? null : dioCancelOf(cancel),
     );
     return parseSuccess(response.data, fromJson).data;

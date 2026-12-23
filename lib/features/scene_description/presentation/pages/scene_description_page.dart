@@ -46,6 +46,7 @@ class _SceneDescriptionPageState extends State<SceneDescriptionPage> {
             SceneStage.done => SceneDoneView(
               texts: texts,
               result: state.result!,
+              image: state.image!,
             ),
             SceneStage.failed => SceneFailedView(
               texts: texts,

@@ -10,6 +10,7 @@ abstract final class ApiPaths {
   static const String ocrRead = '/ocr/read';
   static const String authLogout = '/auth/logout';
   static const String visionDescribe = '/vision/describe';
+  static const String visionAsk = '/vision/ask';
   static const String visionCurrency = '/vision/currency';
   static const String visionColor = '/vision/color';
   static const String visionTrafficSigns = '/vision/traffic-signs';

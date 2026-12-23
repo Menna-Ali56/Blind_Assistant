@@ -1,8 +1,7 @@
 import 'dart:io';
 
-import 'package:baseer/features/currency/recognition/currency_recognition_module.dart';
+import 'package:baseer/core/execution/feature_switches.dart';
 import 'package:baseer/features/permissions/permissions.dart';
-import 'package:baseer/features/scene_description/scene_description_module.dart';
 import 'package:baseer/features/settings/domain/wake_word_settings.dart';
 import 'package:flutter_test/flutter_test.dart';
 
@@ -11,7 +10,7 @@ final RegExp _comment = RegExp(r'(^|\s)//.*');
 
 /// Files that exist to hold words the user says or hears
 final RegExp _wordFiles = RegExp(
-  '/texts/|_texts_|keywords|settings_strings|error_messages|demo_|local_voice_settings',
+  '/texts/|_texts_|keywords|settings_strings|error_messages|local_voice_settings',
 );
 
 List<File> _dartFiles() => Directory('lib')
@@ -120,16 +119,26 @@ void main() {
     );
     final wrong = [
       for (final file in _dartFiles())
-        if (!RegExp('/demo_|/dev_tools/').hasMatch(file.path) &&
+        if (!RegExp('/dev_tools/').hasMatch(file.path) &&
             loose.hasMatch(file.readAsStringSync()))
           file.path,
     ];
     expect(wrong, isEmpty);
   });
 
-  test('demo answers and the wake word are off by default', () {
-    expect(const CurrencyRecognitionModule().demo, isFalse);
-    expect(const SceneDescriptionModule().demo, isFalse);
+  test('the wake word and the waiting features are off by default', () {
     expect(WakeWordSettings.included, isFalse);
+    expect(FeatureSwitches.photoQuestions, isFalse);
+    expect(FeatureSwitches.walkingRoutes, isFalse);
+    expect(FeatureSwitches.openVoiceQuestions, isFalse);
+  });
+
+  test('no made up answer lives in the app', () {
+    final fakes = [
+      for (final file in _dartFiles())
+        if (RegExp(r'class (Demo|Fake|Mock)').hasMatch(file.readAsStringSync()))
+          file.path,
+    ];
+    expect(fakes, isEmpty);
   });
 }

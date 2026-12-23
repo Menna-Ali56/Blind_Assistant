@@ -40,6 +40,7 @@ class NavigationModule implements DiModule {
           liveDetectionRoute(),
           obstacleWarningsRoute(),
           sceneDescriptionRoute(),
+          photoQuestionRoute(),
           currencyResultRoute(),
           navigationRoute(),
           qrScannerRoute(),

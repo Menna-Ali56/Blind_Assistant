@@ -1,4 +1,3 @@
-import 'package:flutter/foundation.dart';
 import 'package:get_it/get_it.dart';
 
 import '../../../core/di/di_module.dart';
@@ -14,37 +13,22 @@ import '../data/routed_currency_recognizer.dart';
 import '../local/currency_classifier.dart';
 import '../local/currency_model_settings.dart';
 import '../local/local_currency_recognizer.dart';
-import 'demo_currency_catalog.dart';
-import 'demo_currency_recognizer.dart';
 
 // register this before ExecutionModule because it extends the local catalog
-// use --dart-define=CURRENCY_DEMO=true only for local ui testing,
-// a release build ignores it
 class CurrencyRecognitionModule implements DiModule {
-  const CurrencyRecognitionModule({this.demo = _demoDefault});
-
-  static const bool _demoDefault =
-      !kReleaseMode && bool.fromEnvironment('CURRENCY_DEMO');
-
-  final bool demo;
+  const CurrencyRecognitionModule();
 
   @override
   void register(GetIt locator) {
-    if (demo) {
-      _addCatalog(locator, const DemoCurrencyCatalog());
-    } else {
-      final local = LocalCurrencyRecognizer(
-        classifier: OrtCurrencyClassifier(modelFile: _modelFile(locator)),
-      );
-      locator.registerSingleton<LocalCurrencyRecognizer>(local);
-      _addCatalog(locator, local);
-    }
+    final local = LocalCurrencyRecognizer(
+      classifier: OrtCurrencyClassifier(modelFile: _modelFile(locator)),
+    );
+    locator.registerSingleton<LocalCurrencyRecognizer>(local);
+    _addCatalog(locator, local);
     if (!locator.isRegistered<CurrencyRecognizer>()) {
       locator.registerLazySingleton<CurrencyRecognizer>(
         () => RoutedCurrencyRecognizer(
-          local: demo
-              ? DemoCurrencyRecognizer()
-              : locator<LocalCurrencyRecognizer>(),
+          local: local,
           cloud: CloudCurrencyRecognizer(locator<CurrencyCloudProcessor>()),
         ),
       );
