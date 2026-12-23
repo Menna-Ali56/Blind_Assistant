@@ -9,6 +9,7 @@ class MainActivity : FlutterActivity() {
         val messenger = flutterEngine.dartExecutor.binaryMessenger
         AssetCopyChannel(applicationContext.assets).register(messenger)
         LiteModelChannel().register(messenger)
+        WatchdogChannel(applicationContext).register(messenger)
         ScreenChannel(window).register(messenger)
     }
 }
