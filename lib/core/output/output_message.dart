@@ -1,3 +1,4 @@
+import '../feedback/feedback_cue.dart';
 import 'output_channel.dart';
 import 'output_priority.dart';
 
@@ -10,6 +11,7 @@ class OutputMessage {
     this.key,
     this.ownerId,
     this.expiresAfter,
+    this.cue,
   });
 
   final String text;
@@ -22,6 +24,9 @@ class OutputMessage {
   final String? ownerId;
 
   final Duration? expiresAfter;
+
+  /// Its own sound, or the sound of its priority when empty
+  final FeedbackCue? cue;
 
   /// A newer message of the same topic takes the place of the older one
   bool sameTopic(OutputMessage other) => key != null && key == other.key;

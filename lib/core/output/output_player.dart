@@ -113,7 +113,7 @@ class OutputPlayer {
   }
 
   Future<void>? _playCue(OutputMessage message) {
-    final cue = FeedbackCue.forPriority(message.priority);
+    final cue = message.cue ?? FeedbackCue.forPriority(message.priority);
     if (cue == null || _cues is NoCueOutput) return null;
     return _guard.run(() => _cues.play(cue));
   }

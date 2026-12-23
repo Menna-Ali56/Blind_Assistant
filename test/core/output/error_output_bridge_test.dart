@@ -1,8 +1,11 @@
 import 'package:baseer/core/errors/errors.dart';
+import 'package:baseer/core/feedback/feedback_cue.dart';
 import 'package:baseer/core/output/output.dart';
+import 'package:fake_async/fake_async.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 import 'output_test_support.dart';
+import 'timed_output_fakes.dart';
 
 void main() {
   late DateTime clock;
@@ -52,5 +55,24 @@ void main() {
       ..reportFailure(const TimeoutFailure());
     await pumpEventQueue();
     expect(channel.spoken, hasLength(1));
+  });
+
+  test('an error has its own sound and a stall keeps the warning one', () {
+    fakeAsync((time) {
+      final cues = TimedCues(() => clock);
+      final output = OutputCoordinator(RecordingOutputChannel(), cues: cues);
+      final errors = ErrorSupervisor();
+      ErrorOutputBridge(
+        supervisor: errors,
+        coordinator: output,
+        languageCode: () => 'en',
+      ).start();
+      errors.reportFailure(const CameraFailure());
+      time.elapse(const Duration(seconds: 5));
+      expect(cues.played, [FeedbackCue.error]);
+      errors.reportFailure(const StallFailure());
+      time.elapse(const Duration(seconds: 5));
+      expect(cues.played, [FeedbackCue.error, FeedbackCue.warningUrgent]);
+    });
   });
 }

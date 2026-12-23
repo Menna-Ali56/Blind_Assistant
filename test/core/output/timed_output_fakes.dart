@@ -55,6 +55,8 @@ class TimedCues implements CueOutput {
   final bool slow;
   final Map<FeedbackCue, DateTime> _started = {};
 
+  List<FeedbackCue> get played => _started.keys.toList();
+
   DateTime startOf(FeedbackCue cue) => _started[cue]!;
 
   @override
