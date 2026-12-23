@@ -11,6 +11,7 @@ class CurrencyFlowVoice {
 
   final OutputCoordinator _output;
   final String Function() _languageCode;
+  bool _noteSaid = false;
 
   CurrencyFlowTexts get _texts => currencyFlowTextsFor(_languageCode());
 
@@ -34,12 +35,17 @@ class CurrencyFlowVoice {
     haptic: OutputHaptic.light,
   );
 
-  void result(CurrencyResult result) => _say(
-    currencyAmountText(_texts, result),
-    key: CurrencyFlowPolicy.resultKey,
-    owner: CurrencyFlowPolicy.outputOwner,
-    haptic: OutputHaptic.light,
-  );
+  /// The note about the estimate is heard once each time the app is opened
+  void result(CurrencyResult result) {
+    final amount = currencyAmountText(_texts, result);
+    _say(
+      _noteSaid ? amount : '$amount. ${_texts.estimateNote}',
+      key: CurrencyFlowPolicy.resultKey,
+      owner: CurrencyFlowPolicy.outputOwner,
+      haptic: OutputHaptic.light,
+    );
+    _noteSaid = true;
+  }
 
   void cancelStatus() => _output.cancelOwner(CurrencyFlowPolicy.statusOwner);
 

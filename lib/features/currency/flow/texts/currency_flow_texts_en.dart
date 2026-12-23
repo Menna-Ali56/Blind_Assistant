@@ -13,4 +13,6 @@ const CurrencyFlowTexts englishCurrencyFlowTexts = CurrencyFlowTexts(
   scanAgain: 'Scan another note',
   close: 'Close',
   egyptianAmount: _egyptianAmount,
+  estimateNote:
+      'This is an estimate from the photo and it can not find fake money.',
 );

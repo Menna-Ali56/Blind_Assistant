@@ -17,4 +17,6 @@ const CurrencyFlowTexts arabicCurrencyFlowTexts = CurrencyFlowTexts(
   scanAgain: 'تصوير ورقة أخرى',
   close: 'إغلاق',
   egyptianAmount: _egyptianAmount,
+  estimateNote:
+      'هَذَا تَقْدِير مِن الصُّورَة، وَلَا يَكْشِف العُمْلَة المُزَوَّرَة.',
 );

@@ -29,10 +29,21 @@ class CurrencyResultPage extends StatelessWidget {
       child: Padding(
         padding: AppDimens.pagePadding,
         child: ScreenWithActions(
-          content: Text(
-            currencyAmountText(texts, result),
-            textAlign: TextAlign.center,
-            style: Theme.of(context).textTheme.displaySmall,
+          content: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              Text(
+                currencyAmountText(texts, result),
+                textAlign: TextAlign.center,
+                style: Theme.of(context).textTheme.displaySmall,
+              ),
+              const SizedBox(height: AppDimens.itemGap),
+              Text(
+                texts.estimateNote,
+                textAlign: TextAlign.center,
+                style: Theme.of(context).textTheme.bodyLarge,
+              ),
+            ],
           ),
           actions: [
             CameraActionButton(label: texts.scanAgain, onTap: onScanAgain),

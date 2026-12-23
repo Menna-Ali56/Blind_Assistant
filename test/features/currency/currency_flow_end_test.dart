@@ -2,6 +2,7 @@ import 'dart:async';
 
 import 'package:baseer/core/errors/failures/execution_failure.dart';
 import 'package:baseer/core/errors/failures/network_failure.dart';
+import 'package:baseer/features/currency/flow/texts/currency_flow_texts_en.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 import 'currency_flow_harness.dart';
@@ -17,6 +18,11 @@ void main() {
     await h.run();
 
     expect(h.presenter.shown.map((r) => r.denomination), [50, 100]);
+    // the user is told once that this is only an estimate
+    final note = englishCurrencyFlowTexts.estimateNote;
+    final told = h.channel.spoken.where((text) => text.contains(note));
+    expect(told, ['50 Egyptian pounds. $note']);
+    expect(h.channel.spoken, contains('100 Egyptian pounds'));
   });
 
   test('leaving the camera ends the flow silently', () async {
