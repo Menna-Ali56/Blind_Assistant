@@ -38,7 +38,8 @@ class ObstacleVoice {
       ),
   ], languageCode: _languageCode());
 
-  void say(ObstacleWarning warning) => _output.submit(
+  /// [onHeard] runs only when the sentence was spoken to its end
+  void say(ObstacleWarning warning, {VoidAction? onHeard}) => _output.submit(
     OutputMessage(
       text: texts.sentence(warning),
       languageCode: _languageCode(),
@@ -48,6 +49,7 @@ class ObstacleVoice {
       key: ObstacleSettings.ownerId,
       ownerId: ObstacleSettings.ownerId,
       expiresAfter: ObstacleSettings.staleAfter,
+      onHeard: onHeard,
     ),
   );
 

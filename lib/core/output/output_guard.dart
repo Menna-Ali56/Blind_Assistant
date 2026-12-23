@@ -6,13 +6,16 @@ class OutputGuard {
 
   final OutputErrorHandler? _onError;
 
-  Future<void> run(Future<void> Function() action) async {
+  /// Gives true when [action] ended without an error
+  Future<bool> run(Future<void> Function() action) async {
     try {
       await action();
+      return true;
     } catch (error, stackTrace) {
       try {
         _onError?.call(error, stackTrace);
       } catch (_) {}
+      return false;
     }
   }
 }

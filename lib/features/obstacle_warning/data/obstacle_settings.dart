@@ -1,5 +1,6 @@
 import '../../../core/output/output.dart';
 import '../domain/entities/near_rules.dart';
+import '../domain/entities/repeat_rules.dart';
 import '../domain/entities/warning_level.dart';
 import '../domain/entities/warning_rules.dart';
 
@@ -57,10 +58,17 @@ abstract final class ObstacleSettings {
     near: near,
   );
 
-  static const int confirmFrames = 2;
-  static const int dangerConfirmFrames = 1;
-  static const int clearFrames = 5;
-  static const Duration repeatAfter = Duration(seconds: 4);
+  static const RepeatRules repeat = RepeatRules(
+    confirmFrames: 2,
+    dangerConfirmFrames: 1,
+    closerStep: 0.1,
+    fartherFrames: 5,
+    forgetAfter: Duration(seconds: 20),
+    sameOverlap: 0.3,
+    stepAside: 0.35,
+    stepTime: Duration(milliseconds: 1500),
+    retryAfter: Duration(seconds: 6),
+  );
 
   /// Warnings older than this are dropped because they are no longer true
   static const Duration staleAfter = Duration(milliseconds: 1500);

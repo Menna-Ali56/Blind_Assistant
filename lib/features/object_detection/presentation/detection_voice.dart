@@ -18,6 +18,7 @@ class DetectionVoice {
   final DateTime Function() _now;
   String? _last;
   DateTime? _lastAt;
+  bool _toldDark = false;
 
   DetectionTexts get texts => detectionTextsFor(_languageCode());
 
@@ -31,9 +32,21 @@ class DetectionVoice {
 
   /// Waits its turn by staying silent while anything else is spoken, the
   /// next frame brings a newer list anyway
-  void mentions(List<ObjectMention> items, {double? light}) {
+  ///
+  /// With [onlyDark] things are not listed because the warnings tell about
+  /// them, only a dark place is told and only once until there is light
+  void mentions(
+    List<ObjectMention> items,
+    double? light, {
+    bool onlyDark = false,
+  }) {
     if (_output.isBusy) return;
     final isDark = light != null && light < DetectorSettings.darkBelow;
+    if (onlyDark) {
+      if (isDark && !_toldDark) _submit(texts.tooDark);
+      _toldDark = isDark;
+      return;
+    }
     final text = texts.sentence(items, isDark: isDark);
     final now = _now();
     final lastAt = _lastAt;

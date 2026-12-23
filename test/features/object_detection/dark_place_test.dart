@@ -5,6 +5,7 @@ import 'package:baseer/core/output/output.dart';
 import 'package:baseer/features/camera/domain/entities/camera_frame.dart';
 import 'package:baseer/features/camera/domain/entities/frame_brightness.dart';
 import 'package:baseer/features/object_detection/data/detector_settings.dart';
+import 'package:baseer/features/object_detection/domain/entities/object_mention.dart';
 import 'package:baseer/features/object_detection/presentation/detection_voice.dart';
 import 'package:baseer/features/object_detection/presentation/texts/detection_texts_lookup.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -32,6 +33,25 @@ void main() {
     expect(brightnessOf(_gray(20, bytes: 8)), isNull);
   });
 
+  test('while warnings are on only a dark place is told and once', () async {
+    final channel = RecordingChannel();
+    final voice = DetectionVoice(
+      output: OutputCoordinator(channel),
+      languageCode: () => AppLanguages.english,
+    );
+    const laptop = ObjectMention(
+      labelId: 63,
+      side: ObjectSide.ahead,
+      sure: true,
+    );
+    const light = [200.0, 5.0, 5.0, 200.0, 5.0];
+    for (final level in light) {
+      voice.mentions(const [laptop], level, onlyDark: true);
+      await pumpEventQueue();
+    }
+    expect(channel.spoken, [voice.texts.tooDark, voice.texts.tooDark]);
+  });
+
   for (final code in [AppLanguages.arabic, AppLanguages.english]) {
     test('$code says it is dark and not that nothing is there', () async {
       final channel = RecordingChannel();
@@ -39,9 +59,9 @@ void main() {
       final voice = DetectionVoice(
         output: OutputCoordinator(channel),
         languageCode: () => code,
-      )..mentions(const [], light: DetectorSettings.darkBelow - 1);
+      )..mentions(const [], DetectorSettings.darkBelow - 1);
       await pumpEventQueue();
-      voice.mentions(const [], light: DetectorSettings.darkBelow);
+      voice.mentions(const [], DetectorSettings.darkBelow);
       await pumpEventQueue();
       expect(channel.spoken, [texts.tooDark, texts.nothingSeen]);
     });

@@ -29,10 +29,9 @@ class RateObstacle {
     if (!inPath && level.isAbove(rules.sideLevel)) level = rules.sideLevel;
     if (level == WarningLevel.none) return null;
     return ObstacleWarning(
-      labelId: object.labelId,
+      box: object,
       side: _sideOf(object, inPath),
       level: level,
-      size: size,
     );
   }
 

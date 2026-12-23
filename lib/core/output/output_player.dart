@@ -94,7 +94,7 @@ class OutputPlayer {
     await _speak(message, signal);
   }
 
-  Future<void> _speak(OutputMessage message, Completer<void> signal) {
+  Future<void> _speak(OutputMessage message, Completer<void> signal) async {
     final spoken = _guard.run(
       () => _channel.speak(
         message.text,
@@ -102,7 +102,8 @@ class OutputPlayer {
         priority: message.priority,
       ),
     );
-    return Future.any<void>([spoken, signal.future]);
+    final cut = signal.future.then((_) => false);
+    if (await Future.any<bool>([spoken, cut])) message.onHeard?.call();
   }
 
   // these give null when there is nothing to do

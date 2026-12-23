@@ -2,6 +2,8 @@ import '../feedback/feedback_cue.dart';
 import 'output_channel.dart';
 import 'output_priority.dart';
 
+typedef VoidAction = void Function();
+
 class OutputMessage {
   const OutputMessage({
     required this.text,
@@ -12,6 +14,7 @@ class OutputMessage {
     this.ownerId,
     this.expiresAfter,
     this.cue,
+    this.onHeard,
   });
 
   final String text;
@@ -27,6 +30,9 @@ class OutputMessage {
 
   /// Its own sound, or the sound of its priority when empty
   final FeedbackCue? cue;
+
+  /// Runs when the text was spoken to its end without a cut or an error
+  final VoidAction? onHeard;
 
   /// A newer message of the same topic takes the place of the older one
   bool sameTopic(OutputMessage other) => key != null && key == other.key;

@@ -28,7 +28,13 @@ abstract final class LiteSettings {
   static const int scalesPerOctave = 3;
   static const List<double> ratios = [1, 2, 0.5];
 
-  static const DetectorLimits limits = DetectorSettings.limits;
+  /// On the test phone 922 results took 0.6 seconds each and 1.5 at most,
+  /// the slowest ever was 2.2. One camera timeout of 3 seconds with a slow
+  /// result after it still fits.
+  static const DetectorLimits limits = DetectorLimits(
+    stall: Duration(milliseconds: 5500),
+    first: Duration(seconds: 8),
+  );
 
   /// Rows of the model label list that have no name
   static const Set<int> emptyLabels = {11, 25, 28, 29, 44, 65, 67, 68, 70, 82};

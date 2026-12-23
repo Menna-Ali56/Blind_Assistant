@@ -4,11 +4,13 @@ import '../../core/di/di_module.dart';
 import '../../core/output/output.dart';
 import '../cane_disclaimer/domain/repositories/mobility_gate.dart';
 import 'data/obstacle_settings.dart';
+import 'data/warning_log.dart';
 import 'domain/usecases/pick_warning.dart';
 import 'domain/usecases/rate_obstacle.dart';
 import 'domain/usecases/warning_filter.dart';
 import 'obstacle_warnings.dart';
 import 'presentation/obstacle_voice.dart';
+import 'presentation/texts/obstacle_texts_en.dart';
 
 /// Needs CaneDisclaimerModule registered first for the mobility gate
 class ObstacleWarningModule implements DiModule {
@@ -21,12 +23,8 @@ class ObstacleWarningModule implements DiModule {
     locator.registerLazySingleton<ObstacleWarnings>(
       () => ObstacleWarnings(
         pick: const PickWarning(RateObstacle(ObstacleSettings.rules)),
-        filter: WarningFilter(
-          confirmFrames: ObstacleSettings.confirmFrames,
-          dangerConfirmFrames: ObstacleSettings.dangerConfirmFrames,
-          repeatAfter: ObstacleSettings.repeatAfter,
-          clearFrames: ObstacleSettings.clearFrames,
-        ),
+        filter: WarningFilter(ObstacleSettings.repeat),
+        log: WarningLog(nameOf: englishObstacleTexts.labelOf),
         voice: ObstacleVoice(
           output: locator<OutputCoordinator>(),
           languageCode: languageCode,

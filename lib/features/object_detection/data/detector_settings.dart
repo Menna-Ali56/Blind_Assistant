@@ -36,9 +36,9 @@ abstract final class DetectorSettings {
 
   static const int maxFailures = 3;
 
-  /// No finished detection for this long counts as a stall, a camera that
-  /// went quiet takes about 3 seconds to time out and the next try the same
-  static const Duration stallTimeout = Duration(seconds: 6);
+  /// No finished detection for this long counts as a stall. On the test phone
+  /// a result took 3.2 seconds and more than 6 while speech was prepared
+  static const Duration stallTimeout = Duration(seconds: 10);
 
   /// The first result comes while the camera starts and warnings are prepared
   static const Duration firstResultTimeout = Duration(seconds: 15);

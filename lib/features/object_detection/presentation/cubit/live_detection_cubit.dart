@@ -120,7 +120,7 @@ class LiveDetectionCubit extends BaseCubit<LiveDetectionState>
     _obstacles?.onFrame(found);
     final mentions = _pick(found);
     safeEmit(LiveDetectionState(stage: state.stage, mentions: mentions));
-    _voice.mentions(mentions, light: brightnessOf(frame));
+    _voice.mentions(mentions, brightnessOf(frame), onlyDark: warningsOn);
   }
 
   // the watchdog already told the supervisor, this only stops the screen

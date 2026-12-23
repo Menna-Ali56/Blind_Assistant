@@ -45,12 +45,7 @@ class SpyObstacles extends ObstacleWarnings {
   SpyObstacles({required super.gate, required OutputCoordinator output})
     : super(
         pick: const PickWarning(RateObstacle(ObstacleSettings.rules)),
-        filter: WarningFilter(
-          confirmFrames: ObstacleSettings.confirmFrames,
-          dangerConfirmFrames: ObstacleSettings.dangerConfirmFrames,
-          repeatAfter: ObstacleSettings.repeatAfter,
-          clearFrames: ObstacleSettings.clearFrames,
-        ),
+        filter: WarningFilter(ObstacleSettings.repeat),
         voice: ObstacleVoice(output: output, languageCode: () => 'en'),
       );
 
