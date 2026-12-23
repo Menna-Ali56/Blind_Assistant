@@ -18,10 +18,16 @@ import 'package:baseer/features/ocr/flow/captured_image_source.dart';
 
 import '../../core/execution/fake_execution_environment.dart';
 
-final CapturedImage photo = CapturedImage(
+final CapturedImage frame = CapturedImage(
   bytes: Uint8List.fromList([1, 2, 3]),
   capturedAt: DateTime(2026),
 );
+
+/// One tap on the camera gives three photos of the note
+final CapturedImage photo = frame.withNextFrames([frame, frame]);
+
+/// The same answer for every photo of one tap
+List<Object> threeOf(Object answer) => [answer, answer, answer];
 
 CurrencyResult note(int denomination, double confidence) => CurrencyResult(
   denomination: denomination,

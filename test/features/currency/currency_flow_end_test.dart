@@ -11,7 +11,7 @@ void main() {
   test('scan another note starts a new round', () async {
     final h = CurrencyFlowHarness(
       photos: [photo, photo],
-      reads: [note(50, 0.9), note(100, 0.9)],
+      reads: [...threeOf(note(50, 0.9)), ...threeOf(note(100, 0.9))],
       scanAgain: [true, false],
     );
 
@@ -58,7 +58,10 @@ void main() {
   });
 
   test('cancel while recognizing says nothing and cancels the cloud', () async {
-    final h = CurrencyFlowHarness(photos: [photo], reads: [note(50, 0.9)]);
+    final h = CurrencyFlowHarness(
+      photos: [photo],
+      reads: threeOf(note(50, 0.9)),
+    );
     h.recognizer.hold = Completer<void>();
 
     final running = h.flow.start();
@@ -75,7 +78,10 @@ void main() {
   });
 
   test('a second start while running is ignored', () async {
-    final h = CurrencyFlowHarness(photos: [photo], reads: [note(50, 0.9)]);
+    final h = CurrencyFlowHarness(
+      photos: [photo],
+      reads: threeOf(note(50, 0.9)),
+    );
     h.recognizer.hold = Completer<void>();
 
     final first = h.flow.start();

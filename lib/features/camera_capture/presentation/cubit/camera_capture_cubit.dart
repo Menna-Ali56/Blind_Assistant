@@ -42,8 +42,12 @@ class CameraCaptureCubit extends BaseCubit<CameraCaptureState> {
     if (state.stage != CameraStage.ready) return;
     _enter(CameraStage.capturing);
     try {
-      final image = await session.capture();
-      _enter(CameraStage.review, image: image);
+      final first = await session.capture();
+      final next = <CapturedImage>[];
+      while (!isClosed && next.length < subject.frames - 1) {
+        next.add(await session.capture());
+      }
+      _enter(CameraStage.review, image: first.withNextFrames(next));
     } catch (error, stackTrace) {
       _fail(CameraStage.captureFailed, error, stackTrace);
     }
@@ -56,6 +60,13 @@ class CameraCaptureCubit extends BaseCubit<CameraCaptureState> {
   void use() {
     if (state.stage == CameraStage.review) {
       _enter(CameraStage.accepted, image: state.image);
+    }
+  }
+
+  /// Keeps this page and asks for the camera again
+  void useAndAddPage() {
+    if (state.stage == CameraStage.review && subject.hasPages) {
+      _enter(CameraStage.accepted, image: state.image?.withNextPage());
     }
   }
 

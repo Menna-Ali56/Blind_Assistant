@@ -1,5 +1,10 @@
+import '../../camera_capture/domain/entities/camera_subject.dart';
+
 abstract final class CurrencyFlowPolicy {
   static const int maxAttempts = 3;
+
+  /// The camera takes this many photos with one tap
+  static final int agreeingFrames = CameraSubject.currency.frames;
   static const String reportSource = 'currency_flow';
 
   /// Owns "recognizing", dropped when the flow ends

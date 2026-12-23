@@ -8,11 +8,14 @@ const _local = {ExecutionFeature.currency};
 
 void main() {
   test('cloud lane: a clear note is shown and spoken', () async {
-    final h = CurrencyFlowHarness(photos: [photo], reads: [note(50, 0.95)]);
+    final h = CurrencyFlowHarness(
+      photos: [photo],
+      reads: threeOf(note(50, 0.95)),
+    );
 
     await h.run();
 
-    expect(h.recognizer.lanes, [ExecutionLane.cloud]);
+    expect(h.recognizer.lanes, threeOf(ExecutionLane.cloud));
     expect(h.presenter.shown.single.denomination, 50);
     expect(h.said('50 Egyptian pounds'), isTrue);
     expect(h.flow.isRunning, isFalse);
@@ -21,39 +24,56 @@ void main() {
   test('local model answers alone when it is confident', () async {
     final h = CurrencyFlowHarness(
       photos: [photo],
-      reads: [note(100, 0.9)],
+      reads: threeOf(note(100, 0.9)),
       localModels: _local,
     );
 
     await h.run();
 
-    expect(h.recognizer.lanes, [ExecutionLane.local]);
+    expect(h.recognizer.lanes, threeOf(ExecutionLane.local));
     expect(h.said('100 Egyptian pounds'), isTrue);
   });
 
   test('a weak local answer falls back to the cloud', () async {
     final h = CurrencyFlowHarness(
       photos: [photo],
-      reads: [note(20, 0.3), note(200, 0.9)],
+      reads: [
+        for (final _ in photo.frames) ...[note(20, 0.3), note(200, 0.9)],
+      ],
       localModels: _local,
     );
 
     await h.run();
 
-    expect(h.recognizer.lanes, [ExecutionLane.local, ExecutionLane.cloud]);
+    expect(h.recognizer.lanes, [
+      for (final _ in photo.frames) ...[
+        ExecutionLane.local,
+        ExecutionLane.cloud,
+      ],
+    ]);
     expect(h.presenter.shown.single.denomination, 200);
   });
 
   test('a failing local model falls back to the cloud', () async {
     final h = CurrencyFlowHarness(
       photos: [photo],
-      reads: [StateError('model crashed'), note(10, 0.9)],
+      reads: [
+        for (final _ in photo.frames) ...[
+          StateError('model crashed'),
+          note(10, 0.9),
+        ],
+      ],
       localModels: _local,
     );
 
     await h.run();
 
-    expect(h.recognizer.lanes, [ExecutionLane.local, ExecutionLane.cloud]);
+    expect(h.recognizer.lanes, [
+      for (final _ in photo.frames) ...[
+        ExecutionLane.local,
+        ExecutionLane.cloud,
+      ],
+    ]);
     expect(h.presenter.shown.single.denomination, 10);
     expect(h.failures, isEmpty);
   });
@@ -63,7 +83,7 @@ void main() {
     () async {
       final h = CurrencyFlowHarness(
         photos: [photo, photo],
-        reads: [note(20, 0.3), note(20, 0.9)],
+        reads: [note(20, 0.3), ...threeOf(note(20, 0.9))],
         localModels: _local,
         online: false,
       );
@@ -96,7 +116,11 @@ void main() {
     () async {
       final h = CurrencyFlowHarness(
         photos: [photo, photo],
-        reads: [note(20, 0.3), const NetworkFailure(), note(20, 0.9)],
+        reads: [
+          note(20, 0.3),
+          const NetworkFailure(),
+          ...threeOf(note(20, 0.9)),
+        ],
         localModels: _local,
       );
 
