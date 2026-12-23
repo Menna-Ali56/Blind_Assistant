@@ -68,8 +68,10 @@ class VoiceIntentsClassifier extends LocalIntentClassifier {
 
   bool _isOnlyKeyword(IntentMatch match) {
     final entry = match.entry;
-    if (match.action != IntentAction.execute || entry == null) return false;
-    return entry.locale == CommandLocale.enUs ||
+    if (entry == null) return false;
+    // the model knows Arabic only
+    if (entry.locale == CommandLocale.enUs) return true;
+    return match.action == IntentAction.execute &&
         !modelCommandIds.contains(entry.id);
   }
 
@@ -95,6 +97,7 @@ class VoiceIntentsClassifier extends LocalIntentClassifier {
       action: action,
       entry: entry,
       phrase: needsEntry ? engine.askConfirmReply(decision.intent) : null,
+      isFullQuestion: needsEntry,
       score: decision.score,
     );
   }

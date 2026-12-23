@@ -1,4 +1,5 @@
 import '../../../../core/constants/app_defaults.dart';
+import '../../../../core/constants/app_languages.dart';
 import '../../domain/entities/app_settings.dart';
 
 abstract final class AppSettingsMapper {
@@ -6,6 +7,7 @@ abstract final class AppSettingsMapper {
 
   static Map<String, Object?> toJson(AppSettings settings) => {
     'version': schemaVersion,
+    'language': settings.language.name,
     'voiceRate': settings.voiceRate.name,
     'textScale': settings.textScale,
     'highContrast': settings.highContrast,
@@ -16,6 +18,9 @@ abstract final class AppSettingsMapper {
   static AppSettings fromJson(Map<String, Object?> json) {
     const defaults = AppSettings();
     return AppSettings(
+      language:
+          _enumByName(json['language'], AppLanguage.values) ??
+          defaults.language,
       voiceRate:
           _enumByName(json['voiceRate'], VoiceRate.values) ??
           defaults.voiceRate,

@@ -1,3 +1,4 @@
+import '../../../core/constants/app_languages.dart';
 import '../../../core/output/output_module.dart';
 import '../../settings/domain/entities/app_settings.dart';
 import '../../settings/domain/wake_word_settings.dart';
@@ -38,6 +39,14 @@ class SettingsCommands implements CommandProvider {
       },
       (t) => t.voiceRate,
       (t, s) => t.voiceRateValue(s.voiceRate),
+    ),
+    _command(
+      SettingsCommandIds.languageSwitch,
+      (c, slots) => c.changeLanguage(
+        AppLanguage.values.asNameMap()[slots[SettingsCommandSlots.language]],
+      ),
+      (t) => t.language,
+      (t, s) => t.languageValue(s.language),
     ),
     _cycle(
       SettingsCommandIds.textSizeCycle,

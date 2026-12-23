@@ -1,10 +1,12 @@
 import '../../../core/audio/audio_format.dart';
+import '../../../core/constants/app_languages.dart';
 import '../../../core/errors/errors.dart';
 import '../../../core/tasks/task_cancel_token.dart';
 import '../domain/catalog/catalog_entry.dart';
 import '../domain/catalog/keyword_normalizer.dart';
 import '../domain/catalog/local_intent_classifier.dart';
 import '../domain/catalog/voice_intents_classifier.dart';
+import '../domain/entities/command_locale.dart';
 import '../domain/entities/command_outcome.dart';
 import '../domain/entities/parsed_command.dart';
 import '../domain/interaction/utterance_processor.dart';
@@ -12,6 +14,7 @@ import '../domain/repositories/command_sink.dart';
 import '../presentation/texts/local_voice_texts.dart';
 import '../presentation/texts/local_voice_texts_lookup.dart';
 import '../presentation/texts/voice_assistant_texts_lookup.dart';
+import 'catalog/command_keywords.dart';
 import 'local_speech_transcriber.dart';
 import 'local_voice_settings.dart';
 
@@ -89,12 +92,8 @@ class LocalUtteranceProcessor implements UtteranceProcessor {
     }
     return switch (match.action) {
       IntentAction.execute => _dispatch(match.entry!),
-      IntentAction.confirm || IntentAction.askConfirm => _askConfirm(
-        match,
-        local,
-        isFullPrompt:
-            classifier is VoiceIntentsClassifier && classifier.isReady,
-      ),
+      IntentAction.confirm ||
+      IntentAction.askConfirm => _askConfirm(match, local, lang),
       IntentAction.unavailable => CommandOutcome(spoken: local.unavailable),
       IntentAction.notACommand => CommandOutcome(spoken: local.notACommand),
       IntentAction.repeat ||
@@ -104,14 +103,18 @@ class LocalUtteranceProcessor implements UtteranceProcessor {
 
   CommandOutcome _askConfirm(
     IntentMatch match,
-    LocalVoiceTexts texts, {
-    required bool isFullPrompt,
-  }) {
-    _pendingConfirm = match.entry;
-    final spoken = isFullPrompt
-        ? match.phrase!
-        : texts.askConfirm(match.phrase!);
-    return CommandOutcome(spoken: spoken);
+    LocalVoiceTexts texts,
+    String language,
+  ) {
+    final entry = _pendingConfirm = match.entry;
+    final locale = AppLanguages.localeOf(language) == CommandLocale.arEg.code
+        ? CommandLocale.arEg
+        : CommandLocale.enUs;
+    if (match.isFullQuestion && locale == CommandLocale.arEg) {
+      return CommandOutcome(spoken: match.phrase);
+    }
+    final phrase = CommandKeywords.phraseFor(entry!, locale) ?? match.phrase!;
+    return CommandOutcome(spoken: texts.askConfirm(phrase));
   }
 
   CommandOutcome _dispatch(CatalogEntry entry) {

@@ -1,3 +1,4 @@
+import 'dart:io';
 import 'dart:typed_data';
 
 import 'package:baseer/core/audio/audio_format.dart';
@@ -16,6 +17,9 @@ import 'package:baseer/features/voice_assistant/domain/repositories/command_prov
 import 'package:baseer/features/voice_assistant/domain/repositories/command_registry.dart';
 import 'package:baseer/features/voice_assistant/domain/repositories/command_router.dart';
 import 'package:baseer/features/voice_assistant/navigation_commands/navigation_command_ids.dart';
+import 'package:baseer/features/voice_assistant/domain/catalog/voice_intents_classifier.dart';
+import 'package:baseer/features/voice_assistant/domain/catalog/voice_intents_loader.dart';
+import 'package:baseer/features/voice_assistant/settings_commands/settings_command_ids.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 class _FakeTranscriber implements LocalSpeechTranscriber {
@@ -41,21 +45,26 @@ class _OneProvider implements CommandProvider {
 void main() {
   final clip = AudioClip(Uint8List(4));
 
-  LocalUtteranceProcessor build(List<String> answers, VoiceCommand cmd) {
+  LocalUtteranceProcessor build(
+    List<String> answers,
+    VoiceCommand cmd, {
+    String language = AppLanguages.arabic,
+    LocalIntentClassifier? classifier,
+  }) {
     final registry = CommandRegistry()..add(_OneProvider(cmd));
     final out = OutputCoordinator(const SilentOutputChannel());
     addTearDown(out.dispose);
     return LocalUtteranceProcessor(
       transcriber: _FakeTranscriber(answers),
-      classifier: LocalIntentClassifier(),
+      classifier: classifier ?? LocalIntentClassifier(),
       router: CommandRouter(
         registry: registry,
         output: out,
         supervisor: ErrorSupervisor(),
-        languageCode: () => AppLanguages.arabic,
+        languageCode: () => language,
       ),
       errors: const ErrorHandler(),
-      languageCode: () => AppLanguages.arabic,
+      languageCode: () => language,
     );
   }
 
@@ -95,4 +104,31 @@ void main() {
     expect(runs, 1);
     expect(LocalVoiceSettings.useCloudVoice, isFalse);
   });
+
+  for (final (language, arabic) in const [
+    (AppLanguages.arabic, true),
+    (AppLanguages.english, false),
+  ]) {
+    test('the yes or no question is asked in $language', () async {
+      final p = build(
+        ['كلمني اسرع شوية', 'نعم'],
+        VoiceCommand(
+          id: SettingsCommandIds.voiceRateCycle,
+          run: (slots) async => CommandOutcome(spoken: '$slots'),
+        ),
+        language: language,
+        classifier: VoiceIntentsClassifier(
+          engine: voiceIntentEngineFrom(
+            File(LocalVoiceSettings.intentModelAsset).readAsStringSync(),
+          ),
+        ),
+      );
+      final asked = (await p.process(
+        clip,
+        cancel: TaskCancelToken(),
+      )).fold(onSuccess: (o) => o.spoken!, onFailure: (f) => fail('$f'));
+      expect(asked.contains(RegExp('[\u0600-\u06FF]')), arabic, reason: asked);
+      expect(asked.contains('speak faster'), !arabic, reason: asked);
+    });
+  }
 }

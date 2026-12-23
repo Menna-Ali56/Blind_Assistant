@@ -1,5 +1,3 @@
-import '../../settings/domain/entities/app_settings.dart';
-
 /// Config constants for offline Piper Arabic TTS
 abstract final class SherpaTtsSettings {
   static const String modelFolder = 'models/vits-piper-ar_JO-kareem-medium';
@@ -29,12 +27,4 @@ abstract final class SherpaTtsSettings {
   static const String missingFilesMessage = 'Sherpa TTS model files missing';
   static const String initFailedMessage = 'Sherpa TTS init failed';
   static const String synthFailedMessage = 'Sherpa TTS generation failed';
-
-  static const Map<VoiceRate, double> speeds = {
-    VoiceRate.slow: 0.75,
-    VoiceRate.normal: 1.0,
-    VoiceRate.fast: 1.5,
-  };
-
-  static double speedFor(VoiceRate rate) => speeds[rate] ?? defaultSpeed;
 }

@@ -1,5 +1,6 @@
 import '../../../../core/navigation/app_destination.dart';
 import '../../detection_commands/detection_command_keywords.dart';
+import '../../domain/catalog/catalog_entry.dart';
 import '../../domain/catalog/command_catalog.dart';
 import '../../domain/entities/command_locale.dart';
 import '../../domain/entities/slot_keys.dart';
@@ -7,7 +8,9 @@ import '../../guidance_commands/guidance_command_keywords.dart';
 import '../../navigation_commands/navigation_command_ids.dart';
 import '../../ocr_commands/ocr_command_keywords.dart';
 import '../../session_commands/session_command_ids.dart';
+import '../../settings_commands/language_keywords.dart';
 import '../../settings_commands/settings_command_ids.dart';
+import '../../settings_commands/speech_rate_keywords.dart';
 import '../../vision_commands/vision_command_keywords.dart';
 import 'camera_command_keywords.dart';
 
@@ -71,11 +74,8 @@ abstract final class CommandKeywords {
       const ['مساعدة', 'الاوامر'],
       const ['help', 'list commands'],
     ),
-    _g(
-      SettingsCommandIds.voiceRateCycle,
-      const ['سرعة الصوت', 'غير سرعة الكلام'],
-      const ['cycle voice speed', 'change voice rate'],
-    ),
+    ...speechRateKeywordGroups,
+    ...languageKeywordGroups,
     _g(
       SettingsCommandIds.textSizeCycle,
       const ['حجم الخط', 'كبر الخط'],
@@ -114,6 +114,16 @@ abstract final class CommandKeywords {
     ...visionKeywordGroups,
     ...guidanceKeywordGroups,
   ];
+
+  /// How a command is said in one language, for a question about it
+  static String? phraseFor(CatalogEntry entry, CommandLocale locale) {
+    bool same(KeywordGroup group) =>
+        group.id == entry.id &&
+        group.slots.entries.every((s) => entry.slots[s.key] == s.value);
+    final groups = table.where(same).toList()
+      ..sort((a, b) => b.slots.length.compareTo(a.slots.length));
+    return groups.firstOrNull?.phrases[locale]?.firstOrNull;
+  }
 
   static final List<String> allIds = table
       .map((g) => g.id)

@@ -6,16 +6,17 @@ import 'settings_commands_harness.dart';
 
 /// Field positions in the settings props that have no voice command on purpose
 /// The last one is the wake word because the app ships without its model
-const Set<int> documentedExclusions = {4};
+const Set<int> documentedExclusions = {5};
 
 void main() {
-  test('the four commands are listed with their ids', () async {
+  test('the five commands are listed with their ids', () async {
     final harness = SettingsCommandsHarness();
     final ids = harness.commands.map((c) => c.id).toList();
     await harness.dispose();
 
     expect(ids, [
       'settings.voice_rate.cycle',
+      'settings.language.switch',
       'settings.text_size.cycle',
       'settings.high_contrast.toggle',
       'settings.haptics.toggle',

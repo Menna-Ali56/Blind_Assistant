@@ -4,6 +4,7 @@ import 'package:get_it/get_it.dart';
 import '../../core/di/di_module.dart';
 import '../../core/errors/errors.dart';
 import '../../core/output/output_channel.dart';
+import '../settings/domain/speech_rates.dart';
 import '../settings/presentation/cubit/settings_cubit.dart';
 import 'contracts/piper_model_installer.dart';
 import 'data/asset_piper_model_installer.dart';
@@ -20,13 +21,16 @@ class TextToSpeechModule implements DiModule {
 
   @override
   void register(GetIt locator) {
+    double speed() => locator.isRegistered<SettingsCubit>()
+        ? SpeechRates.of(locator<SettingsCubit>().state.settings.voiceRate)
+        : SherpaTtsSettings.defaultSpeed;
     if (!locator.isRegistered<FlutterTts>()) {
       locator.registerLazySingleton<FlutterTts>(FlutterTts.new);
     }
 
     if (!locator.isRegistered<FlutterTtsDataSource>()) {
       locator.registerLazySingleton<FlutterTtsDataSource>(
-        () => FlutterTtsDataSource(locator<FlutterTts>()),
+        () => FlutterTtsDataSource(locator<FlutterTts>(), speed: speed),
       );
     }
 
@@ -66,11 +70,7 @@ class TextToSpeechModule implements DiModule {
           sherpa: locator<SherpaTtsDataSource>(),
           player: locator<WaveAudioPlayer>(),
           fallback: locator<TtsSpeechChannel>(),
-          speed: () => locator.isRegistered<SettingsCubit>()
-              ? SherpaTtsSettings.speedFor(
-                  locator<SettingsCubit>().state.settings.voiceRate,
-                )
-              : SherpaTtsSettings.defaultSpeed,
+          speed: speed,
           logger: locator.isRegistered<ErrorLogger>()
               ? locator<ErrorLogger>()
               : const ErrorLogger(),

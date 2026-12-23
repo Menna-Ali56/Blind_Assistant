@@ -2,12 +2,14 @@ import '../../../core/consent/consent_scope.dart';
 import '../../../core/constants/app_languages.dart';
 import '../domain/entities/app_settings.dart';
 import 'cubit/text_size_step.dart';
+import 'texts/settings_strings_ar.dart';
+import 'texts/settings_strings_en.dart';
 
 class SettingsStrings {
   SettingsStrings.of(String languageCode)
     : _t = languageCode.toLowerCase().startsWith(AppLanguages.arabic)
-          ? _ar
-          : _en;
+          ? arabicSettingsStrings
+          : englishSettingsStrings;
   final Map<String, String> _t;
   String _s(String key) => _t[key]!;
 
@@ -17,6 +19,7 @@ class SettingsStrings {
   String get sectionPreferences => _s('sectionPreferences');
   String get sectionPrivacy => _s('sectionPrivacy');
   String get loading => _s('loading');
+  String get language => _s('language');
   String get voiceRate => _s('voiceRate');
   String get textSize => _s('textSize');
   String get highContrast => _s('highContrast');
@@ -45,6 +48,8 @@ class SettingsStrings {
     ConsentScope.audioUpload => audioUpload,
   };
 
+  String languageValue(AppLanguage language) => _s('language_${language.name}');
+
   String voiceRateValue(VoiceRate rate) => _s('rate_${rate.name}');
 
   String textSizeValue(TextSizeStep step) => _s('size_${step.name}');
@@ -56,91 +61,4 @@ class SettingsStrings {
   /// What a screen reader says for a row.
   String rowLabel(String label, String value) =>
       '$label${_s('separator')}$value';
-
-  static const Map<String, String> _ar = {
-    'separator': '، ',
-    'title': 'الإعدادات',
-    'eyebrow': 'الحساب والتفضيلات',
-    'sectionAccessibility': 'إمكانية الوصول',
-    'sectionPreferences': 'التفضيلات',
-    'sectionPrivacy': 'الخصوصية والبيانات',
-    'loading': 'جارٍ تحميل الإعدادات',
-    'voiceRate': 'سرعة الصوت',
-    'textSize': 'حجم الخط',
-    'highContrast': 'التباين العالي',
-    'haptics': 'الاهتزاز',
-    'wakeWord': '«يا بصير»',
-    'imageUpload': 'إرسال الصور',
-    'audioUpload': 'إرسال الصوت',
-    'logout': 'تسجيل الخروج',
-    'logoutValue': 'نقرتان',
-    'logoutHint': 'انقر مرتين لتسجيل الخروج',
-    'deleteData': 'حذف بياناتي',
-    'deleteValue': 'نقرتان',
-    'changeHint': 'انقر مرتين للتغيير',
-    'deleteHint': 'انقر مرتين للحذف',
-    'rate_slow': 'بطيء',
-    'rate_normal': 'عادي',
-    'rate_fast': 'سريع',
-    'size_normal': 'عادي',
-    'size_large': 'كبير',
-    'size_extraLarge': 'كبير جدًا',
-    'on': 'مفعّل',
-    'off': 'متوقف',
-    'allowed': 'مسموح',
-    'notAllowed': 'غير مسموح',
-    'deleteTitle': 'حذف بياناتك؟',
-    'deleteMessage':
-        'سيتم مسح إعداداتك وبياناتك من هذا الجهاز. لا يمكن التراجع.',
-    'deleteConfirm': 'احذف',
-    'deleteCancel': 'إلغاء',
-    'deletedTitle': 'تم المسح',
-    'deletedMessage': 'تم مسح بياناتك من الجهاز.',
-    'back': 'رجوع إلى الإعدادات',
-    'goBack': 'رجوع',
-  };
-
-  static const Map<String, String> _en = {
-    'separator': ', ',
-    'title': 'Settings',
-    'eyebrow': 'ACCOUNT & PREFERENCES',
-    'sectionAccessibility': 'ACCESSIBILITY',
-    'sectionPreferences': 'PREFERENCES',
-    'sectionPrivacy': 'PRIVACY & DATA',
-    'loading': 'Loading settings',
-    'voiceRate': 'Voice speed',
-    'textSize': 'Text size',
-    'highContrast': 'High contrast',
-    'haptics': 'Vibration',
-    'wakeWord': '"Ya Baseer" voice trigger',
-    'imageUpload': 'Send photos',
-    'audioUpload': 'Send audio',
-    'logout': 'Log out',
-    'logoutValue': 'Double tap',
-    'logoutHint': 'Double tap to log out',
-    'deleteData': 'Delete my data',
-    'deleteValue': 'Double tap',
-    'changeHint': 'Double tap to change',
-    'deleteHint': 'Double tap to delete',
-    'rate_slow': 'Slow',
-    'rate_normal': 'Normal',
-    'rate_fast': 'Fast',
-    'size_normal': 'Normal',
-    'size_large': 'Large',
-    'size_extraLarge': 'Extra large',
-    'on': 'On',
-    'off': 'Off',
-    'allowed': 'Allowed',
-    'notAllowed': 'Not allowed',
-    'deleteTitle': 'Delete your data?',
-    'deleteMessage':
-        'This removes your settings and data from this device. '
-        'It cannot be undone.',
-    'deleteConfirm': 'Delete',
-    'deleteCancel': 'Cancel',
-    'deletedTitle': 'Data deleted',
-    'deletedMessage': 'Your data was removed from this device.',
-    'back': 'Back to settings',
-    'goBack': 'Back',
-  };
 }

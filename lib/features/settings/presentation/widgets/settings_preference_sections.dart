@@ -44,13 +44,19 @@ class SettingsPreferenceSections extends StatelessWidget {
               Icons.volume_up_outlined,
               strings.voiceRate,
               strings.voiceRateValue(settings.voiceRate),
-              cubit.cycleVoiceRate,
+              cubit.tapVoiceRate,
             ),
           ],
         ),
         SettingsSectionCard(
           label: strings.sectionPreferences,
           rows: [
+            _row(
+              Icons.language,
+              strings.language,
+              strings.languageValue(settings.language),
+              cubit.tapLanguage,
+            ),
             _row(
               Icons.vibration,
               strings.haptics,

@@ -6,6 +6,8 @@ abstract final class SettingsCommandSlots {
   static const String faster = 'faster';
   static const String slower = 'slower';
 
+  static const String language = 'language';
+
   static const Map<String, bool> wantedStates = {on: true, off: false};
 
   static bool shouldFlip(Map<String, String> slots, {required bool current}) {

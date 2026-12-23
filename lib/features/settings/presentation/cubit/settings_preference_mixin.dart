@@ -1,11 +1,29 @@
+import '../../../../core/constants/app_languages.dart';
 import '../../../../core/cubit/base_cubit.dart';
 import '../../domain/entities/app_settings.dart';
 import 'settings_state.dart';
 import 'settings_store_runner.dart';
+import 'settings_voice.dart';
 import 'text_size_step.dart';
 
 mixin SettingsPreferenceMixin on BaseCubit<SettingsState> {
   SettingsStoreRunner get storeRunner;
+  SettingsVoice get voice;
+
+  /// The new speed is heard at once
+  Future<void> tapVoiceRate() async {
+    await cycleVoiceRate();
+    voice.voiceRate(state.settings);
+  }
+
+  Future<void> tapLanguage() async {
+    await changeLanguage();
+    voice.language(state.settings);
+  }
+
+  /// Goes to the other language when none is named
+  Future<void> changeLanguage([AppLanguage? wanted]) =>
+      updateSettings((s) => s.copyWith(language: wanted ?? s.language.next));
 
   Future<void> cycleVoiceRate() => updateSettings(
     (s) => s.copyWith(

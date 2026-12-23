@@ -1,12 +1,12 @@
 import 'package:get_it/get_it.dart';
 
 import '../accessibility/screen_reader_status.dart';
-import '../constants/app_languages.dart';
 import '../di/di_module.dart';
 import '../errors/errors.dart';
 import '../feedback/cue_output.dart';
 import '../feedback/no_cue_output.dart';
 import '../feedback/shared_audio_focus.dart';
+import '../localization/current_language.dart';
 import 'announcement_channel.dart';
 import 'audio_focus.dart';
 import 'audio_session_focus.dart';
@@ -15,7 +15,7 @@ import 'output_channel.dart';
 import 'output_coordinator.dart';
 import 'screen_reader_aware_channel.dart';
 
-String defaultLanguageCode() => AppLanguages.arabic;
+export '../localization/current_language.dart' show defaultLanguageCode;
 
 class OutputModule implements DiModule {
   const OutputModule({this.languageCode = defaultLanguageCode});

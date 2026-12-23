@@ -3,6 +3,7 @@ import 'dart:async';
 import 'package:baseer/core/constants/app_languages.dart';
 import 'package:baseer/core/output/output.dart';
 import 'package:baseer/features/settings/domain/entities/app_settings.dart';
+import 'package:baseer/features/settings/domain/speech_rates.dart';
 import 'package:baseer/features/text_to_speech/text_to_speech.dart';
 import 'package:flutter_test/flutter_test.dart';
 
@@ -20,7 +21,7 @@ void main() {
       ),
       player: player,
       fallback: fallback,
-      speed: () => SherpaTtsSettings.speedFor(VoiceRate.fast),
+      speed: () => SpeechRates.of(VoiceRate.fast),
     );
 
     await channel.speak(

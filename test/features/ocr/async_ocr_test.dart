@@ -101,7 +101,9 @@ void main() {
         sampleOcrImage,
         lane: ExecutionLane.cloud,
       );
-      await Future<void>.delayed(const Duration(milliseconds: 30));
+      while (adapter.to(ApiPaths.task(_id)).isEmpty) {
+        await Future<void>.delayed(const Duration(milliseconds: 1));
+      }
       recognizer.cancel();
       final doc = await running;
 

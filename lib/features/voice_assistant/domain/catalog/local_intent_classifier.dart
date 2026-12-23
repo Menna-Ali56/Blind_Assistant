@@ -19,6 +19,7 @@ class IntentMatch {
     required this.action,
     this.entry,
     this.phrase,
+    this.isFullQuestion = false,
     this.score = 0.0,
   });
 
@@ -27,6 +28,9 @@ class IntentMatch {
   final IntentAction action;
   final CatalogEntry? entry;
   final String? phrase;
+
+  /// True when [phrase] is already a whole question in Arabic
+  final bool isFullQuestion;
   final double score;
 }
 
