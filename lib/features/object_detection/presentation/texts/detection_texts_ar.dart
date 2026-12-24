@@ -4,7 +4,7 @@ import 'detection_texts.dart';
 import 'object_labels_ar.dart';
 
 const DetectionTexts arabicDetectionTexts = DetectionTexts(
-  title: 'إيه اللي قدامي',
+  title: 'قدامي إيه',
   obstaclesTitle: 'تنبيه العوائق',
   warningsOn: 'تنبيه العوائق يعمل الآن.',
   previewLabel: 'عرض الكاميرا',
@@ -13,7 +13,7 @@ const DetectionTexts arabicDetectionTexts = DetectionTexts(
   resumeAction: 'كمل',
   pausedMessage: 'تم الإيقاف مؤقتا. قل كمل الكشف للمتابعة.',
   startAction: 'ابدأ تاني',
-  hubHint: 'وجه الكاميرا قدامك وأنا هقولك الحاجات اللي شايفها ومكانها.',
+  hubHint: 'وجه الكاميرا قدامك وأنا هقولك شايف إيه وفين.',
   hubAction: 'ابدأ',
   nothingSeen: 'لا أرى شيئا واضحا.',
   tooDark: 'المكان مظلم ولا أرى جيدا. لا تعتمد علي هنا.',
@@ -28,8 +28,7 @@ const DetectionTexts arabicDetectionTexts = DetectionTexts(
   },
   labels: arabicObjectLabels,
   messages: {
-    DetectionStage.loading:
-        'ثانية واحدة، بشوف إيه اللي قدامك. حرك الهاتف ببطء.',
+    DetectionStage.loading: 'ثانية واحدة، بشوف قدامك إيه. حرك الهاتف ببطء.',
     DetectionStage.running: 'جاري البحث عن الأشياء أمامك.',
     DetectionStage.modelMissing:
         'نموذج التعرف على الأشياء غير موجود على الهاتف.',

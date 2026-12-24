@@ -35,12 +35,12 @@ const HomeTexts arabicHomeTexts = HomeTexts(
   assistantTitle: 'أقدر أساعدك في إيه؟',
   assistantSubtitle: 'اضغط واتكلم مع المساعد',
   quickActionsEyebrow: 'اختيارات سريعة',
-  quickActionsTitle: 'اعرف اللي حواليك',
+  quickActionsTitle: 'اعرف حواليك إيه',
   notReady: 'مش متاحة دلوقتي',
   cards: {
     HomeCard.objects: HomeCardText(
       title: 'اعرف الأشياء',
-      subtitle: 'اعرف إيه اللي قدامك',
+      subtitle: 'اعرف قدامك إيه',
     ),
     HomeCard.readText: HomeCardText(
       title: 'اقرأ نص',
@@ -53,13 +53,13 @@ const HomeTexts arabicHomeTexts = HomeTexts(
     ),
     HomeCard.scene: HomeCardText(
       title: 'وصف المكان',
-      subtitle: 'اسمع وصف للي حواليك',
+      subtitle: 'اسمع وصف المكان حواليك',
       hint: 'بيفتح الكاميرا ويوصف المكان في كام جملة',
     ),
     HomeCard.safeWalk: HomeCardText(
       title: 'تنبيه العوائق',
       subtitle: 'تنبيه بالأشياء القريبة منك',
-      hint: 'بيفتح الكاميرا وينبهك للحاجات اللي في طريقك',
+      hint: 'بيفتح الكاميرا وينبهك لأي حاجة في طريقك',
     ),
     HomeCard.indoor: HomeCardText(
       title: 'الملاحة الداخلية',

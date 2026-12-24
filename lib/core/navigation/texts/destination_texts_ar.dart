@@ -12,7 +12,7 @@ const DestinationTexts arabicDestinationTexts = {
   ),
   AppDestination.detect: DestinationText(
     label: 'الكشف',
-    hint: 'اعرف الأشياء اللي حواليك',
+    hint: 'اعرف الأشياء حواليك',
   ),
   AppDestination.assistant: DestinationText(
     label: 'المساعد',
