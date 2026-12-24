@@ -15,8 +15,9 @@ class LineBox {
   final int height;
 }
 
-/// Finds the lines of a page from top to bottom
-/// A detection model can take this place later without other changes
+/// Finds the lines of a page in the order they are read
 abstract interface class TextLineFinder {
   Future<List<LineBox>> find(img.Image page);
+
+  Future<void> close();
 }

@@ -28,6 +28,9 @@ class InkLineFinder implements TextLineFinder {
   Future<List<LineBox>> find(img.Image page) =>
       Isolate.run(() => _linesOf(page));
 
+  @override
+  Future<void> close() async {}
+
   static List<LineBox> _linesOf(img.Image page) {
     final mask = InkMask.of(page);
     final bands = _join(_bands(mask));

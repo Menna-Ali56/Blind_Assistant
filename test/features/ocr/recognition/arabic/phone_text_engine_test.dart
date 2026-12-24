@@ -32,6 +32,9 @@ class _TwoLines implements TextLineFinder {
     LineBox(left: 0, top: 0, width: 40, height: 10),
     LineBox(left: 0, top: 20, width: 30, height: 10),
   ];
+
+  @override
+  Future<void> close() async {}
 }
 
 /// Checks the file for real and answers with the size of each line

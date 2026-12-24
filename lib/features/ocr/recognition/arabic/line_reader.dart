@@ -8,6 +8,7 @@ import '../../../object_detection/data/ort/ort_model.dart';
 import 'arabic_ocr_settings.dart';
 import 'line_characters.dart';
 import 'line_tensor.dart';
+import 'ocr_model_opener.dart';
 
 abstract interface class LineReader {
   /// Gives false when the model file is missing or was changed
@@ -18,13 +19,10 @@ abstract interface class LineReader {
   Future<void> close();
 }
 
-/// Opens a model that already passed its hash check
-typedef ModelOpener = Future<OrtModel> Function(String path);
-
 class OrtLineReader implements LineReader {
   OrtLineReader({
     required this._modelFile,
-    this._open = _openModel,
+    this._open = openOcrModel,
     AssetBundle? assets,
   }) : _assets = assets ?? rootBundle;
 
@@ -33,10 +31,6 @@ class OrtLineReader implements LineReader {
   final AssetBundle _assets;
   OrtModel? _model;
   LineCharacters? _characters;
-
-  static Future<OrtModel> _openModel(String path) => Isolate.run(
-    () => OrtModel.open(path, threads: ArabicOcrSettings.threads),
-  );
 
   @override
   Future<bool> load() async {

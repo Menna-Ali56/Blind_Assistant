@@ -17,7 +17,8 @@ const String _stretch = '\u0640';
 ///
 /// Known words get their Egyptian marks, digits become words and a closed ta
 /// is heard as t before the word it belongs to and as h elsewhere. A word that
-/// is not known, as in a page that was read, goes through as it is written
+/// is not known, as in a page that was read, keeps its letters without marks
+/// Every jeem is said the way of Cairo
 String spokenArabicOf(String text) {
   final clean = ArabicMarks.ordered(text)
       .replaceAll(_stretch, '')
@@ -38,6 +39,7 @@ String spokenArabicOf(String text) {
       .toString()
       .replaceAll(RegExp(' {2,}'), ' ')
       .replaceAllMapped(_loosePoint, (match) => match[1]!)
+      .replaceAll(ArabicMarks.jeem, ArabicMarks.cairoJeem)
       .trim();
 }
 

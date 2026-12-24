@@ -7,6 +7,7 @@ import 'package:baseer/core/errors/errors.dart';
 import 'package:baseer/core/inference/mobile_action.dart';
 import 'package:baseer/core/output/output.dart';
 import 'package:baseer/core/tasks/task_cancel_token.dart';
+import 'package:baseer/features/voice_assistant/data/command_log.dart';
 import 'package:baseer/features/voice_assistant/data/local_speech_transcriber.dart';
 import 'package:baseer/features/voice_assistant/data/local_utterance_processor.dart';
 import 'package:baseer/features/voice_assistant/data/local_voice_settings.dart';
@@ -50,6 +51,7 @@ void main() {
     VoiceCommand cmd, {
     String language = AppLanguages.arabic,
     LocalIntentClassifier? classifier,
+    CommandLog log = const CommandLog(),
   }) {
     final registry = CommandRegistry()..add(_OneProvider(cmd));
     final out = OutputCoordinator(const SilentOutputChannel());
@@ -65,6 +67,7 @@ void main() {
       ),
       errors: const ErrorHandler(),
       languageCode: () => language,
+      log: log,
     );
   }
 
@@ -81,6 +84,32 @@ void main() {
     await Future<void>.delayed(Duration.zero);
     expect(res.isSuccess, isTrue);
     expect(runs, 1);
+  });
+
+  test('what was heard and what it was taken for is written', () async {
+    final lines = <String>[];
+    final p = build(
+      ['افتح الإعدادات', 'المكان', 'لا', ''],
+      VoiceCommand(
+        id: openCommandId(settingsCommandName),
+        run: (_) async => const CommandOutcome(),
+      ),
+      log: CommandLog(write: lines.add),
+    );
+    for (var i = 0; i < 4; i++) {
+      await p.process(clip, cancel: TaskCancelToken());
+    }
+    expect(lines, hasLength(4));
+    expect(
+      lines.first,
+      startsWith(
+        'baseer_command heard="افتح الإعدادات" action=execute '
+        'command=${openCommandId(settingsCommandName)} score=',
+      ),
+    );
+    expect(lines[1], contains('action=askConfirm'));
+    expect(lines[2], contains('heard="لا" action=no command='));
+    expect(lines[3], 'baseer_command heard="" action=none');
   });
 
   test('ask_confirm asks and executes after yes', () async {

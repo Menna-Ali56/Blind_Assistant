@@ -1,8 +1,8 @@
 #!/usr/bin/env bash
 set -euo pipefail
 
-if [ "$#" -ne 4 ] && [ "$#" -ne 5 ]; then
-  echo "Usage: $0 <vad-dir> <asr-dir> <vision-dir> <currency-dir> [arabic-ocr-file]" >&2
+if [ "$#" -lt 4 ] || [ "$#" -gt 6 ]; then
+  echo "Usage: $0 <vad-dir> <asr-dir> <vision-dir> <currency-dir> [arabic-ocr-file] [line-detection-file]" >&2
   exit 1
 fi
 
@@ -11,6 +11,7 @@ ASR_DIR="$2"
 VISION_DIR="$3"
 CURRENCY_DIR="$4"
 OCR_SOURCE="${5:-}"
+LINES_SOURCE="${6:-}"
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 REPO_ROOT="$(cd "$SCRIPT_DIR/.." && pwd)"
 VOICE_TARGET="$REPO_ROOT/android/app/src/main/assets/voice_models"
@@ -24,6 +25,7 @@ DETECTOR_FILE="dfine_small_int8.onnx"
 OBSTACLE_FILE="efficientdet_lite0_int8.tflite"
 OCR_TARGET="$REPO_ROOT/android/app/src/main/assets/ocr_models"
 OCR_FILE="arabic_PP-OCRv5_mobile_rec_fp16.onnx"
+LINES_FILE="PP-OCRv5_mobile_det.onnx"
 CURRENCY_FILE="mobilenetv3_large_egp_fp16.onnx"
 VERSION_FILE="version.txt"
 
@@ -41,6 +43,11 @@ done
 
 if [ -n "$OCR_SOURCE" ] && [ ! -f "$OCR_SOURCE" ]; then
   echo "Missing required file: $OCR_SOURCE" >&2
+  exit 1
+fi
+
+if [ -n "$LINES_SOURCE" ] && [ ! -f "$LINES_SOURCE" ]; then
+  echo "Missing required file: $LINES_SOURCE" >&2
   exit 1
 fi
 
@@ -71,4 +78,12 @@ if [ -n "$OCR_SOURCE" ]; then
   cp "$OCR_SOURCE" "$OCR_TARGET/$OCR_FILE"
   sha256sum "$OCR_TARGET/$OCR_FILE" | awk '{print $1}' > "$OCR_TARGET/$VERSION_FILE"
   echo "Staged ocr_models, build with --dart-define=ARABIC_OCR_SHA256=$(cat "$OCR_TARGET/$VERSION_FILE")"
+  rm -f "$OCR_TARGET/$LINES_FILE"
+  if [ -n "$LINES_SOURCE" ]; then
+    cp "$LINES_SOURCE" "$OCR_TARGET/$LINES_FILE"
+    LINES_HASH="$(sha256sum "$OCR_TARGET/$LINES_FILE" | awk '{print $1}')"
+    # the marker changes too so a phone that has the reader copies both again
+    echo "$(cat "$OCR_TARGET/$VERSION_FILE")-$LINES_HASH" > "$OCR_TARGET/$VERSION_FILE"
+    echo "and with --dart-define=ARABIC_OCR_DET_SHA256=$LINES_HASH"
+  fi
 fi

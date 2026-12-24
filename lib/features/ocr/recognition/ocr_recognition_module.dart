@@ -9,7 +9,9 @@ import '../contracts/ocr_recognizer.dart';
 import 'arabic/arabic_ocr_settings.dart';
 import 'arabic/arabic_text_engine.dart';
 import 'arabic/ink_line_finder.dart';
+import 'arabic/line_detection_settings.dart';
 import 'arabic/line_reader.dart';
+import 'arabic/ort_line_finder.dart';
 import 'arabic/text_line_finder.dart';
 import 'mlkit_model_catalog.dart';
 import 'mlkit_ocr_recognizer.dart';
@@ -21,11 +23,11 @@ import 'text_engine.dart';
 class OcrRecognitionModule implements DiModule {
   const OcrRecognitionModule({
     this.arabicSha256 = ArabicOcrSettings.modelSha256,
-    this.lineFinder = const InkLineFinder(),
+    this.linesSha256 = LineDetectionSettings.modelSha256,
   });
 
   final String arabicSha256;
-  final TextLineFinder lineFinder;
+  final String linesSha256;
 
   @override
   void register(GetIt locator) {
@@ -48,23 +50,43 @@ class OcrRecognitionModule implements DiModule {
     }
   }
 
+  /// Lines are found by their ink until the detection model has its hash
+  TextLineFinder lineFinder(GetIt locator) {
+    if (linesSha256.isEmpty) return const InkLineFinder();
+    return OrtLineFinder(
+      modelFile: _modelFile(
+        locator,
+        LineDetectionSettings.modelFile,
+        linesSha256,
+      ),
+      simple: const InkLineFinder(),
+    );
+  }
+
   /// Needs only the hash of the model, a build without it reads Latin text
   ArabicTextEngine? _arabic(GetIt locator) {
     if (arabicSha256.isEmpty) return null;
     return ArabicTextEngine(
-      finder: lineFinder,
-      reader: OrtLineReader(modelFile: _modelFile(locator)),
+      finder: lineFinder(locator),
+      reader: OrtLineReader(
+        modelFile: _modelFile(
+          locator,
+          ArabicOcrSettings.modelFile,
+          arabicSha256,
+        ),
+      ),
     );
   }
 
-  VerifiedModelFile _modelFile(GetIt locator) => VerifiedModelFile(
-    folder: externalModelRoot,
-    subfolder: ArabicOcrSettings.modelsFolder,
-    fileName: ArabicOcrSettings.modelFile,
-    expectedHash: arabicSha256,
-    beforeRead: () async {
-      if (!locator.isRegistered<BundledModelRegistry>()) return;
-      await locator<BundledModelRegistry>().ocr.ensureInstalled();
-    },
-  );
+  VerifiedModelFile _modelFile(GetIt locator, String name, String sha256) =>
+      VerifiedModelFile(
+        folder: externalModelRoot,
+        subfolder: ArabicOcrSettings.modelsFolder,
+        fileName: name,
+        expectedHash: sha256,
+        beforeRead: () async {
+          if (!locator.isRegistered<BundledModelRegistry>()) return;
+          await locator<BundledModelRegistry>().ocr.ensureInstalled();
+        },
+      );
 }

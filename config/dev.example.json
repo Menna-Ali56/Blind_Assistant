@@ -3,5 +3,6 @@
   "PHOTO_QUESTIONS": false,
   "WALKING_ROUTES": false,
   "OPEN_VOICE_QUESTIONS": false,
-  "ARABIC_OCR_SHA256": ""
+  "ARABIC_OCR_SHA256": "",
+  "ARABIC_OCR_DET_SHA256": ""
 }

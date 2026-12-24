@@ -5,6 +5,10 @@ abstract final class ArabicMarks {
   static const String alef = '\u0627';
   static const String closedTa = '\u0629';
   static const String openTa = '\u062A';
+  static const String jeem = '\u062C';
+
+  /// The letter the voice reads as the hard g of Cairo
+  static const String cairoJeem = '\u06AF';
   static const String ha = '\u0647';
   static const String kasra = '\u0650';
   static const String fatha = '\u064E';

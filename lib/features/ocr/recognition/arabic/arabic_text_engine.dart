@@ -48,5 +48,8 @@ class ArabicTextEngine implements TextEngine {
   }
 
   @override
-  Future<void> close() => _reader.close();
+  Future<void> close() async {
+    await _finder.close();
+    await _reader.close();
+  }
 }
