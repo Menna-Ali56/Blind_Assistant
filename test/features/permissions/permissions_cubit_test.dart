@@ -42,6 +42,21 @@ void main() {
     });
   });
 
+  test('says ready only when nothing was refused', () async {
+    await harness.cubit.refresh();
+    harness.cubit.finish();
+    await pumpEventQueue();
+    expect(harness.channel.spoken.single, contains('did not allow'));
+
+    for (final kind in PermissionKind.askedAtStart) {
+      harness.repository.current[kind] = AccessStatus.granted;
+    }
+    await harness.cubit.refresh();
+    harness.cubit.finish();
+    await pumpEventQueue();
+    expect(harness.channel.spoken.last, 'The permissions are ready.');
+  });
+
   group('request', () {
     test('granted answer is stored and spoken', () async {
       await harness.cubit.refresh();

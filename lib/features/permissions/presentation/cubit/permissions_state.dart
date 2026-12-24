@@ -25,6 +25,9 @@ class PermissionsState extends Equatable {
       .where((kind) => !statusOf(kind).isGranted && !skipped.contains(kind))
       .firstOrNull;
 
+  bool get hasAll =>
+      PermissionKind.askedAtStart.every((kind) => statusOf(kind).isGranted);
+
   bool get isComplete => loaded && pending == null;
 
   PermissionsState copyWith({

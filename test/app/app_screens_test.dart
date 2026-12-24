@@ -1,3 +1,4 @@
+import 'package:baseer/core/constants/app_languages.dart';
 import 'package:baseer/core/di/injector.dart';
 import 'package:baseer/core/inference/currency_result.dart';
 import 'package:baseer/core/navigation/app_destination.dart';
@@ -11,9 +12,12 @@ import 'package:baseer/features/object_detection/object_detection_route.dart';
 import 'package:baseer/features/permissions/permissions.dart';
 import 'package:baseer/features/qr_scanner/qr_scanner_route.dart';
 import 'package:baseer/features/scene_description/scene_description_route.dart';
+import 'package:baseer/features/settings/presentation/cubit/settings_cubit.dart';
 import 'package:baseer/features/settings/settings_route.dart';
 import 'package:baseer/features/theme/presentation/cubit/theme_cubit.dart';
 import 'package:baseer/features/theme/presentation/cubit/theme_state.dart';
+import 'package:baseer/features/walking_route/walking_route_route.dart';
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 
@@ -24,6 +28,8 @@ const Map<String, Size> _sizes = {
   'small phone': Size(320, 568),
   'phone': Size(360, 740),
   'phone on its side': Size(740, 360),
+  'small phone on its side': Size(568, 320),
+  'tablet on its side': Size(1280, 800),
   'tablet': Size(800, 1280),
   'desktop': Size(1920, 1080),
 };
@@ -45,6 +51,11 @@ final Map<String, Object?> _screens = {
   sceneDescriptionPath: null,
   currencyResultPath: _money,
   navigationPath: null,
+  walkingRoutePath: null,
+  photoQuestionPath: CapturedImage(
+    bytes: Uint8List(1),
+    capturedAt: DateTime(2026),
+  ),
   qrScannerPath: null,
   DisclaimerSettings.path: null,
   permissionsPath: null,
@@ -60,13 +71,19 @@ void _resize(WidgetTester tester, Size size) {
 
 void main() {
   for (final MapEntry(key: name, value: size) in _sizes.entries) {
-    for (final scale in const [1.0, 2.0]) {
-      testWidgets('every screen fits a $name at text size $scale', (
+    for (final (language, scale) in const [
+      (AppLanguage.arabic, 1.0),
+      (AppLanguage.arabic, 2.0),
+      (AppLanguage.english, 2.0),
+    ]) {
+      final words = language.name;
+      testWidgets('every screen fits a $name at text size $scale in $words', (
         tester,
       ) async {
         _resize(tester, size);
         final app = AppHarness();
         await app.start(tester);
+        await sl<SettingsCubit>().changeLanguage(language);
         tester.platformDispatcher.textScaleFactorTestValue = scale;
         addTearDown(tester.platformDispatcher.clearTextScaleFactorTestValue);
         final problems = <String>[];

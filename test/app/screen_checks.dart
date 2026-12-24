@@ -3,18 +3,19 @@ import 'package:flutter/rendering.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 /// Text that got less height than it needs at its own width
-/// The test font is far wider than the real one so titles of the app bar are
-/// checked in the real app and not here
+/// The test font is far wider than the real one so titles of the app bar and
+/// names in the bottom bar are checked in the real app and not here
 List<String> cutTexts(WidgetTester tester) {
-  final titles = {
-    for (final bar in find.byType(AppBar).evaluate())
-      ..._texts(bar.renderObject!),
+  final bars = {
+    for (final type in [AppBar, NavigationBar])
+      for (final bar in find.byType(type).evaluate())
+        ..._texts(bar.renderObject!),
   };
   return [
     for (final object in tester.allRenderObjects)
       if (object is RenderParagraph &&
           object.hasSize &&
-          !titles.contains(object) &&
+          !bars.contains(object) &&
           _isCut(object))
         object.text.toPlainText(),
   ];

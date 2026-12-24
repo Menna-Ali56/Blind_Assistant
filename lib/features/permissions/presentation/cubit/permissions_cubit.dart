@@ -59,7 +59,7 @@ class PermissionsCubit extends BaseCubit<PermissionsState> {
 
   void finish() {
     progress.markCompleted();
-    _say(texts.doneMessage);
+    _say(state.hasAll ? texts.doneMessage : texts.partlyDoneMessage);
   }
 
   void _apply(Map<PermissionKind, AccessStatus> latest) {

@@ -48,7 +48,7 @@ class _PermissionPromptViewState extends State<PermissionPromptView> {
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
             Text(
-              texts.label(kind),
+              texts.heading(kind),
               style: theme.headlineMedium,
               textAlign: TextAlign.center,
             ).asHeader(),

@@ -10,6 +10,7 @@ class MainActivity : FlutterActivity() {
         AssetCopyChannel(applicationContext.assets).register(messenger)
         LiteModelChannel().register(messenger)
         WatchdogChannel(applicationContext).register(messenger)
+        SignatureChannel().register(messenger)
         PositionChannel(applicationContext).register(messenger)
         ScreenChannel(window).register(messenger)
     }
