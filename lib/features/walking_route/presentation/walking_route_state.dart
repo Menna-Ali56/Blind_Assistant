@@ -28,6 +28,12 @@ class WalkingRouteState extends Equatable {
     this.saved,
   });
 
+  const WalkingRouteState.stopped(
+    Failure failure,
+    WalkStage stage, [
+    WalkRoute? saved,
+  ]) : this(stage: stage, failure: failure, saved: saved);
+
   final WalkStage stage;
   final List<WalkPlace> places;
   final WalkRoute? route;

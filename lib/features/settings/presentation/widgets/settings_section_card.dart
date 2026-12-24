@@ -1,6 +1,8 @@
 import 'package:flutter/material.dart';
 
 import '../../../../core/constants/app_dimens.dart';
+import '../../../../core/theme/text_tracking.dart';
+import '../../../../core/widgets/word_fit.dart';
 import 'settings_palette.dart';
 
 class SettingsSectionCard extends StatelessWidget {
@@ -43,11 +45,14 @@ class SettingsSectionCard extends StatelessWidget {
             padding: SettingsPalette.sectionLabelPadding,
             child: Semantics(
               header: true,
-              child: Text(
+              child: WholeWordText(
                 label,
                 style: text.labelLarge?.copyWith(
                   color: palette.sectionLabel,
-                  letterSpacing: SettingsPalette.sectionTracking,
+                  letterSpacing: letterTrackingOf(
+                    context,
+                    SettingsPalette.sectionTracking,
+                  ),
                 ),
               ),
             ),

@@ -4,6 +4,7 @@ import '../../../core/constants/app_dimens.dart';
 import '../../../core/inference/currency_result.dart';
 import '../../../core/widgets/screen_scaffold.dart';
 import '../../../core/widgets/screen_with_actions.dart';
+import '../../../core/widgets/word_fit.dart';
 import '../../camera_capture/presentation/widgets/camera_action_button.dart';
 import '../flow/texts/currency_flow_texts_lookup.dart';
 
@@ -32,7 +33,7 @@ class CurrencyResultPage extends StatelessWidget {
           content: Column(
             mainAxisSize: MainAxisSize.min,
             children: [
-              Text(
+              WholeWordText(
                 currencyAmountText(texts, result),
                 textAlign: TextAlign.center,
                 style: Theme.of(context).textTheme.displaySmall,

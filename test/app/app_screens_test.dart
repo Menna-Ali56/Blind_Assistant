@@ -1,27 +1,13 @@
 import 'package:baseer/core/constants/app_languages.dart';
 import 'package:baseer/core/di/injector.dart';
-import 'package:baseer/core/inference/currency_result.dart';
-import 'package:baseer/core/navigation/app_destination.dart';
-import 'package:baseer/features/camera_capture/camera_capture.dart';
-import 'package:baseer/features/cane_disclaimer/cane_disclaimer.dart';
-import 'package:baseer/features/consent/consent.dart';
-import 'package:baseer/features/currency/presentation/currency_result_route.dart';
-import 'package:baseer/features/dev_tools/dev_tools_constants.dart';
-import 'package:baseer/features/navigation/navigation_route.dart';
-import 'package:baseer/features/object_detection/object_detection_route.dart';
-import 'package:baseer/features/permissions/permissions.dart';
-import 'package:baseer/features/qr_scanner/qr_scanner_route.dart';
-import 'package:baseer/features/scene_description/scene_description_route.dart';
 import 'package:baseer/features/settings/presentation/cubit/settings_cubit.dart';
-import 'package:baseer/features/settings/settings_route.dart';
 import 'package:baseer/features/theme/presentation/cubit/theme_cubit.dart';
 import 'package:baseer/features/theme/presentation/cubit/theme_state.dart';
-import 'package:baseer/features/walking_route/walking_route_route.dart';
-import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 import 'app_harness.dart';
+import 'app_screen_list.dart';
 import 'screen_checks.dart';
 
 const Map<String, Size> _sizes = {
@@ -32,35 +18,6 @@ const Map<String, Size> _sizes = {
   'tablet on its side': Size(1280, 800),
   'tablet': Size(800, 1280),
   'desktop': Size(1920, 1080),
-};
-
-const CurrencyResult _money = CurrencyResult(
-  currency: 'EGP',
-  denomination: 200,
-  condition: '',
-  confidence: 0.9,
-  spokenAnnouncement: '200',
-);
-
-final Map<String, Object?> _screens = {
-  for (final item in AppDestination.values) item.path: null,
-  settingsPath: null,
-  cameraCapturePath: null,
-  liveDetectionPath: null,
-  obstacleWarningsPath: null,
-  sceneDescriptionPath: null,
-  currencyResultPath: _money,
-  navigationPath: null,
-  walkingRoutePath: null,
-  photoQuestionPath: CapturedImage(
-    bytes: Uint8List(1),
-    capturedAt: DateTime(2026),
-  ),
-  qrScannerPath: null,
-  DisclaimerSettings.path: null,
-  permissionsPath: null,
-  consentPath: null,
-  DevToolsConstants.devToolsPath: null,
 };
 
 void _resize(WidgetTester tester, Size size) {
@@ -87,7 +44,7 @@ void main() {
         tester.platformDispatcher.textScaleFactorTestValue = scale;
         addTearDown(tester.platformDispatcher.clearTextScaleFactorTestValue);
         final problems = <String>[];
-        for (final MapEntry(key: path, value: extra) in _screens.entries) {
+        for (final MapEntry(key: path, value: extra) in appScreens.entries) {
           await app.open(tester, path, extra: extra);
           final error = tester.takeException();
           if (error != null) problems.add('$path $error');
@@ -111,7 +68,7 @@ void main() {
       final app = AppHarness();
       await app.start(tester);
       final problems = <String>[];
-      for (final MapEntry(key: path, value: extra) in _screens.entries) {
+      for (final MapEntry(key: path, value: extra) in appScreens.entries) {
         // opening the settings applies the saved theme again
         sl<ThemeCubit>().selectVariant(variant);
         await app.open(tester, path, extra: extra);

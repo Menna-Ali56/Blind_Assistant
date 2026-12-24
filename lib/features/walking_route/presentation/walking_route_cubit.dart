@@ -56,9 +56,7 @@ class WalkingRouteCubit extends BaseCubit<WalkingRouteState>
   void open() {
     if (_service.isReady) return _voice.askPlace();
     const failure = NotReadyFailure();
-    safeEmit(
-      const WalkingRouteState(stage: WalkStage.notReady, failure: failure),
-    );
+    safeEmit(const WalkingRouteState.stopped(failure, WalkStage.notReady));
     _voice.failure(failure);
   }
 
@@ -131,13 +129,7 @@ class WalkingRouteCubit extends BaseCubit<WalkingRouteState>
   }
 
   void _fail(Failure failure, {WalkRoute? saved}) {
-    safeEmit(
-      WalkingRouteState(
-        stage: WalkStage.failed,
-        failure: failure,
-        saved: saved,
-      ),
-    );
+    safeEmit(WalkingRouteState.stopped(failure, WalkStage.failed, saved));
     _supervisor.reportFailure(failure, source: _reportSource);
   }
 

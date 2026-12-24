@@ -4,12 +4,13 @@ import 'package:flutter_test/flutter_test.dart';
 
 /// Text that got less height than it needs at its own width
 /// The test font is far wider than the real one so titles of the app bar and
-/// names in the bottom bar are checked in the real app and not here
-List<String> cutTexts(WidgetTester tester) {
+/// names in the bottom bar are checked with the real font only
+List<String> cutTexts(WidgetTester tester, {bool barsToo = false}) {
   final bars = {
-    for (final type in [AppBar, NavigationBar])
-      for (final bar in find.byType(type).evaluate())
-        ..._texts(bar.renderObject!),
+    if (!barsToo)
+      for (final type in [AppBar, NavigationBar])
+        for (final bar in find.byType(type, skipOffstage: false).evaluate())
+          ..._texts(bar.renderObject!),
   };
   return [
     for (final object in tester.allRenderObjects)
@@ -20,6 +21,17 @@ List<String> cutTexts(WidgetTester tester) {
         object.text.toPlainText(),
   ];
 }
+
+/// Texts with a word that is wider than its line so it breaks in the middle
+/// The example of a server address is one long word and may break
+List<String> brokenWords(WidgetTester tester) => [
+  for (final object in tester.allRenderObjects)
+    if (object is RenderParagraph &&
+        object.hasSize &&
+        !object.text.toPlainText().contains('://') &&
+        object.getMinIntrinsicWidth(double.infinity) > object.size.width + 1)
+      object.text.toPlainText(),
+];
 
 Iterable<RenderObject> _texts(RenderObject object) sync* {
   if (object is RenderParagraph) yield object;

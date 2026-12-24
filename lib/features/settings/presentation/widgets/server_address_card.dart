@@ -1,6 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
+import '../../../../core/theme/text_tracking.dart';
+import '../../../../core/widgets/word_fit.dart';
 import '../cubit/settings_cubit.dart';
 import '../cubit/settings_state.dart';
 import '../texts/server_address_texts_lookup.dart';
@@ -58,11 +60,14 @@ class _ServerAddressCardState extends State<ServerAddressCard> {
                 padding: SettingsPalette.sectionLabelPadding,
                 child: Semantics(
                   header: true,
-                  child: Text(
+                  child: WholeWordText(
                     texts.sectionTitle,
                     style: textTheme.labelLarge?.copyWith(
                       color: palette.sectionLabel,
-                      letterSpacing: SettingsPalette.sectionTracking,
+                      letterSpacing: letterTrackingOf(
+                        context,
+                        SettingsPalette.sectionTracking,
+                      ),
                     ),
                   ),
                 ),

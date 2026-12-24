@@ -4,6 +4,8 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
 
 import '../../../../core/navigation/app_destination.dart';
+import '../../../../core/theme/text_tracking.dart';
+import '../../../../core/widgets/word_fit.dart';
 import '../../domain/entities/app_settings.dart';
 import '../cubit/settings_cubit.dart';
 import '../settings_strings.dart';
@@ -37,18 +39,21 @@ class SettingsList extends StatelessWidget {
       padding: SettingsPalette.pagePadding,
       children: [
         if (showBack) _backButton(context, palette, canPop),
-        Text(
+        WholeWordText(
           strings.eyebrow,
           style: text.labelLarge?.copyWith(
             color: palette.accentDark,
             fontWeight: FontWeight.w700,
-            letterSpacing: SettingsPalette.eyebrowTracking,
+            letterSpacing: letterTrackingOf(
+              context,
+              SettingsPalette.eyebrowTracking,
+            ),
           ),
         ),
         const SizedBox(height: SettingsPalette.tinyGap),
         Semantics(
           header: true,
-          child: Text(
+          child: WholeWordText(
             strings.title,
             style: text.headlineMedium?.copyWith(
               color: palette.title,
