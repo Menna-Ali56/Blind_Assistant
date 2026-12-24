@@ -39,6 +39,7 @@ class WalkingRouteModule implements DiModule {
                 dio: locator<Dio>(),
                 router: locator<ExecutionRouter>(),
                 errors: locator<ErrorHandler>(),
+                languageCode: languageCode,
               )
             : const WaitingWalkingRouteService(),
       )

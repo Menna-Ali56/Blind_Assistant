@@ -113,19 +113,12 @@ void main() {
     expect((opened, latinReads), (0, 1));
   });
 
-  test('the app needs both the hash and a line finder', () {
-    for (final (hash, hasFinder, ready) in const [
-      (null, true, false),
-      ('hash', false, false),
-      ('hash', true, true),
-    ]) {
+  test('the hash alone turns the Arabic reader on', () {
+    for (final (hash, ready) in const [('', false), ('hash', true)]) {
       final locator = GetIt.asNewInstance();
-      if (hasFinder) {
-        locator.registerSingleton<TextLineFinder>(_TwoLines());
-      }
       OcrRecognitionModule(arabicSha256: hash).register(locator);
       final engine = locator<TextEngine>() as PhoneTextEngine;
-      expect(engine.hasArabic, ready, reason: '$hash $hasFinder');
+      expect(engine.hasArabic, ready, reason: hash);
     }
   });
 }

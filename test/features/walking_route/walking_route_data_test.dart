@@ -26,6 +26,7 @@ void main() {
         ..httpClientAdapter = adapter,
       router: ExecutionRouter(phone),
       errors: const ErrorHandler(),
+      languageCode: () => 'ar',
       now: () => DateTime(2026, 12, 24, 10),
     );
   }
@@ -57,6 +58,7 @@ void main() {
     expect(adapter.to(ApiPaths.walkRoute).single.data, {
       'from': at(0).toJson(),
       'to': park.point.toJson(),
+      'language': 'ar',
     });
   });
 

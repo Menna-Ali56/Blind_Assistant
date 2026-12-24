@@ -51,6 +51,7 @@ class SceneDescriptionModule implements DiModule {
             ? CloudPhotoQuestions(
                 runner: locator<VisionCloudRunner>(),
                 api: locator<VisionApi>(),
+                languageCode: languageCode,
               )
             : const WaitingPhotoQuestions(),
       );

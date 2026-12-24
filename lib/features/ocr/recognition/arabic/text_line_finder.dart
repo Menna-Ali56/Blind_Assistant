@@ -16,8 +16,7 @@ class LineBox {
 }
 
 /// Finds the lines of a page from top to bottom
-/// The phone has no such model yet, and until one is registered the Arabic
-/// reader stays off because it can only read a photo of one line
+/// A detection model can take this place later without other changes
 abstract interface class TextLineFinder {
   Future<List<LineBox>> find(img.Image page);
 }

@@ -8,6 +8,7 @@ import '../../../core/models/bundled/verified_model_file.dart';
 import '../contracts/ocr_recognizer.dart';
 import 'arabic/arabic_ocr_settings.dart';
 import 'arabic/arabic_text_engine.dart';
+import 'arabic/ink_line_finder.dart';
 import 'arabic/line_reader.dart';
 import 'arabic/text_line_finder.dart';
 import 'mlkit_model_catalog.dart';
@@ -20,9 +21,11 @@ import 'text_engine.dart';
 class OcrRecognitionModule implements DiModule {
   const OcrRecognitionModule({
     this.arabicSha256 = ArabicOcrSettings.modelSha256,
+    this.lineFinder = const InkLineFinder(),
   });
 
-  final String? arabicSha256;
+  final String arabicSha256;
+  final TextLineFinder lineFinder;
 
   @override
   void register(GetIt locator) {
@@ -45,21 +48,20 @@ class OcrRecognitionModule implements DiModule {
     }
   }
 
-  /// Needs a line finder and the hash of the model, today both are missing
+  /// Needs only the hash of the model, a build without it reads Latin text
   ArabicTextEngine? _arabic(GetIt locator) {
-    final hash = arabicSha256;
-    if (hash == null || !locator.isRegistered<TextLineFinder>()) return null;
+    if (arabicSha256.isEmpty) return null;
     return ArabicTextEngine(
-      finder: locator<TextLineFinder>(),
-      reader: OrtLineReader(modelFile: _modelFile(locator, hash)),
+      finder: lineFinder,
+      reader: OrtLineReader(modelFile: _modelFile(locator)),
     );
   }
 
-  VerifiedModelFile _modelFile(GetIt locator, String hash) => VerifiedModelFile(
+  VerifiedModelFile _modelFile(GetIt locator) => VerifiedModelFile(
     folder: externalModelRoot,
     subfolder: ArabicOcrSettings.modelsFolder,
     fileName: ArabicOcrSettings.modelFile,
-    expectedHash: hash,
+    expectedHash: arabicSha256,
     beforeRead: () async {
       if (!locator.isRegistered<BundledModelRegistry>()) return;
       await locator<BundledModelRegistry>().ocr.ensureInstalled();

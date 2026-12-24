@@ -57,6 +57,9 @@ typedef RunDart =
       HandleOut,
     );
 typedef PairNative = Handle Function(Handle, HandleOut);
+typedef NameNative = Handle Function(Handle, Size, Handle, HandleOut);
+typedef NameDart = Handle Function(Handle, int, Handle, HandleOut);
+typedef FreeNative = Handle Function(Handle, Handle);
 typedef CountNative = Handle Function(Handle, Pointer<Size>);
 typedef ReleaseNative = Void Function(Handle);
 typedef ReleaseDart = void Function(Handle);

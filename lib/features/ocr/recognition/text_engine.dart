@@ -23,6 +23,8 @@ class RawText {
 
   final List<RawTextBlock> blocks;
   final bool latinOnly;
+
+  bool get hasText => blocks.any((block) => block.text.trim().isNotEmpty);
 }
 
 /// The only place that knows which text recognition package is used

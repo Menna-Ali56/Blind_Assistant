@@ -26,14 +26,15 @@ class VisionApi {
   /// Follows docs/waiting_services.md because the server has no such path yet
   Future<PhotoAnswer> ask(
     String imageBase64,
-    String question, {
+    String question,
+    String language, {
     TaskCancelToken? cancel,
   }) => _post(
     ApiPaths.visionAsk,
     imageBase64,
     PhotoAnswer.fromJson,
     cancel,
-    more: {ApiKeys.question: question},
+    more: {ApiKeys.question: question, ApiKeys.language: language},
   );
 
   Future<CurrencyResult> currency(

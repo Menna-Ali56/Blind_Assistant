@@ -58,14 +58,15 @@ class OrtLineReader implements LineReader {
       throw StateError('line reader is not loaded');
     }
     return Isolate.run(() {
+      final names = model.firstNames();
       final tensor = lineTensor(line);
       final outputs = model.run(
-        input: ArabicOcrSettings.inputName,
+        input: names.input,
         data: tensor.data,
         shape: tensor.shape,
-        outputs: const [ArabicOcrSettings.outputName],
+        outputs: [names.output],
       );
-      return characters.decode(outputs[ArabicOcrSettings.outputName]!);
+      return characters.decode(outputs[names.output]!);
     });
   }
 

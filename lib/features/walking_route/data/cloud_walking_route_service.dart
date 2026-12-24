@@ -4,6 +4,7 @@ import '../../../core/errors/failures/model_failure.dart';
 import '../../../core/errors/handlers/error_handler.dart';
 import '../../../core/errors/result/result.dart';
 import '../../../core/execution/execution.dart';
+import '../../../core/network/api_config.dart';
 import '../../../core/network/api_envelope.dart';
 import '../../../core/network/api_paths.dart';
 import '../../../core/network/dio_cancel.dart';
@@ -19,6 +20,7 @@ class CloudWalkingRouteService implements WalkingRouteService {
     required this._dio,
     required this._router,
     required this._errors,
+    required this._languageCode,
     this._now = DateTime.now,
   });
 
@@ -31,6 +33,7 @@ class CloudWalkingRouteService implements WalkingRouteService {
   final Dio _dio;
   final ExecutionRouter _router;
   final ErrorHandler _errors;
+  final String Function() _languageCode;
   final DateTime Function() _now;
 
   @override
@@ -57,7 +60,11 @@ class CloudWalkingRouteService implements WalkingRouteService {
   }) => _guard(() async {
     final response = await _dio.post<dynamic>(
       ApiPaths.walkRoute,
-      data: {_from: from.toJson(), _to: to.point.toJson()},
+      data: {
+        _from: from.toJson(),
+        _to: to.point.toJson(),
+        ApiKeys.language: _languageCode(),
+      },
       cancelToken: cancel == null ? null : dioCancelOf(cancel),
     );
     return parseSuccess(

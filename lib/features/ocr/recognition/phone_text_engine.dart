@@ -22,7 +22,13 @@ class PhoneTextEngine implements TextEngine {
     final arabic = _arabic;
     if (arabic == null) return _latin.read(imagePath);
     try {
-      if (await arabic.load()) return await arabic.read(imagePath);
+      if (await arabic.load()) {
+        final text = await arabic.read(imagePath);
+        if (text.hasText) return text;
+        // both readers saw the photo so empty really means no text
+        final latin = await _latin.read(imagePath);
+        return RawText(latin.blocks);
+      }
     } catch (error, stackTrace) {
       _logger.log(error, stackTrace, context: ArabicOcrSettings.logContext);
     }

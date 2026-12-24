@@ -23,7 +23,11 @@ void main() {
         }),
       ],
     });
-    final service = CloudPhotoQuestions(runner: h.runner, api: h.api);
+    final service = CloudPhotoQuestions(
+      runner: h.runner,
+      api: h.api,
+      languageCode: () => 'en',
+    );
 
     final result = await service.ask(sampleVisionImage, 'What colour?');
 
@@ -34,13 +38,18 @@ void main() {
     expect(h.adapter.to(ApiPaths.visionAsk).single.data, {
       ApiKeys.imageBase64: startsWith(ImageDataUri.jpegPrefix),
       ApiKeys.question: 'What colour?',
+      ApiKeys.language: 'en',
     });
   });
 
   test('nothing is sent without photo consent', () async {
     final h = buildVisionHarness(const {});
     h.env.consent = false;
-    final service = CloudPhotoQuestions(runner: h.runner, api: h.api);
+    final service = CloudPhotoQuestions(
+      runner: h.runner,
+      api: h.api,
+      languageCode: () => 'en',
+    );
 
     final result = await service.ask(sampleVisionImage, 'What colour?');
 

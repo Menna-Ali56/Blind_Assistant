@@ -1,8 +1,8 @@
 #!/usr/bin/env bash
 set -euo pipefail
 
-if [ "$#" -ne 4 ]; then
-  echo "Usage: $0 <vad-dir> <asr-dir> <vision-dir> <currency-dir>" >&2
+if [ "$#" -ne 4 ] && [ "$#" -ne 5 ]; then
+  echo "Usage: $0 <vad-dir> <asr-dir> <vision-dir> <currency-dir> [arabic-ocr-file]" >&2
   exit 1
 fi
 
@@ -10,6 +10,7 @@ VAD_DIR="$1"
 ASR_DIR="$2"
 VISION_DIR="$3"
 CURRENCY_DIR="$4"
+OCR_SOURCE="${5:-}"
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 REPO_ROOT="$(cd "$SCRIPT_DIR/.." && pwd)"
 VOICE_TARGET="$REPO_ROOT/android/app/src/main/assets/voice_models"
@@ -21,6 +22,8 @@ ASR_TARGET_MODEL="omnilingual_asr_int8.onnx"
 ASR_TARGET_TOKENS="omnilingual_tokens.txt"
 DETECTOR_FILE="dfine_small_int8.onnx"
 OBSTACLE_FILE="efficientdet_lite0_int8.tflite"
+OCR_TARGET="$REPO_ROOT/android/app/src/main/assets/ocr_models"
+OCR_FILE="arabic_PP-OCRv5_mobile_rec_fp16.onnx"
 CURRENCY_FILE="mobilenetv3_large_egp_fp16.onnx"
 VERSION_FILE="version.txt"
 
@@ -35,6 +38,11 @@ for required in "$VAD_DIR/$VAD_FILE" "$ASR_SRC_MODEL" "$ASR_SRC_TOKENS" "$VISION
     exit 1
   fi
 done
+
+if [ -n "$OCR_SOURCE" ] && [ ! -f "$OCR_SOURCE" ]; then
+  echo "Missing required file: $OCR_SOURCE" >&2
+  exit 1
+fi
 
 mkdir -p "$VOICE_TARGET" "$VISION_TARGET" "$CURRENCY_TARGET"
 find "$VOICE_TARGET" -mindepth 1 ! -name '.gitkeep' -exec rm -rf {} +
@@ -56,3 +64,11 @@ sha256sum "$CURRENCY_TARGET/$CURRENCY_FILE" | awk '{print $1}' > "$CURRENCY_TARG
 echo "Staged voice_models (version: $(cat "$VOICE_TARGET/$VERSION_FILE"))"
 echo "Staged vision_models (version: $(cat "$VISION_TARGET/$VERSION_FILE"))"
 echo "Staged currency_models (version: $(cat "$CURRENCY_TARGET/$VERSION_FILE"))"
+
+# The Arabic reader is optional, the build needs its hash to turn it on
+if [ -n "$OCR_SOURCE" ]; then
+  mkdir -p "$OCR_TARGET"
+  cp "$OCR_SOURCE" "$OCR_TARGET/$OCR_FILE"
+  sha256sum "$OCR_TARGET/$OCR_FILE" | awk '{print $1}' > "$OCR_TARGET/$VERSION_FILE"
+  echo "Staged ocr_models, build with --dart-define=ARABIC_OCR_SHA256=$(cat "$OCR_TARGET/$VERSION_FILE")"
+fi

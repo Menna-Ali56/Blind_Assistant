@@ -62,6 +62,19 @@ class OrtApi {
     OrtIndex.getElementCount,
   ).asFunction<CountNative>();
 
+  late final inputName = _at<NameNative>(
+    OrtIndex.getInputName,
+  ).asFunction<NameDart>();
+  late final outputName = _at<NameNative>(
+    OrtIndex.getOutputName,
+  ).asFunction<NameDart>();
+  late final defaultAllocator = _at<OutNative>(
+    OrtIndex.getDefaultAllocator,
+  ).asFunction<OutNative>();
+  late final free = _at<FreeNative>(
+    OrtIndex.allocatorFree,
+  ).asFunction<FreeNative>();
+
   late final releaseEnv = _release(OrtIndex.releaseEnv);
   late final releaseStatus = _release(OrtIndex.releaseStatus);
   late final releaseMemory = _release(OrtIndex.releaseMemoryInfo);
