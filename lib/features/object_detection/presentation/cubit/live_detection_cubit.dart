@@ -13,7 +13,6 @@ import '../../domain/usecases/pick_mentions.dart';
 import '../detection_voice.dart';
 import '../texts/detection_texts.dart';
 import 'detection_loop.dart';
-import 'detection_stage.dart';
 import 'detection_watch.dart';
 import 'live_detection_state.dart';
 import 'warning_mode.dart';
@@ -60,14 +59,15 @@ class LiveDetectionCubit extends BaseCubit<LiveDetectionState>
     if (state.stage.isActive) return;
     _active?.attach(this);
     _enter(DetectionStage.loading);
+    final words = _obstacles?.makeReady();
     try {
       await session.open();
       final ready = await _detectors.of(purpose).load();
+      if (ready && needsWords) await words;
       if (isClosed || state.stage != DetectionStage.loading) return;
       _enter(ready ? DetectionStage.running : DetectionStage.modelMissing);
       if (!ready) return;
       _watch.start(_detectors.of(purpose).limits);
-      _obstacles?.start();
     } catch (error, stackTrace) {
       _fail(error, stackTrace);
     }

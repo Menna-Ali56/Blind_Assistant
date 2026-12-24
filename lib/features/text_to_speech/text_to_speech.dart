@@ -8,6 +8,7 @@ export 'data/data_sources/sherpa_tts_data_source.dart';
 export 'data/pcm_to_wav.dart';
 export 'data/piper_asset_channel.dart';
 export 'data/piper_asset_settings.dart';
+export 'data/ready_words.dart';
 export 'data/sherpa_tts_paths.dart';
 export 'data/sherpa_tts_settings.dart';
 export 'data/speech_sentences.dart';

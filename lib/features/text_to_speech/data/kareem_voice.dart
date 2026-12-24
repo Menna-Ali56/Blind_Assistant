@@ -15,22 +15,27 @@ class KareemVoice {
 
   bool get hasFailed => _failed;
 
-  bool isReady(String text, double speed) =>
-      !_failed && _source.isPrepared(text, speed: speed);
+  /// Audio made before still plays after the engine has failed
+  SherpaSynthesizedAudio? ready(String text, double speed) =>
+      _source.prepared(text, speed: speed);
 
   /// Null when Kareem can not speak at all
   Future<SherpaSynthesizedAudio?> make(String text, double speed) =>
       _twice(() => _source.synthesize(text, speed: speed));
 
-  /// False when there is no use in preparing more
-  Future<bool> prepare(String text, double speed) async {
-    if (_failed) return false;
+  /// Saved audio comes first because it needs no engine. Making the rest ends
+  /// at the first error, speaking reports it
+  Future<void> prepare(List<String> texts, double Function() speed) async {
+    final missing = <String>[];
+    for (final text in texts) {
+      if (!await _source.restore(text, speed: speed())) missing.add(text);
+    }
     try {
-      await _source.prepare(text, speed: speed);
-      return true;
+      for (final text in missing) {
+        await _source.prepare(text, speed: speed());
+      }
     } on SpeechException {
-      // speaking reports it
-      return false;
+      return;
     }
   }
 

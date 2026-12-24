@@ -19,9 +19,9 @@ mixin WarningMode implements DetectionController {
     if (status == DetectionStatus.stopped) unawaited(start());
   }
 
+  /// Only the obstacle screen waits until its warnings can be spoken
+  bool get needsWords => canWarn && purpose == DetectionPurpose.obstacles;
+
   /// True only while warnings can really be spoken
-  bool get warningsOn =>
-      canWarn &&
-      purpose == DetectionPurpose.obstacles &&
-      status == DetectionStatus.running;
+  bool get warningsOn => needsWords && status == DetectionStatus.running;
 }

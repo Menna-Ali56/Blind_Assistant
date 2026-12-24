@@ -52,6 +52,12 @@ class SpyObstacles extends ObstacleWarnings {
   final List<List<DetectedObject>> frames = [];
   int stops = 0;
 
+  /// Set to hold back the words like a slow voice does
+  Completer<void>? words;
+
+  @override
+  Future<void> makeReady() => words?.future ?? super.makeReady();
+
   @override
   void onFrame(List<DetectedObject> found) {
     frames.add(found);

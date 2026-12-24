@@ -54,8 +54,6 @@ void main() {
     final wrongOrder = RegExp('[\u064B-\u0650]\u0651');
     for (final file in _screenTexts()) {
       for (final text in _literal.allMatches(file.readAsStringSync())) {
-        // a rule about spelling may name the letter itself
-        if (text[1]!.length == 1) continue;
         final spoken = spokenArabicOf(text[1]!);
         expect(spoken, isNot(contains(ArabicMarks.closedTa)));
         expect(wrongOrder.hasMatch(spoken), isFalse, reason: spoken);

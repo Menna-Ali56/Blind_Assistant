@@ -34,7 +34,7 @@ void main() {
   Future<void> start(WidgetTester tester) async {
     androidRates = [];
     piper = FakeTtsSynthesizer();
-    app = AppHarness();
+    app = AppHarness(keepsVoice: true);
     tester.binding.defaultBinaryMessenger.setMockMethodCallHandler(
       const MethodChannel('flutter_tts'),
       (call) async {

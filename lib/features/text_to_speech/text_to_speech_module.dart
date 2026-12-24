@@ -14,6 +14,7 @@ import 'data/channels/tts_speech_channel.dart';
 import 'data/data_sources/flutter_tts_data_source.dart';
 import 'data/data_sources/sherpa_tts_data_source.dart';
 import 'data/prepared_speech_files.dart';
+import 'data/ready_words.dart';
 import 'data/sherpa_tts_paths.dart';
 import 'data/sherpa_tts_settings.dart';
 
@@ -78,6 +79,7 @@ class TextToSpeechModule implements DiModule {
           sherpa: locator<SherpaTtsDataSource>(),
           player: locator<WaveAudioPlayer>(),
           fallback: locator<TtsSpeechChannel>(),
+          words: ReadyWords(),
           speed: speed,
           logger: locator.isRegistered<ErrorLogger>()
               ? locator<ErrorLogger>()

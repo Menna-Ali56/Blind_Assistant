@@ -5,6 +5,7 @@ import '../../../../core/spoken_text/spoken_text.dart';
 import '../audio_wave_player.dart';
 import '../data_sources/sherpa_tts_data_source.dart';
 import '../kareem_voice.dart';
+import '../ready_words.dart';
 import '../sherpa_tts_settings.dart';
 import '../speech_sentences.dart';
 
@@ -20,6 +21,7 @@ class SherpaSpeechChannel implements SpeechChannel, SpeechPreparer {
     required SherpaTtsDataSource sherpa,
     required this._player,
     required this._fallback,
+    this._words,
     this._speed = _defaultSpeed,
     ErrorLogger logger = const ErrorLogger(),
   }) : _kareem = KareemVoice(sherpa, logger);
@@ -30,6 +32,7 @@ class SherpaSpeechChannel implements SpeechChannel, SpeechPreparer {
   final WaveAudioPlayer _player;
   final SpeechChannel _fallback;
   final SpeechSpeedLookup _speed;
+  final ReadyWords? _words;
 
   int _turn = 0;
   bool _mayHaveSound = false;
@@ -48,7 +51,9 @@ class SherpaSpeechChannel implements SpeechChannel, SpeechPreparer {
     if (_mayHaveSound) await _silence();
     if (turn != _turn) return;
     _mayHaveSound = true;
-    final left = _isArabic(languageCode) ? await _sayAll(clean, turn) : clean;
+    final left = _isArabic(languageCode)
+        ? await _sayArabic(clean, turn, isUrgent: priority.isUrgent)
+        : clean;
     if (left != null && turn == _turn) {
       await _fallback.speak(
         left,
@@ -60,9 +65,31 @@ class SherpaSpeechChannel implements SpeechChannel, SpeechPreparer {
   }
 
   /// Gives the words that Kareem could not say, null when nothing is left
+  ///
+  /// Danger never waits for the engine. A sentence that is not made yet is
+  /// heard as its first word only, from a clip inside the app
+  Future<String?> _sayArabic(
+    String text,
+    int turn, {
+    required bool isUrgent,
+  }) async {
+    final ready = _kareem.ready(spokenArabicOf(text), _speed());
+    if (ready != null) {
+      await _player.play(ready.wav, duration: ready.duration);
+      return null;
+    }
+    if (!isUrgent) return _sayAll(text, turn);
+    final word = await _words?.find(text, _speed());
+    if (turn != _turn) return null;
+    if (word == null) return _sayAll(text, turn);
+    await _player.play(word.audio.wav, duration: word.audio.duration);
+    if (turn != _turn) return null;
+    if (word.isOwn) return _kareem.hasFailed ? word.rest : null;
+    return _sayAll(text, turn);
+  }
+
   Future<String?> _sayAll(String text, int turn) async {
-    final whole = _kareem.isReady(spokenArabicOf(text), _speed());
-    final parts = whole ? [text] : speechSentencesOf(text);
+    final parts = speechSentencesOf(text);
     _Made? next;
     for (var i = 0; i < parts.length; i++) {
       var made = next ?? _make(parts[i]);
@@ -89,10 +116,11 @@ class SherpaSpeechChannel implements SpeechChannel, SpeechPreparer {
     List<String> texts, {
     required String languageCode,
   }) async {
-    for (final text in texts) {
-      if (!_isArabic(languageCode)) return;
-      if (!await _kareem.prepare(spokenArabicOf(text), _speed())) return;
-    }
+    if (!_isArabic(languageCode)) return;
+    await _words?.load();
+    await _kareem.prepare([
+      for (final text in texts) spokenArabicOf(text),
+    ], _speed);
   }
 
   @override

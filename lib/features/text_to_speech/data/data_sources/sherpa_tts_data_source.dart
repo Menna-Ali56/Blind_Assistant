@@ -109,15 +109,23 @@ class SherpaTtsDataSource {
     }
   }
 
-  bool isPrepared(String text, {required double speed}) =>
-      _prepared.find(text, speed) != null;
+  SherpaSynthesizedAudio? prepared(String text, {required double speed}) =>
+      _prepared.find(text, speed);
+
+  /// Takes audio that was made before, this needs no voice engine
+  Future<bool> restore(String text, {required double speed}) async {
+    final clean = text.trim();
+    if (prepared(clean, speed: speed) != null) return true;
+    final saved = await _files?.read(clean, speed);
+    if (saved == null) return false;
+    _prepared.keep(clean, speed, saved);
+    return true;
+  }
 
   /// Speaking [text] later skips the wait behind a long sentence
   Future<void> prepare(String text, {required double speed}) async {
+    if (await restore(text, speed: speed)) return;
     final clean = text.trim();
-    if (isPrepared(clean, speed: speed)) return;
-    final saved = await _files?.read(clean, speed);
-    if (saved != null) return _prepared.keep(clean, speed, saved);
     final audio = await synthesize(clean, speed: speed);
     _prepared.keep(clean, speed, audio);
     if (!audio.isEmpty) await _files?.write(clean, speed, audio.wav);

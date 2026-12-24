@@ -2,6 +2,7 @@ import 'dart:async';
 
 import '../cane_disclaimer/domain/repositories/mobility_gate.dart';
 import '../object_detection/domain/entities/detected_object.dart';
+import 'data/obstacle_settings.dart';
 import 'data/warning_log.dart';
 import 'domain/usecases/pick_warning.dart';
 import 'domain/usecases/warning_filter.dart';
@@ -24,9 +25,10 @@ class ObstacleWarnings {
   final MobilityGate _gate;
   final WarningLog? _log;
 
-  void start() {
-    if (_gate.isOpen) unawaited(_voice.prepare());
-  }
+  /// Warnings start after their words are ready, but a slow voice may not
+  /// hold them back because the clips inside the app cover it
+  Future<void> makeReady() =>
+      prepareEarly().timeout(ObstacleSettings.readyLimit, onTimeout: () {});
 
   /// Called when the app opens, does nothing before the safety notice
   /// is accepted

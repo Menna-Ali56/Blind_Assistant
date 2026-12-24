@@ -4,6 +4,8 @@ import '../../contracts/detection_controller.dart';
 import '../../domain/entities/object_mention.dart';
 import 'detection_stage.dart';
 
+export 'detection_stage.dart';
+
 class LiveDetectionState extends Equatable {
   const LiveDetectionState({
     this.stage = DetectionStage.idle,

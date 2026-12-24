@@ -27,6 +27,9 @@ abstract final class SherpaTtsSettings {
 
   /// The first launch also copies the voice out of the app
   static const Duration loadLimit = Duration(seconds: 30);
+
+  /// The clips come out of the app in a moment, a warning never waits longer
+  static const Duration readyWordLimit = Duration(milliseconds: 200);
   static const Duration stopLimit = Duration(milliseconds: 300);
 
   /// A longer sentence is made in pieces so the first words come soon

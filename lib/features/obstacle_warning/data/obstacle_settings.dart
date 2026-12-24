@@ -58,6 +58,9 @@ abstract final class ObstacleSettings {
     near: near,
   );
 
+  /// Longest wait for the words of danger before the warnings start
+  static const Duration readyLimit = Duration(seconds: 5);
+
   static const Duration forgetAfter = Duration(seconds: 20);
   static const Duration stepTime = Duration(milliseconds: 1500);
   static const Duration retryAfter = Duration(seconds: 6);

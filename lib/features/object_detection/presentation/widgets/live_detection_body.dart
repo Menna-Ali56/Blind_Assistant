@@ -6,7 +6,6 @@ import '../../../../core/constants/app_dimens.dart';
 import '../../../camera_capture/presentation/widgets/camera_action_button.dart';
 import '../../../camera_capture/presentation/widgets/camera_message_view.dart';
 import '../../../camera_capture/presentation/widgets/camera_screen_layout.dart';
-import '../cubit/detection_stage.dart';
 import '../cubit/live_detection_cubit.dart';
 import '../cubit/live_detection_state.dart';
 

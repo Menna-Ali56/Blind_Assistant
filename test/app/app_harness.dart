@@ -30,6 +30,7 @@ import '../core/network/fake_connectivity_monitor.dart';
 import '../features/camera_capture/camera_test_support.dart';
 import '../features/object_detection/detection_test_support.dart';
 import '../features/permissions/permission_test_support.dart';
+import '../features/text_to_speech/sherpa_tts_fakes.dart';
 
 class OpenGate implements MobilityGate {
   const OpenGate();
@@ -48,6 +49,7 @@ class AppHarness {
     this.permissions,
     this.storage,
     this.gate = const OpenGate(),
+    this.keepsVoice = false,
   });
 
   static const MethodChannel _recorderChannel = MethodChannel(
@@ -58,6 +60,9 @@ class AppHarness {
   final PermissionRepository? permissions;
   final SecureStore? storage;
   final MobilityGate gate;
+
+  /// True for a test that gives the real speech channel its own engines
+  final bool keepsVoice;
   final RecordingChannel channel = RecordingChannel();
   final InMemorySecureStore store = InMemorySecureStore();
   final FakeDetector detector = FakeDetector();
@@ -92,6 +97,9 @@ class AppHarness {
         instanceName: obstacleDetectorName,
       )
       ..registerFactory<CameraSession>(FakeCameraSession.new);
+    if (!keepsVoice) {
+      sl.registerLazySingleton<SpeechChannel>(FakeFallbackChannel.new);
+    }
     await store.write(
       ServerAddressConstants.storageKey,
       ServerAddressConstants.exampleUrl,

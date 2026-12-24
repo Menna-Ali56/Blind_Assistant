@@ -7,10 +7,8 @@ class ObstacleTexts {
     required this.templates,
     required this.sides,
     required this.labels,
-    this.nearWord = _noNearWord,
+    required this.nearWord,
   });
-
-  static String _noNearWord(String label) => '';
 
   static const String objectSlot = '{object}';
   static const String sideSlot = '{side}';
