@@ -31,7 +31,7 @@ class WalkingRouteVoice {
     const ErrorMessageMapper().map(failure, languageCode: _languageCode()),
   );
 
-  void working() => _say(_texts.working);
+  void working() => _say(_texts.working, priority: OutputPriority.normal);
 
   void places(List<WalkPlace> places) => _say(
     places.isEmpty
@@ -77,7 +77,7 @@ class WalkingRouteVoice {
   void _say(
     String text, {
     String? key,
-    OutputPriority priority = OutputPriority.normal,
+    OutputPriority priority = OutputPriority.reply,
     OutputHaptic haptic = OutputHaptic.none,
   }) => _output.submit(
     OutputMessage(

@@ -14,11 +14,11 @@ void main() {
     final english = currencyFlowTextsFor('en');
 
     test('arabic plural forms', () {
-      expect(arabic.egyptianAmount(1), 'جُنَيْه وَاحِد');
-      expect(arabic.egyptianAmount(2), 'جُنَيْهَان');
-      expect(arabic.egyptianAmount(5), '5 جُنَيْهَات');
-      expect(arabic.egyptianAmount(10), '10 جُنَيْهَات');
-      expect(arabic.egyptianAmount(50), '50 جُنَيْه');
+      expect(arabic.egyptianAmount(1), 'جنيه واحد');
+      expect(arabic.egyptianAmount(2), 'جنيهان');
+      expect(arabic.egyptianAmount(5), '5 جنيهات');
+      expect(arabic.egyptianAmount(10), '10 جنيهات');
+      expect(arabic.egyptianAmount(50), '50 جنيه');
     });
 
     test('english', () {

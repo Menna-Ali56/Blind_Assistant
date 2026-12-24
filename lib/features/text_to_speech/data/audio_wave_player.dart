@@ -28,28 +28,33 @@ class AudioplayersWavePlayer implements WaveAudioPlayer {
   AudioPlayer? _player;
   Future<void>? _configured;
   Completer<void>? _active;
+  Future<void> _lastOrder = Future<void>.value();
 
   AudioPlayer _ensurePlayer() => _player ??= AudioPlayer();
 
   @override
   Future<void> play(Uint8List wav, {required Duration duration}) async {
     if (wav.isEmpty) return;
-    final player = _ensurePlayer();
-    await (_configured ??= player.setAudioContext(_context));
     _finishActive();
-    final active = Completer<void>();
-    _active = active;
+    final player = _ensurePlayer();
+    final active = _active = Completer<void>();
     final sub = player.onPlayerComplete.listen((_) => _finishActive());
-    final timer = Timer(
-      duration + SherpaTtsSettings.completionGrace,
-      _finishActive,
-    );
+    Timer? timer;
     try {
-      await player.stop();
-      await player.play(BytesSource(wav, mimeType: SherpaTtsSettings.wavMime));
+      await _inOrder(() async {
+        await (_configured ??= player.setAudioContext(_context));
+        await player.stop();
+        // a stop that came meanwhile wins, else old words play on their own
+        if (active.isCompleted) return;
+        final source = BytesSource(wav, mimeType: SherpaTtsSettings.wavMime);
+        await player.play(source);
+        timer = Timer(duration + SherpaTtsSettings.completionGrace, () {
+          if (!active.isCompleted) active.complete();
+        });
+      });
       await active.future;
     } finally {
-      timer.cancel();
+      timer?.cancel();
       await sub.cancel();
       if (identical(_active, active)) _active = null;
     }
@@ -59,7 +64,7 @@ class AudioplayersWavePlayer implements WaveAudioPlayer {
   Future<void> stop() async {
     _finishActive();
     final player = _player;
-    if (player != null) await player.stop();
+    if (player != null) await _inOrder(player.stop);
   }
 
   @override
@@ -68,7 +73,14 @@ class AudioplayersWavePlayer implements WaveAudioPlayer {
     final player = _player;
     _player = null;
     _configured = null;
-    if (player != null) await player.dispose();
+    if (player != null) await _inOrder(player.dispose);
+  }
+
+  /// Orders reach the player one by one so a stop is never passed by a play
+  Future<void> _inOrder(Future<void> Function() order) {
+    final done = _lastOrder.then((_) => order());
+    _lastOrder = done.then<void>((_) {}, onError: (Object _) {});
+    return done;
   }
 
   void _finishActive() {

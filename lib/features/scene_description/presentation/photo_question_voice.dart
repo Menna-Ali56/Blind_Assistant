@@ -32,6 +32,7 @@ class PhotoQuestionVoice {
     OutputMessage(
       text: text,
       languageCode: _languageCode(),
+      priority: OutputPriority.reply,
       key: ownerId,
       ownerId: ownerId,
     ),

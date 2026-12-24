@@ -95,7 +95,7 @@ class SettingsServerActions {
       languageCode: _languageCode(),
       key: ServerAddressConstants.feedbackSpeechKey,
       ownerId: ServerAddressConstants.speechOwner,
-      priority: OutputPriority.high,
+      priority: OutputPriority.reply,
     ),
   );
 }

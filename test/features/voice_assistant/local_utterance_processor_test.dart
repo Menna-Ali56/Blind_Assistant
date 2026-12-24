@@ -99,7 +99,7 @@ void main() {
       onSuccess: (v) => v.spoken,
       onFailure: (_) => null,
     );
-    expect(spoken, contains('نَعَم'));
+    expect(spoken, contains('نعم'));
     expect(second.isSuccess, isTrue);
     expect(runs, 1);
     expect(LocalVoiceSettings.useCloudVoice, isFalse);

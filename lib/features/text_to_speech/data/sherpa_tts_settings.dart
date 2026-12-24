@@ -17,13 +17,28 @@ abstract final class SherpaTtsSettings {
   static const int msPerSecond = 1000;
 
   static const String wavMime = 'audio/wav';
-  static const Duration completionGrace = Duration(milliseconds: 300);
-  static const Duration synthesizeTimeout = Duration(seconds: 10);
+
+  /// Counted from the start of the sound, only for a player that never says
+  /// that it is done
+  static const Duration completionGrace = Duration(milliseconds: 800);
+
+  /// A busy phone needs time, giving up early would change the voice
+  static const Duration synthesizeTimeout = Duration(seconds: 20);
+
+  /// The first launch also copies the voice out of the app
+  static const Duration loadLimit = Duration(seconds: 30);
+  static const Duration stopLimit = Duration(milliseconds: 300);
+
+  /// A longer sentence is made in pieces so the first words come soon
+  static const int longSentence = 70;
 
   static const String logContext = 'sherpa_tts';
   static const String missingFilesCode = 'sherpa_tts_missing_files';
   static const String initFailedCode = 'sherpa_tts_init_failed';
   static const String synthFailedCode = 'sherpa_tts_synth_failed';
+  static const String gaveUpCode = 'sherpa_tts_gave_up';
+  static const String gaveUpMessage =
+      'Kareem failed twice, the phone voice speaks Arabic until a restart';
   static const String missingFilesMessage = 'Sherpa TTS model files missing';
   static const String initFailedMessage = 'Sherpa TTS init failed';
   static const String synthFailedMessage = 'Sherpa TTS generation failed';

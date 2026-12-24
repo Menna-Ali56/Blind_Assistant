@@ -39,6 +39,9 @@ class SceneDescriptionVoice {
     OutputMessage(
       text: text,
       languageCode: _languageCode(),
+      priority: owner == statusOwner
+          ? OutputPriority.normal
+          : OutputPriority.reply,
       haptic: haptic,
       key: key,
       ownerId: owner,

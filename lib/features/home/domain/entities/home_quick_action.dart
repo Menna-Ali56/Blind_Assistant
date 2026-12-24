@@ -86,3 +86,9 @@ const List<HomeQuickAction> homeQuickActions = [
     isReady: FeatureSwitches.walkingRoutes,
   ),
 ];
+
+/// A service that is still closed has no card, by voice it says so
+final List<HomeQuickAction> shownHomeActions = [
+  for (final action in homeQuickActions)
+    if (action.isReady) action,
+];

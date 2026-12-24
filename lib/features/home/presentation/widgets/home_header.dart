@@ -4,6 +4,7 @@ import 'package:go_router/go_router.dart';
 import '../../../../core/accessibility/semantics_extension.dart';
 import '../../../../core/constants/app_dimens.dart';
 import '../../../../core/theme/text_tracking.dart';
+import '../../../../core/widgets/word_fit.dart';
 import '../../../settings/settings_route.dart';
 import '../constants/home_dimens.dart';
 import '../texts/home_texts_lookup.dart';
@@ -40,7 +41,7 @@ class HomeHeader extends StatelessWidget {
                 ),
               ),
               const SizedBox(height: HomeDimens.tinyGap),
-              Text(
+              WholeWordText(
                 texts.greetingFor(current),
                 style: theme.textTheme.headlineMedium?.copyWith(
                   color: scheme.onSurface,

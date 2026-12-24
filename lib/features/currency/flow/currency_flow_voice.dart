@@ -2,6 +2,7 @@ import '../../../core/inference/currency_result.dart';
 import '../../../core/output/output_channel.dart';
 import '../../../core/output/output_coordinator.dart';
 import '../../../core/output/output_message.dart';
+import '../../../core/output/output_priority.dart';
 import 'currency_flow_policy.dart';
 import 'texts/currency_flow_texts.dart';
 import 'texts/currency_flow_texts_lookup.dart';
@@ -63,6 +64,9 @@ class CurrencyFlowVoice {
     OutputMessage(
       text: text,
       languageCode: _languageCode(),
+      priority: owner == CurrencyFlowPolicy.statusOwner
+          ? OutputPriority.normal
+          : OutputPriority.reply,
       haptic: haptic,
       key: key,
       ownerId: owner,

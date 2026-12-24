@@ -41,10 +41,7 @@ void main() {
         messages.every((m) => m.ownerId == NavigationFlowSettings.ownerId),
         isTrue,
       );
-      expect(
-        messages.every((m) => m.priority == OutputPriority.normal),
-        isTrue,
-      );
+      expect(messages.every((m) => m.priority == OutputPriority.reply), isTrue);
       final steps = messages
           .where((m) => m.key == NavigationFlowSettings.stepKey)
           .toList();

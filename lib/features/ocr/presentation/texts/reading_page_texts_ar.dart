@@ -4,7 +4,7 @@ import 'reading_page_texts.dart';
 const ReadingPageTexts arabicReadingPageTexts = ReadingPageTexts(
   title: 'قراءة المستندات',
   heading: 'اقرأ النص من صورة',
-  instructions: 'وجّه الكاميرا نحو المستند والتقط صورة واضحة لبدء قراءة النص.',
+  instructions: 'وجه الكاميرا نحو المستند والتقط صورة واضحة لبدء قراءة النص.',
   openCamera: 'افتح الكاميرا',
   opening: 'جاري الفتح...',
   pause: 'إيقاف مؤقت',
@@ -16,7 +16,7 @@ const ReadingPageTexts arabicReadingPageTexts = ReadingPageTexts(
     ReadingStatus.empty: 'لا يوجد نص للقراءة',
     ReadingStatus.ready: 'جاهز للقراءة',
     ReadingStatus.reading: 'جاري القراءة',
-    ReadingStatus.paused: 'القراءة متوقفة مؤقتًا',
+    ReadingStatus.paused: 'القراءة متوقفة مؤقتا',
     ReadingStatus.finished: 'انتهت القراءة',
   },
 );

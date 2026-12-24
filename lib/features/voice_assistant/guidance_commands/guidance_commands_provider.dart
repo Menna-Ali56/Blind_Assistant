@@ -2,12 +2,14 @@ import 'dart:async';
 
 import 'package:go_router/go_router.dart';
 
+import '../../../core/execution/feature_switches.dart';
 import '../../../core/output/output_module.dart';
 import '../../navigation/contracts/navigation_controller.dart';
 import '../../navigation/navigation_route.dart';
 import '../domain/entities/command_outcome.dart';
 import '../domain/entities/voice_command.dart';
 import '../domain/repositories/command_provider.dart';
+import 'guidance_command_ids.dart';
 import 'guidance_command_rules.dart';
 import 'texts/guidance_command_texts.dart';
 import 'texts/guidance_command_texts_lookup.dart';
@@ -20,11 +22,13 @@ class GuidanceCommands implements CommandProvider {
     required this._navigation,
     required this._router,
     this._languageCode = defaultLanguageCode,
+    this._hasWalking = FeatureSwitches.walkingRoutes,
   });
 
   final NavigationController Function() _navigation;
   final GoRouter Function() _router;
   final String Function() _languageCode;
+  final bool _hasWalking;
 
   @override
   late final List<VoiceCommand> commands = List.unmodifiable(
@@ -35,6 +39,9 @@ class GuidanceCommands implements CommandProvider {
     id: rule.id,
     run: (slots) async {
       final texts = guidanceCommandTextsFor(_languageCode());
+      if (rule.id == GuidanceCommandIds.walk && !_hasWalking) {
+        return CommandOutcome(spoken: texts.walkNotReady);
+      }
       final navigation = _navigation();
       final status = navigation.status;
       if (status == NavigationStatus.unavailable) {

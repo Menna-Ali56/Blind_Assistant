@@ -38,6 +38,9 @@ Future<void> bootstrap(Widget app) async {
 
   configureDependencies(appModules);
 
+  // the first sentence waits for this, so it starts before anything else
+  final arabicVoice = warmPiperModel(sl);
+
   await _startConnectivityMonitor();
 
   if (sl.isRegistered<ServerAddress>()) await sl<ServerAddress>().load();
@@ -57,10 +60,7 @@ Future<void> bootstrap(Widget app) async {
   if (sl.isRegistered<LocalCurrencyRecognizer>()) {
     unawaited(sl<LocalCurrencyRecognizer>().warmup());
   }
-  // walking warnings are made ready before the user starts walking
-  unawaited(
-    warmPiperModel(sl).then((_) => sl<ObstacleWarnings>().prepareEarly()),
-  );
+  unawaited(arabicVoice.then((_) => _keepWarningsReady()));
   if (sl.isRegistered<BundledModelRegistry>()) {
     final registry = sl<BundledModelRegistry>();
     final logger = sl.isRegistered<ErrorLogger>()
@@ -80,6 +80,17 @@ Future<void> bootstrap(Widget app) async {
   } else if (sl.isRegistered<LocalSpeechTranscriber>()) {
     unawaited(sl<LocalSpeechTranscriber>().warmup());
   }
+}
+
+/// Walking warnings are made before the user starts walking, and again when
+/// the speed or the language changes
+void _keepWarningsReady() {
+  void prepare() => unawaited(sl<ObstacleWarnings>().prepareEarly());
+  prepare();
+  sl<SettingsCubit>().stream
+      .map((state) => (state.settings.voiceRate, state.settings.language))
+      .distinct()
+      .listen((_) => prepare());
 }
 
 Future<void> _startConnectivityMonitor() async {

@@ -41,7 +41,7 @@ class SettingsVoice {
         languageCode: _languageCode(),
         key: _speechKey,
         ownerId: _owner,
-        priority: OutputPriority.high,
+        priority: OutputPriority.reply,
       ),
     );
   }

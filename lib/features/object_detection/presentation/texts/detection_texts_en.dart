@@ -28,7 +28,7 @@ const DetectionTexts englishDetectionTexts = DetectionTexts(
   },
   labels: englishObjectLabels,
   messages: {
-    DetectionStage.loading: 'Getting the camera ready. Move the phone slowly.',
+    DetectionStage.loading: 'One second, I am looking. Move the phone slowly.',
     DetectionStage.running: 'Looking for things in front of you.',
     DetectionStage.modelMissing: 'The object model is not on this phone.',
     DetectionStage.failed: 'Object detection stopped. Tap start again.',

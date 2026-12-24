@@ -66,7 +66,7 @@ void main() {
       expect(sl<ConsentCubit>().state.record.granted.isNotEmpty, allow);
 
       final problems = <String>[];
-      for (final card in HomeCard.values) {
+      for (final card in shownHomeActions.map((item) => item.card)) {
         app.channel.spoken.clear();
         final title = arabicHomeTexts.card(card).title;
         final target = find.ancestor(

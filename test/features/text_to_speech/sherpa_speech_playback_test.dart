@@ -2,6 +2,7 @@ import 'dart:async';
 
 import 'package:baseer/core/constants/app_languages.dart';
 import 'package:baseer/core/output/output.dart';
+import 'package:baseer/core/spoken_text/spoken_text.dart';
 import 'package:baseer/features/settings/domain/entities/app_settings.dart';
 import 'package:baseer/features/settings/domain/speech_rates.dart';
 import 'package:baseer/features/text_to_speech/text_to_speech.dart';
@@ -30,7 +31,7 @@ void main() {
       priority: OutputPriority.high,
     );
 
-    expect(synth.calls, [('أمامك كرسي', 1.5)]);
+    expect(synth.calls, [(spokenArabicOf('أمامك كرسي'), 1.5)]);
     expect(player.played, hasLength(1));
     expect(fallback.spoken, isEmpty);
   });

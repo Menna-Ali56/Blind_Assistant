@@ -38,18 +38,30 @@ class SherpaTtsDataSource {
     TtsPathsLocator? locatePaths,
     this._startWorker = SherpaTtsWorker.start,
     this._synthesizeTimeout = SherpaTtsSettings.synthesizeTimeout,
+    this._loadLimit = SherpaTtsSettings.loadLimit,
     this._files,
   }) : _locatePaths = locatePaths ?? const SherpaTtsModelLocator().locate;
 
   final TtsPathsLocator _locatePaths;
   final TtsSynthesizerFactory _startWorker;
   final Duration _synthesizeTimeout;
+  final Duration _loadLimit;
   final PreparedSpeechFiles? _files;
   final PreparedSpeech _prepared = PreparedSpeech();
   Future<TtsSynthesizer>? _initFuture;
   TtsSynthesizer? _worker;
 
-  Future<TtsSynthesizer> initialize() => _initFuture ??= _init();
+  /// The first sentence waits here until the voice is ready
+  Future<TtsSynthesizer> initialize() =>
+      _initFuture ??= _init().timeout(_loadLimit, onTimeout: _tooLate);
+
+  Future<TtsSynthesizer> _tooLate() {
+    _initFuture = null;
+    throw const SpeechException(
+      message: SherpaTtsSettings.initFailedMessage,
+      code: SherpaTtsSettings.initFailedCode,
+    );
+  }
 
   Future<TtsSynthesizer> _init() async {
     try {
@@ -113,6 +125,11 @@ class SherpaTtsDataSource {
 
   Future<void> dispose() async {
     _prepared.clear();
+    await restart();
+  }
+
+  /// Closes the voice, the next sentence opens it again
+  Future<void> restart() async {
     final worker = _worker;
     _worker = _initFuture = null;
     await worker?.dispose();

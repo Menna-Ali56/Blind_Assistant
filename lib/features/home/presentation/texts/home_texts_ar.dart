@@ -26,7 +26,7 @@ const HomeTexts arabicHomeTexts = HomeTexts(
     'ديسمبر',
   ],
   dateSeparator: '، ',
-  screenLabel: 'أهلًا بيك في بصير',
+  screenLabel: 'أهلا بيك في بصير',
   settingsLabel: 'الإعدادات',
   settingsHint: 'الصوت وحجم الخط والخصوصية',
   morning: 'صباح الخير',

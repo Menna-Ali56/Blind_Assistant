@@ -61,9 +61,9 @@ class _QuickActionsGrid extends StatelessWidget {
     if (columns == 1) {
       return Column(
         children: [
-          for (var i = 0; i < homeQuickActions.length; i++) ...[
+          for (var i = 0; i < shownHomeActions.length; i++) ...[
             if (i > 0) const SizedBox(height: HomeDimens.gridSpacing),
-            QuickActionCard(action: homeQuickActions[i]),
+            QuickActionCard(action: shownHomeActions[i]),
           ],
         ],
       );
@@ -71,7 +71,7 @@ class _QuickActionsGrid extends StatelessWidget {
 
     return Column(
       children: [
-        for (var i = 0; i < homeQuickActions.length; i += columns) ...[
+        for (var i = 0; i < shownHomeActions.length; i += columns) ...[
           if (i > 0) const SizedBox(height: HomeDimens.gridSpacing),
           IntrinsicHeight(
             child: Row(
@@ -80,8 +80,8 @@ class _QuickActionsGrid extends StatelessWidget {
                 for (var j = 0; j < columns; j++) ...[
                   if (j > 0) const SizedBox(width: HomeDimens.gridSpacing),
                   Expanded(
-                    child: i + j < homeQuickActions.length
-                        ? QuickActionCard(action: homeQuickActions[i + j])
+                    child: i + j < shownHomeActions.length
+                        ? QuickActionCard(action: shownHomeActions[i + j])
                         : const SizedBox.shrink(),
                   ),
                 ],

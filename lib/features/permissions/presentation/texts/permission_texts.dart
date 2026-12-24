@@ -15,7 +15,6 @@ class PermissionTexts {
     required this.notNowAction,
     required this.settingsAction,
     required this.allowHint,
-    required this.doneMessage,
     required this.partlyDoneMessage,
     required this.failedMessage,
   });
@@ -30,7 +29,6 @@ class PermissionTexts {
   final String notNowAction;
   final String settingsAction;
   final String allowHint;
-  final String doneMessage;
   final String partlyDoneMessage;
   final String failedMessage;
 

@@ -3,6 +3,7 @@ import 'dart:async';
 import 'package:baseer/core/constants/app_languages.dart';
 import 'package:baseer/core/errors/errors.dart';
 import 'package:baseer/core/output/output.dart';
+import 'package:baseer/core/spoken_text/spoken_text.dart';
 import 'package:baseer/features/obstacle_warning/data/obstacle_settings.dart';
 import 'package:baseer/features/obstacle_warning/presentation/obstacle_voice.dart';
 import 'package:baseer/features/text_to_speech/text_to_speech.dart';
@@ -61,7 +62,10 @@ void main() {
     await channel.prepare(['قف'], languageCode: AppLanguages.arabic);
     speed = 1.5;
     await speak('قف');
-    expect(worker.calls, [('قف', 1.0), ('قف', 1.5)]);
+    expect(worker.calls, [
+      (spokenArabicOf('قف'), 1.0),
+      (spokenArabicOf('قف'), 1.5),
+    ]);
   });
 
   test('walking mode prepares every urgent sentence', () async {

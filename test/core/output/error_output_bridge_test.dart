@@ -31,11 +31,11 @@ void main() {
     await supervisor.dispose();
   });
 
-  test('CameraFailure speaks one high priority message', () async {
+  test('CameraFailure speaks one answer to the user', () async {
     supervisor.reportFailure(const CameraFailure());
     await pumpEventQueue();
     expect(channel.spoken, hasLength(1));
-    expect(channel.priorities.single, OutputPriority.high);
+    expect(channel.priorities.single, OutputPriority.reply);
     expect(channel.haptics, [OutputHaptic.heavy]);
   });
 

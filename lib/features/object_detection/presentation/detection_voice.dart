@@ -25,9 +25,7 @@ class DetectionVoice {
   void stage(DetectionStage stage, {bool warns = false}) {
     if (warns) return _submit(texts.warningsOn);
     if (stage == DetectionStage.idle || stage == DetectionStage.running) return;
-    final urgent =
-        stage == DetectionStage.failed || stage == DetectionStage.modelMissing;
-    _submit(texts.spoken(stage), urgent: urgent);
+    _submit(texts.spoken(stage), isReply: true);
   }
 
   /// Waits its turn by staying silent while anything else is spoken, the
@@ -63,16 +61,16 @@ class DetectionVoice {
     cancel();
     _last = texts.sentence(items);
     _lastAt = _now();
-    _submit(texts.sentence(items));
+    _submit(texts.sentence(items), isReply: true);
   }
 
   void cancel() => _output.cancelOwner(DetectorSettings.ownerId);
 
-  void _submit(String text, {bool urgent = false}) => _output.submit(
+  void _submit(String text, {bool isReply = false}) => _output.submit(
     OutputMessage(
       text: text,
       languageCode: _languageCode(),
-      priority: urgent ? OutputPriority.high : OutputPriority.normal,
+      priority: isReply ? OutputPriority.reply : OutputPriority.normal,
       key: DetectorSettings.ownerId,
       ownerId: DetectorSettings.ownerId,
     ),

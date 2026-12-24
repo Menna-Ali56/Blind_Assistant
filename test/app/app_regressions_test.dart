@@ -37,7 +37,10 @@ void main() {
     await app.start(tester);
     final texts = homeTextsFor('ar');
     expect(_shown(tester).where(_latin.hasMatch), isEmpty);
-    expect(homeQuickActions.map((item) => item.card), HomeCard.values);
+    expect(shownHomeActions.map((item) => item.card), [
+      for (final card in HomeCard.values)
+        if (card != HomeCard.walkTo) card,
+    ]);
     for (final card in HomeCard.values) {
       expect(texts.card(card).title, isNotEmpty);
     }

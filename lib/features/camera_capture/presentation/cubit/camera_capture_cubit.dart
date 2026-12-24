@@ -80,7 +80,7 @@ class CameraCaptureCubit extends BaseCubit<CameraCaptureState> {
 
   @override
   Future<void> close() async {
-    if (state.stage != CameraStage.accepted) output.cancelOwner(ownerId);
+    output.cancelOwner(ownerId);
     await super.close();
     try {
       await session.close();
@@ -95,11 +95,12 @@ class CameraCaptureCubit extends BaseCubit<CameraCaptureState> {
   void _enter(CameraStage stage, {CapturedImage? image}) {
     if (isClosed) return;
     emit(CameraCaptureState(stage: stage, image: image));
+    if (stage.isSilent) return output.cancelOwner(ownerId);
     output.submit(
       OutputMessage(
         text: message(stage),
         languageCode: languageCode(),
-        priority: stage.isFailure ? OutputPriority.high : OutputPriority.normal,
+        priority: stage.isReply ? OutputPriority.reply : OutputPriority.normal,
         haptic: _hapticOf(stage),
         key: ownerId,
         ownerId: ownerId,

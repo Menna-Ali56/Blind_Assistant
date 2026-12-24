@@ -26,6 +26,7 @@ class OutputMessage {
 
   final String? ownerId;
 
+  /// Its own limit, or the limit of its priority when empty
   final Duration? expiresAfter;
 
   /// Its own sound, or the sound of its priority when empty
@@ -33,6 +34,8 @@ class OutputMessage {
 
   /// Runs when the text was spoken to its end without a cut or an error
   final VoidAction? onHeard;
+
+  Duration get life => expiresAfter ?? priority.life;
 
   /// A newer message of the same topic takes the place of the older one
   bool sameTopic(OutputMessage other) => key != null && key == other.key;
@@ -45,8 +48,10 @@ class OutputMessage {
 
   bool isBelow(OutputMessage other) => priority.index < other.priority.index;
 
-  /// Only urgent speech may cut a sentence that is being spoken now
+  /// Plain information never cuts, a newer answer cuts the one it replaces
   bool cuts(OutputMessage active) =>
       priority.interrupts(active.priority) ||
-      (priority.isUrgent && sameTopic(active) && !isBelow(active));
+      (priority.index >= OutputPriority.reply.index &&
+          sameTopic(active) &&
+          !isBelow(active));
 }

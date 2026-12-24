@@ -98,7 +98,7 @@ class ConsentCubit extends BaseCubit<ConsentState> {
     OutputMessage(
       text: text,
       languageCode: languageCode(),
-      priority: OutputPriority.high,
+      priority: OutputPriority.reply,
       key: ownerId,
       ownerId: ownerId,
     ),

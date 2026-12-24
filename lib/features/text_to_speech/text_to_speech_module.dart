@@ -14,9 +14,10 @@ import 'data/channels/tts_speech_channel.dart';
 import 'data/data_sources/flutter_tts_data_source.dart';
 import 'data/data_sources/sherpa_tts_data_source.dart';
 import 'data/prepared_speech_files.dart';
+import 'data/sherpa_tts_paths.dart';
 import 'data/sherpa_tts_settings.dart';
 
-/// Registers offline Sherpa Piper TTS with platform TTS fallback
+/// Kareem for Arabic and the voice of the phone for English
 class TextToSpeechModule implements DiModule {
   const TextToSpeechModule();
 
@@ -53,7 +54,13 @@ class TextToSpeechModule implements DiModule {
 
     if (!locator.isRegistered<SherpaTtsDataSource>()) {
       locator.registerLazySingleton<SherpaTtsDataSource>(
-        () => SherpaTtsDataSource(files: const PreparedSpeechFiles()),
+        () => SherpaTtsDataSource(
+          files: const PreparedSpeechFiles(),
+          locatePaths: () async {
+            await locator<PiperModelInstaller>().ensureInstalled();
+            return const SherpaTtsModelLocator().locate();
+          },
+        ),
         dispose: (source) => source.dispose(),
       );
     }

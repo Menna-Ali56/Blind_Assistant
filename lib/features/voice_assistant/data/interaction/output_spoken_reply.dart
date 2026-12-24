@@ -17,6 +17,7 @@ class OutputSpokenReply implements SpokenReply {
       OutputMessage(
         text: text,
         languageCode: languageCode,
+        priority: OutputPriority.reply,
         key: replyKey,
         ownerId: ownerId,
       ),

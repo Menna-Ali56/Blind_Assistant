@@ -5,6 +5,7 @@ import 'dart:typed_data';
 import 'package:baseer/core/constants/app_languages.dart';
 import 'package:baseer/core/errors/errors.dart';
 import 'package:baseer/core/output/output.dart';
+import 'package:baseer/core/spoken_text/spoken_text.dart';
 import 'package:baseer/features/cane_disclaimer/presentation/texts/disclaimer_texts_ar.dart';
 import 'package:baseer/features/text_to_speech/data/prepared_speech_files.dart';
 import 'package:baseer/features/text_to_speech/text_to_speech.dart';
@@ -40,8 +41,9 @@ void main() {
   test('the first sentence plays before the next one is ready', () async {
     final second = Completer<SherpaSynthesizedAudio>();
     final worker = FakeTtsSynthesizer(
-      onSynthesize: (text, _) =>
-          text == 'الثانية؟' ? second.future : Future.value(fakeAudio),
+      onSynthesize: (text, _) => text == spokenArabicOf('الثانية؟')
+          ? second.future
+          : Future.value(fakeAudio),
     );
     final run = speak(channelOf(worker), _text);
     await pumpEventQueue();
@@ -49,9 +51,8 @@ void main() {
     second.complete(fakeAudio);
     await run;
     expect(worker.calls.map((call) => call.$1), [
-      'الأولى.',
-      'الثانية؟',
-      'الثالثة',
+      for (final part in ['الأولى.', 'الثانية؟', 'الثالثة'])
+        spokenArabicOf(part),
     ]);
     expect(player.played, hasLength(3));
     expect(fallback.spoken, isEmpty);
@@ -59,8 +60,9 @@ void main() {
 
   test('the phone voice says only what is left after an error', () async {
     final worker = FakeTtsSynthesizer(
-      onSynthesize: (text, _) async =>
-          text == 'الثانية؟' ? throw const SpeechException() : fakeAudio,
+      onSynthesize: (text, _) async => text == spokenArabicOf('الثانية؟')
+          ? throw const SpeechException()
+          : fakeAudio,
     );
     await speak(channelOf(worker), _text);
     expect(player.played, hasLength(1));

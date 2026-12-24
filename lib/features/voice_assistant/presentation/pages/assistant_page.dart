@@ -97,7 +97,7 @@ class _AssistantPageState extends State<AssistantPage> {
     OutputMessage(
       text: message,
       languageCode: Localizations.localeOf(context).languageCode,
-      priority: OutputPriority.high,
+      priority: OutputPriority.reply,
       key: _speechKey,
       ownerId: _speechKey,
     ),

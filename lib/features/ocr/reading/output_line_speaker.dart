@@ -1,5 +1,6 @@
 import '../../../core/output/output_coordinator.dart';
 import '../../../core/output/output_message.dart';
+import '../../../core/output/output_priority.dart';
 import 'line_speaker.dart';
 import 'reading_policy.dart';
 
@@ -15,6 +16,7 @@ class OutputLineSpeaker implements LineSpeaker {
       OutputMessage(
         text: text,
         languageCode: languageCode,
+        priority: OutputPriority.reply,
         key: ReadingPolicy.messageKey,
         ownerId: ReadingPolicy.ownerId,
       ),

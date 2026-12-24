@@ -59,7 +59,8 @@ class PermissionsCubit extends BaseCubit<PermissionsState> {
 
   void finish() {
     progress.markCompleted();
-    _say(state.hasAll ? texts.doneMessage : texts.partlyDoneMessage);
+    // the next screen speaks at once, only a missing permission is told
+    if (!state.hasAll) _say(texts.partlyDoneMessage);
   }
 
   void _apply(Map<PermissionKind, AccessStatus> latest) {
@@ -82,7 +83,7 @@ class PermissionsCubit extends BaseCubit<PermissionsState> {
     OutputMessage(
       text: text,
       languageCode: languageCode(),
-      priority: OutputPriority.high,
+      priority: OutputPriority.reply,
       key: ownerId,
       ownerId: ownerId,
     ),

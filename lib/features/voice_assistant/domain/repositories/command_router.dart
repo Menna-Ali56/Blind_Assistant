@@ -53,6 +53,7 @@ class CommandRouter implements CommandSink {
     OutputMessage(
       text: text,
       languageCode: _languageCode(),
+      priority: OutputPriority.reply,
       key: key,
       ownerId: ownerId,
     ),

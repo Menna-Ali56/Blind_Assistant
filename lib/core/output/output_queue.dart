@@ -7,10 +7,7 @@ class QueuedOutput {
   final OutputMessage message;
   final DateTime enqueuedAt;
 
-  bool isStale(DateTime now) {
-    final limit = message.expiresAfter;
-    return limit != null && now.difference(enqueuedAt) > limit;
-  }
+  bool isStale(DateTime now) => now.difference(enqueuedAt) > message.life;
 }
 
 class OutputQueue {

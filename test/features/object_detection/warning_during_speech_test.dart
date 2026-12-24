@@ -27,7 +27,13 @@ void main() {
       pause: const Duration(milliseconds: 100),
     );
     harness.detector.found = [_person(height: 0.1)];
-    output.submit(const OutputMessage(text: 'a long page', languageCode: 'en'));
+    output.submit(
+      const OutputMessage(
+        text: 'a long page',
+        languageCode: 'en',
+        priority: OutputPriority.reply,
+      ),
+    );
     harness.cubit.start().ignore();
     await tester.pump(const Duration(milliseconds: 500));
     expect(channel.texts, ['a long page']);
