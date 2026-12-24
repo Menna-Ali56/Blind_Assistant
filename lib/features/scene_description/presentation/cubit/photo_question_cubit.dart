@@ -30,7 +30,12 @@ class PhotoQuestionCubit extends BaseCubit<PhotoQuestionState> {
   /// Called once by the screen with the photo that was described
   void open(CapturedImage image) {
     _image = image;
-    if (!_questions.isReady) _fail(const NotReadyFailure());
+    if (_questions.isReady) return;
+    const failure = NotReadyFailure();
+    safeEmit(
+      const PhotoQuestionState(stage: QuestionStage.failed, failure: failure),
+    );
+    _voice.failure(failure);
   }
 
   Future<void> ask(String text) async {

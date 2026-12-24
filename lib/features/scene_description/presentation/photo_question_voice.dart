@@ -1,3 +1,5 @@
+import '../../../core/errors/failures/failure.dart';
+import '../../../core/errors/messages/error_message_mapper.dart';
 import '../../../core/inference/photo_answer.dart';
 import '../../../core/output/output.dart';
 import 'texts/photo_question_texts.dart';
@@ -14,6 +16,11 @@ class PhotoQuestionVoice {
   PhotoQuestionTexts get _texts => photoQuestionTextsFor(_languageCode());
 
   void needsQuestion() => _say(_texts.needsQuestion);
+
+  /// Spoken on every visit, the error speech stays silent for repeats
+  void failure(Failure failure) => _say(
+    const ErrorMessageMapper().map(failure, languageCode: _languageCode()),
+  );
 
   void asking() => _say(_texts.asking);
 

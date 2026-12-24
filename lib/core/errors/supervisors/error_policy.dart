@@ -2,7 +2,9 @@ import '../failures/api_failure.dart';
 import '../failures/cancelled_failure.dart';
 import '../failures/execution_failure.dart';
 import '../failures/failure.dart';
+import '../failures/location_failure.dart';
 import '../failures/network_failure.dart';
+import '../failures/not_ready_failure.dart';
 import '../failures/permission_failure.dart';
 import '../failures/retry_hint.dart';
 import '../failures/timeout_failure.dart';
@@ -26,6 +28,8 @@ class ErrorPolicy {
   bool _isExpected(Failure failure) =>
       failure is PermissionFailure ||
       failure is ExecutionFailure ||
+      failure is NotReadyFailure ||
+      failure is LocationFailure ||
       failure is NetworkFailure ||
       failure is TimeoutFailure ||
       _isUserFixable(failure);

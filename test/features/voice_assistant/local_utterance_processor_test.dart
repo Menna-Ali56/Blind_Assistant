@@ -11,14 +11,14 @@ import 'package:baseer/features/voice_assistant/data/local_speech_transcriber.da
 import 'package:baseer/features/voice_assistant/data/local_utterance_processor.dart';
 import 'package:baseer/features/voice_assistant/data/local_voice_settings.dart';
 import 'package:baseer/features/voice_assistant/domain/catalog/local_intent_classifier.dart';
+import 'package:baseer/features/voice_assistant/domain/catalog/voice_intents_classifier.dart';
+import 'package:baseer/features/voice_assistant/domain/catalog/voice_intents_loader.dart';
 import 'package:baseer/features/voice_assistant/domain/entities/command_outcome.dart';
 import 'package:baseer/features/voice_assistant/domain/entities/voice_command.dart';
 import 'package:baseer/features/voice_assistant/domain/repositories/command_provider.dart';
 import 'package:baseer/features/voice_assistant/domain/repositories/command_registry.dart';
 import 'package:baseer/features/voice_assistant/domain/repositories/command_router.dart';
 import 'package:baseer/features/voice_assistant/navigation_commands/navigation_command_ids.dart';
-import 'package:baseer/features/voice_assistant/domain/catalog/voice_intents_classifier.dart';
-import 'package:baseer/features/voice_assistant/domain/catalog/voice_intents_loader.dart';
 import 'package:baseer/features/voice_assistant/settings_commands/settings_command_ids.dart';
 import 'package:flutter_test/flutter_test.dart';
 

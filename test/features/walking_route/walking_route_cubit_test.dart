@@ -20,7 +20,8 @@ void main() {
     await setup.settle();
 
     expect(setup.cubit.state.stage, WalkStage.notReady);
-    expect(setup.failures, ['feature_not_ready']);
+    expect(setup.said('This feature is not available yet.'), isTrue);
+    expect(setup.failures, isEmpty);
     expect(setup.asked, 0);
   });
 

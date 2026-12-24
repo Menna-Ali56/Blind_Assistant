@@ -1,3 +1,5 @@
+import '../../../core/errors/failures/failure.dart';
+import '../../../core/errors/messages/error_message_mapper.dart';
 import '../../../core/output/output.dart';
 import '../domain/walk_place.dart';
 import '../domain/walk_route.dart';
@@ -23,6 +25,11 @@ class WalkingRouteVoice {
   WalkingRouteTexts get _texts => walkingRouteTextsFor(_languageCode());
 
   void askPlace() => _say(_texts.askPlace);
+
+  /// Spoken on every visit, the error speech stays silent for repeats
+  void failure(Failure failure) => _say(
+    const ErrorMessageMapper().map(failure, languageCode: _languageCode()),
+  );
 
   void working() => _say(_texts.working);
 

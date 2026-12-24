@@ -80,7 +80,8 @@ void main() {
 
     expect(find.text('This feature is not available yet.'), findsOneWidget);
     expect(find.byType(TextField), findsNothing);
-    expect(failures, ['feature_not_ready']);
+    expect(channel.spoken, ['This feature is not available yet.']);
+    expect(failures, isEmpty);
   });
 
   testWidgets('waits, answers and repeats the answer', (tester) async {
