@@ -40,23 +40,31 @@ class AppShell extends StatelessWidget {
       for (final item in AppDestination.values)
         destinationTextFor(item, language).label,
     ];
-    return Scaffold(
-      body: shell,
-      bottomNavigationBar: MediaQuery(
-        data: MediaQuery.of(
-          context,
-        ).copyWith(textScaler: _nameScale(context, names)),
-        child: NavigationBar(
-          selectedIndex: shell.currentIndex,
-          onDestinationSelected: _select,
-          destinations: [
-            for (final item in AppDestination.values)
-              NavigationDestination(
-                icon: Icon(item.icon),
-                selectedIcon: Icon(item.selectedIcon),
-                label: names[item.index],
-              ),
-          ],
+    // back leaves the app from the first tab only
+    final isFirst = shell.currentIndex == AppDestination.initial.index;
+    return PopScope<void>(
+      canPop: isFirst,
+      onPopInvokedWithResult: (didPop, _) {
+        if (!didPop) _select(AppDestination.initial.index);
+      },
+      child: Scaffold(
+        body: shell,
+        bottomNavigationBar: MediaQuery(
+          data: MediaQuery.of(
+            context,
+          ).copyWith(textScaler: _nameScale(context, names)),
+          child: NavigationBar(
+            selectedIndex: shell.currentIndex,
+            onDestinationSelected: _select,
+            destinations: [
+              for (final item in AppDestination.values)
+                NavigationDestination(
+                  icon: Icon(item.icon),
+                  selectedIcon: Icon(item.selectedIcon),
+                  label: names[item.index],
+                ),
+            ],
+          ),
         ),
       ),
     );

@@ -10,6 +10,7 @@ Future<RenderParagraph> _show(
   String text, {
   required double width,
   required double scale,
+  double tracking = 0,
 }) async {
   await tester.pumpWidget(
     MaterialApp(
@@ -18,7 +19,10 @@ Future<RenderParagraph> _show(
         child: Center(
           child: SizedBox(
             width: width,
-            child: WholeWordText(text, style: _style),
+            child: WholeWordText(
+              text,
+              style: _style.copyWith(letterSpacing: tracking),
+            ),
           ),
         ),
       ),
@@ -40,6 +44,20 @@ void main() {
   ) async {
     final text = await _show(tester, 'PREFERENCES', width: 200, scale: 2);
     expect(text.textScaler.scale(20), lessThan(40));
+    expect(
+      text.getMinIntrinsicWidth(double.infinity),
+      lessThanOrEqualTo(text.size.width),
+    );
+  });
+
+  testWidgets('the space between letters is part of the width', (tester) async {
+    final text = await _show(
+      tester,
+      'PREFERENCES',
+      width: 200,
+      scale: 2,
+      tracking: 5,
+    );
     expect(
       text.getMinIntrinsicWidth(double.infinity),
       lessThanOrEqualTo(text.size.width),

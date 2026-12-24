@@ -2,6 +2,9 @@ import 'dart:math';
 
 import 'package:flutter/material.dart';
 
+/// Rounding of the glyphs may add a little
+const double _spare = 0.99;
+
 /// The text size that keeps every whole word on one line of this width
 /// Large text is made smaller only when a word would break in the middle
 TextScaler wordFitScaler(
@@ -14,21 +17,25 @@ TextScaler wordFitScaler(
   final wanted = MediaQuery.textScalerOf(
     context,
   ).clamp(maxScaleFactor: maxScale);
+  final full = DefaultTextStyle.of(context).style.merge(style);
+  final size = full.fontSize ?? kDefaultFontSize;
   final painter = TextPainter(
-    text: TextSpan(
-      text: text,
-      style: DefaultTextStyle.of(context).style.merge(style),
-    ),
+    text: TextSpan(text: text, style: full),
     textDirection: Directionality.of(context),
     textScaler: wanted,
     locale: Localizations.maybeLocaleOf(context),
   )..layout();
-  final longestWord = painter.minIntrinsicWidth;
+  final wide = painter.minIntrinsicWidth;
   painter.dispose();
-  if (longestWord <= width) return wanted;
-  final size = style?.fontSize ?? kDefaultFontSize;
-  return TextScaler.linear(wanted.scale(size) / size * width / longestWord);
+  if (wide <= width) return wanted;
+  // the space between letters does not shrink with the text
+  final spaces = (style?.letterSpacing ?? 0) * _longestLength(text);
+  final share = max(0, width - spaces) / (wide - spaces) * _spare;
+  return TextScaler.linear(wanted.scale(size) / size * share);
 }
+
+int _longestLength(String text) =>
+    text.split(' ').map((word) => word.length).reduce(max);
 
 /// A heading that never breaks a word in the middle
 class WholeWordText extends StatelessWidget {
