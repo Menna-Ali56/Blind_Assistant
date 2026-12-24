@@ -33,6 +33,15 @@ List<String> brokenWords(WidgetTester tester) => [
       object.text.toPlainText(),
 ];
 
+/// Titles that are taller than their bar, the bar cuts them without an error
+List<String> tallTitles(WidgetTester tester) => [
+  for (final bar in find.byType(AppBar, skipOffstage: false).evaluate())
+    for (final text in _texts(bar.renderObject!).cast<RenderParagraph>())
+      if (text.hasSize &&
+          text.size.height > (bar.widget as AppBar).preferredSize.height)
+        text.text.toPlainText(),
+];
+
 Iterable<RenderObject> _texts(RenderObject object) sync* {
   if (object is RenderParagraph) yield object;
   final children = <RenderObject>[];

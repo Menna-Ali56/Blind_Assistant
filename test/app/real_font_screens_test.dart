@@ -52,6 +52,8 @@ void main() {
           await app.open(tester, path, extra: extra);
           final cut = cutTexts(tester, barsToo: true);
           if (cut.isNotEmpty) problems.add('$path cut $cut');
+          final tall = tallTitles(tester);
+          if (tall.isNotEmpty) problems.add('$path tall $tall');
           final broken = brokenWords(tester);
           if (broken.isNotEmpty) problems.add('$path broken $broken');
         }
