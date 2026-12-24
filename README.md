@@ -27,12 +27,25 @@ On Linux those screens tell the user that the feature is not available.
 The model files are too large for git. Put them in the Android assets once:
 
 ```bash
-tool/stage_bundled_models.sh <vad-dir> <asr-dir> <vision-dir> <currency-dir>
+tool/stage_bundled_models.sh <vad-dir> <asr-dir> <vision-dir> <currency-dir> [arabic-ocr-file]
 ```
+
+The last file is the Arabic reader and may be left out.
 
 The app checks the sha256 of every large model. The detector and the currency
 model are checked before use, the speech models right after they are copied.
 The voice for speech has its own script, `tool/stage_piper_model.sh`.
+
+## Features that wait for a service
+
+They are off and say so in the app. Each one has a switch in
+`config/dev.example.json`. The switches, the expected requests and the model
+updates are described in `docs/waiting_services.md`.
+
+## Guides
+
+- `docs/user_guide_ar.md` and `docs/user_guide_en.md` for the people who use it
+- `docs/developer_guide.md` for the people who change it
 
 ## Checks
 

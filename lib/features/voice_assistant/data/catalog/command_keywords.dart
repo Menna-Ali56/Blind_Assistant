@@ -8,6 +8,7 @@ import '../../guidance_commands/guidance_command_keywords.dart';
 import '../../navigation_commands/navigation_command_ids.dart';
 import '../../ocr_commands/ocr_command_keywords.dart';
 import '../../session_commands/session_command_ids.dart';
+import '../../session_commands/session_command_keywords.dart';
 import '../../settings_commands/language_keywords.dart';
 import '../../settings_commands/settings_command_ids.dart';
 import '../../settings_commands/speech_rate_keywords.dart';
@@ -113,6 +114,7 @@ abstract final class CommandKeywords {
     ...detectionKeywordGroups,
     ...visionKeywordGroups,
     ...guidanceKeywordGroups,
+    ...sessionKeywordGroups,
   ];
 
   /// How a command is said in one language, for a question about it
