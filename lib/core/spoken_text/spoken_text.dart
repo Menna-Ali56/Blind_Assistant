@@ -34,8 +34,15 @@ String spokenArabicOf(String text) {
     from = tokens[i].end;
   }
   out.write(clean.substring(from));
-  return out.toString().replaceAll(RegExp(' {2,}'), ' ').trim();
+  return out
+      .toString()
+      .replaceAll(RegExp(' {2,}'), ' ')
+      .replaceAllMapped(_loosePoint, (match) => match[1]!)
+      .trim();
 }
+
+/// A joined number and unit leave a space before the mark that follows
+final RegExp _loosePoint = RegExp(' ([.\u060C!])');
 
 String _western(Match match) => '${match[0]!.codeUnitAt(0) - _easternZero}';
 

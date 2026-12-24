@@ -31,6 +31,8 @@ abstract final class SpokenNumbers {
     if (value == null || (time == null && !_isMeasure(unit))) {
       return (number: said, unit: null);
     }
+    final single = SpokenNumberTexts.single[unit];
+    if (value == 1 && single != null) return (number: single, unit: '');
     if (time != null && value == 2) return (number: time.two, unit: '');
     if (time != null && value >= _firstCounted && value <= _ten) {
       final number = SpokenNumberTexts.counted[value - _firstCounted];

@@ -34,6 +34,13 @@ void main() {
     expect(harness.detector.detects, 1);
   });
 
+  test('the objects screen says it is looking before the model is ready', () {
+    final loading = harness.cubit.texts.spoken(DetectionStage.loading);
+    unawaited(harness.cubit.start());
+    expect(harness.channel.spoken, [loading]);
+    expect(harness.detector.loads, 0);
+  });
+
   test('a missing model is told at once while words are made', () async {
     harness.cubit.purpose = DetectionPurpose.obstacles;
     harness.detector.ready = false;

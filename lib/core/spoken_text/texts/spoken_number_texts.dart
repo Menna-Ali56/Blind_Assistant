@@ -67,10 +67,18 @@ abstract final class SpokenNumberTexts {
   static const String hundredEnd = 'مِيَّة';
   static const String hundredBefore = 'مِيتْ';
 
-  /// Money and distance keep one form after every number
+  /// Money and distance keep one form after every number but one
   static const Set<String> measures = {'جنيه', 'جنيهات', 'متر', 'ألف'};
 
-  /// One, two and three to ten of a thing
+  /// One of a thing is said after its name
+  static const Map<String, String> single = {
+    'متر': 'مِتْرْ وَاحِدْ',
+    'دقيقة': 'دَقِيقَة وَاحْدَة',
+    'ساعة': 'سَاعَة وَاحْدَة',
+    'يوم': 'يُومْ وَاحِدْ',
+  };
+
+  /// Two and three to ten of a thing
   static const Map<String, ({String two, String many})> timeUnits = {
     'دقيقة': (two: 'دِقِيقْتِينْ', many: 'دَقَايِقْ'),
     'ساعة': (two: 'سَاعْتِينْ', many: 'سَاعَاتْ'),
