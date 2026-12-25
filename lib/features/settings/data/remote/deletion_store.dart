@@ -27,8 +27,6 @@ class PendingDeletion {
   final String? requestId;
   final String? capability;
 
-  bool get hasAcceptedReceipt => requestId != null && capability != null;
-
   PendingDeletion withReceipt({
     required String id,
     required String? newCapability,

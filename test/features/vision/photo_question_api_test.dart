@@ -60,7 +60,10 @@ void main() {
   test('a phone only decision is a typed failure and not a crash', () async {
     final runner = VisionCloudRunner(
       router: ExecutionRouter(
-        FakeExecutionEnvironment(readyModels: {ExecutionFeature.currency}),
+        FakeExecutionEnvironment(
+          isOnline: false,
+          readyModels: {ExecutionFeature.currency},
+        ),
       ),
       encoder: ImagePayloadEncoder(ImageDataUri(PassCompressor())),
       errors: const ErrorHandler(),

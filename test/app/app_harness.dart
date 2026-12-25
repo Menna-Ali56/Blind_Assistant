@@ -50,6 +50,9 @@ class AppHarness {
     this.storage,
     this.gate = const OpenGate(),
     this.keepsVoice = false,
+    this.serverUrl = ServerAddressConstants.exampleUrl,
+    this.isOnline = false,
+    this.consents = const {ConsentScope.imageUpload},
   });
 
   static const MethodChannel _recorderChannel = MethodChannel(
@@ -63,6 +66,11 @@ class AppHarness {
 
   /// True for a test that gives the real speech channel its own engines
   final bool keepsVoice;
+
+  /// Null leaves the address to the build settings
+  final String? serverUrl;
+  final bool isOnline;
+  final Set<ConsentScope> consents;
   final RecordingChannel channel = RecordingChannel();
   final InMemorySecureStore store = InMemorySecureStore();
   final FakeDetector detector = FakeDetector();
@@ -86,7 +94,9 @@ class AppHarness {
         );
     sl
       ..registerLazySingleton<SecureStore>(() => storage ?? store)
-      ..registerLazySingleton<ConnectivityMonitor>(FakeConnectivityMonitor.new)
+      ..registerLazySingleton<ConnectivityMonitor>(
+        () => FakeConnectivityMonitor(initialOnline: isOnline),
+      )
       ..registerLazySingleton<AudioFocus>(NoAudioFocus.new)
       ..registerLazySingleton<CueOutput>(NoCueOutput.new)
       ..registerLazySingleton<OutputChannel>(() => channel)
@@ -100,17 +110,14 @@ class AppHarness {
     if (!keepsVoice) {
       sl.registerLazySingleton<SpeechChannel>(FakeFallbackChannel.new);
     }
-    await store.write(
-      ServerAddressConstants.storageKey,
-      ServerAddressConstants.exampleUrl,
-    );
+    final url = serverUrl;
+    if (url != null) {
+      await store.write(ServerAddressConstants.storageKey, url);
+    }
     if (!firstLaunch) {
       sl.registerLazySingleton<MobilityGate>(() => gate);
       await ConsentRepositoryImpl(store).save(
-        const ConsentRecord(
-          granted: {ConsentScope.imageUpload},
-          policyVersion: ConsentPolicy.version,
-        ),
+        ConsentRecord(granted: consents, policyVersion: ConsentPolicy.version),
       );
     }
     await sl<ServerAddress>().load();

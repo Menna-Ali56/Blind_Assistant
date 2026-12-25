@@ -23,7 +23,7 @@ class VisionApi {
     cancel,
   );
 
-  /// Follows docs/waiting_services.md because the server has no such path yet
+  /// Follows README.md because the server has no such path yet
   Future<PhotoAnswer> ask(
     String imageBase64,
     String question,
@@ -44,29 +44,6 @@ class VisionApi {
     ApiPaths.visionCurrency,
     imageBase64,
     CurrencyResult.fromJson,
-    cancel,
-  );
-
-  Future<ColorResult> color(String imageBase64, {TaskCancelToken? cancel}) =>
-      _post(ApiPaths.visionColor, imageBase64, ColorResult.fromJson, cancel);
-
-  Future<TrafficSignResult> trafficSign(
-    String imageBase64, {
-    TaskCancelToken? cancel,
-  }) => _post(
-    ApiPaths.visionTrafficSigns,
-    imageBase64,
-    TrafficSignResult.fromJson,
-    cancel,
-  );
-
-  Future<FaceExpressionResult> faceExpression(
-    String imageBase64, {
-    TaskCancelToken? cancel,
-  }) => _post(
-    ApiPaths.visionFaceExpression,
-    imageBase64,
-    FaceExpressionResult.fromJson,
     cancel,
   );
 

@@ -1,8 +1,9 @@
 import 'package:baseer/core/accessibility/screen_reader_status.dart';
 import 'package:baseer/core/output/output.dart';
-import 'package:baseer/features/permissions/data/repositories/in_memory_permission_flow_progress.dart';
 import 'package:baseer/features/permissions/domain/repositories/permission_repository.dart';
 import 'package:baseer/features/permissions/permissions.dart';
+
+import 'in_memory_permission_flow_progress.dart';
 
 class FakePermissionRepository implements PermissionRepository {
   FakePermissionRepository({Map<PermissionKind, AccessStatus>? current})

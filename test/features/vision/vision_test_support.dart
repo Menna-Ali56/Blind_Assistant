@@ -34,9 +34,6 @@ RouteReply visionSuccessReply(String fixtureName) => RouteReply(200, {
 Map<String, List<RouteReply>> allVisionSuccessReplies() => {
   ApiPaths.visionDescribe: [visionSuccessReply('scene_description')],
   ApiPaths.visionCurrency: [visionSuccessReply('currency_recognition')],
-  ApiPaths.visionColor: [visionSuccessReply('color_detection')],
-  ApiPaths.visionTrafficSigns: [visionSuccessReply('traffic_sign_recognition')],
-  ApiPaths.visionFaceExpression: [visionSuccessReply('face_expression')],
 };
 
 ({

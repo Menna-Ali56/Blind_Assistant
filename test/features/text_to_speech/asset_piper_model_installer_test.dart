@@ -2,12 +2,13 @@ import 'dart:io';
 
 import 'package:baseer/core/errors/failures/model_failure.dart';
 import 'package:baseer/core/errors/failures/storage_failure.dart';
+import 'package:baseer/core/models/bundled/bundled_asset_channel.dart';
 import 'package:baseer/features/text_to_speech/text_to_speech.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 import 'sherpa_tts_fakes.dart';
 
-class _FakePiperAssetChannel implements PiperAssetChannel {
+class _FakePiperAssetChannel implements BundledAssetChannel {
   _FakePiperAssetChannel({this.version, this.shouldFailCopy = false});
 
   String? version;

@@ -11,8 +11,6 @@ class RollingAudioBuffer {
   final Float32List _ring;
   int _totalWritten = 0;
 
-  int get totalWritten => _totalWritten;
-
   int get headIndex => max(0, _totalWritten - _capacity);
 
   void push(Float32List samples) {

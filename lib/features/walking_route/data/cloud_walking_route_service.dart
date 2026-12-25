@@ -14,7 +14,7 @@ import '../domain/walk_place.dart';
 import '../domain/walk_point.dart';
 import '../domain/walk_route.dart';
 
-/// Follows docs/waiting_services.md because the server has no such paths yet
+/// Follows README.md because the server has no such paths yet
 class CloudWalkingRouteService implements WalkingRouteService {
   const CloudWalkingRouteService({
     required this._dio,

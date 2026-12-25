@@ -25,7 +25,4 @@ enum AppDestination {
   final IconData selectedIcon;
 
   static const AppDestination initial = home;
-
-  static List<AppDestination> get shortcuts =>
-      values.where((item) => item != initial).toList(growable: false);
 }

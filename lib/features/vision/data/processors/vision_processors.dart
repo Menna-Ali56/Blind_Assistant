@@ -44,37 +44,3 @@ class CurrencyCloudProcessor extends VisionCloudProcessor<CurrencyResult> {
   Future<CurrencyResult> callApi(String imageBase64, TaskCancelToken? c) =>
       _api.currency(imageBase64, cancel: c);
 }
-
-class ColorCloudProcessor extends VisionCloudProcessor<ColorResult> {
-  const ColorCloudProcessor(VisionCloudRunner runner, this._api)
-    : super(runner, ExecutionFeature.sceneDescription);
-  final VisionApi _api;
-
-  @override
-  Future<ColorResult> callApi(String imageBase64, TaskCancelToken? c) =>
-      _api.color(imageBase64, cancel: c);
-}
-
-class TrafficSignCloudProcessor
-    extends VisionCloudProcessor<TrafficSignResult> {
-  const TrafficSignCloudProcessor(VisionCloudRunner runner, this._api)
-    : super(runner, ExecutionFeature.signOcr);
-  final VisionApi _api;
-
-  @override
-  Future<TrafficSignResult> callApi(String imageBase64, TaskCancelToken? c) =>
-      _api.trafficSign(imageBase64, cancel: c);
-}
-
-class FaceExpressionCloudProcessor
-    extends VisionCloudProcessor<FaceExpressionResult> {
-  const FaceExpressionCloudProcessor(VisionCloudRunner runner, this._api)
-    : super(runner, ExecutionFeature.sceneDescription);
-  final VisionApi _api;
-
-  @override
-  Future<FaceExpressionResult> callApi(
-    String imageBase64,
-    TaskCancelToken? c,
-  ) => _api.faceExpression(imageBase64, cancel: c);
-}

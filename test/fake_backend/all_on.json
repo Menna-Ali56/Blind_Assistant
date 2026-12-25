@@ -1,0 +1,8 @@
+{
+  "API_BASE_URL": "https://backend.test",
+  "PHOTO_QUESTIONS": true,
+  "WALKING_ROUTES": true,
+  "OPEN_VOICE_QUESTIONS": true,
+  "MODEL_MANIFEST_URL": "https://models.test/models.json",
+  "MODEL_PUBLIC_KEY": "dGVzdCBrZXk="
+}
