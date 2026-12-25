@@ -5,6 +5,8 @@ import '../../core/di/di_module.dart';
 import '../../core/errors/supervisors/error_supervisor.dart';
 import '../../core/inference/mobile_action.dart';
 import '../../core/models/bundled/bundled_model_registry.dart';
+import '../../core/models/model_ids.dart';
+import '../../core/models/models_module.dart';
 import '../../core/output/output.dart';
 import '../../core/safety/safety.dart';
 import '../camera_capture/domain/repositories/camera_session.dart';
@@ -33,7 +35,10 @@ class ObjectDetectionModule implements DiModule {
         : null;
     locator
       ..registerLazySingleton<DetectorModelFile>(
-        () => DetectorModelFile(beforeRead: beforeRead),
+        () => DetectorModelFile(
+          beforeRead: beforeRead,
+          updated: updatedModel(locator, ModelIds.objects),
+        ),
       )
       ..registerLazySingleton<ObjectDetector>(
         () => OrtObjectDetector(modelFile: locator<DetectorModelFile>()),
@@ -42,6 +47,7 @@ class ObjectDetectionModule implements DiModule {
       ..registerLazySingleton<ObjectDetector>(
         () => obstacleDetector(
           beforeRead: beforeRead,
+          updated: updatedModel(locator, ModelIds.obstacles),
           objects: locator<ObjectDetector>(),
         ),
         instanceName: obstacleDetectorName,

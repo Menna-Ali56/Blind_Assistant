@@ -49,6 +49,14 @@ class ModelRepository {
   Future<String?> installedPath(String modelId) async =>
       (await _installed(modelId)).path();
 
+  /// The downloaded model with its hash, null without one
+  Future<InstalledModel?> installed(String modelId) async =>
+      (await _installed(modelId)).model();
+
+  /// Leaves the downloaded model and uses the one inside the app
+  Future<Result<void>> useBundled(String modelId) =>
+      _guard(() async => (await _installed(modelId)).forget());
+
   /// Goes back to the version before the last update
   Future<Result<String>> rollback(String modelId) => _guard(
     () async =>

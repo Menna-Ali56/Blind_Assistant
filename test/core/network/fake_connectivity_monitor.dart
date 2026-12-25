@@ -13,6 +13,9 @@ class FakeConnectivityMonitor implements ConnectivityMonitor {
   bool get isOnline => _online;
 
   @override
+  bool get isUnmetered => _online;
+
+  @override
   Stream<bool> get changes => _changes.stream;
 
   void setOnline(bool value) {

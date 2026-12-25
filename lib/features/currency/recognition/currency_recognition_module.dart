@@ -6,6 +6,8 @@ import '../../../core/execution/local_model_catalog.dart';
 import '../../../core/models/bundled/bundled_model_registry.dart';
 import '../../../core/models/bundled/bundled_model_specs.dart';
 import '../../../core/models/bundled/verified_model_file.dart';
+import '../../../core/models/model_ids.dart';
+import '../../../core/models/models_module.dart';
 import '../../vision/data/processors/vision_processors.dart';
 import '../contracts/currency_recognizer.dart';
 import '../data/cloud_currency_recognizer.dart';
@@ -40,6 +42,7 @@ class CurrencyRecognitionModule implements DiModule {
     subfolder: CurrencyModelSettings.modelsFolder,
     fileName: CurrencyModelSettings.modelFile,
     expectedHash: CurrencyModelSettings.modelSha256,
+    updated: updatedModel(locator, ModelIds.currency),
     beforeRead: () async {
       if (!locator.isRegistered<BundledModelRegistry>()) return;
       await locator<BundledModelRegistry>().currency.ensureInstalled();

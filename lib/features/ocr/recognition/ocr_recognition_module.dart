@@ -5,6 +5,8 @@ import '../../../core/execution/local_model_catalog.dart';
 import '../../../core/models/bundled/bundled_model_registry.dart';
 import '../../../core/models/bundled/bundled_model_specs.dart';
 import '../../../core/models/bundled/verified_model_file.dart';
+import '../../../core/models/model_ids.dart';
+import '../../../core/models/models_module.dart';
 import '../contracts/ocr_recognizer.dart';
 import 'arabic/arabic_ocr_settings.dart';
 import 'arabic/arabic_text_engine.dart';
@@ -58,6 +60,7 @@ class OcrRecognitionModule implements DiModule {
         locator,
         LineDetectionSettings.modelFile,
         linesSha256,
+        ModelIds.arabicLines,
       ),
       simple: const InkLineFinder(),
     );
@@ -73,20 +76,26 @@ class OcrRecognitionModule implements DiModule {
           locator,
           ArabicOcrSettings.modelFile,
           arabicSha256,
+          ModelIds.arabicReader,
         ),
       ),
     );
   }
 
-  VerifiedModelFile _modelFile(GetIt locator, String name, String sha256) =>
-      VerifiedModelFile(
-        folder: externalModelRoot,
-        subfolder: ArabicOcrSettings.modelsFolder,
-        fileName: name,
-        expectedHash: sha256,
-        beforeRead: () async {
-          if (!locator.isRegistered<BundledModelRegistry>()) return;
-          await locator<BundledModelRegistry>().ocr.ensureInstalled();
-        },
-      );
+  VerifiedModelFile _modelFile(
+    GetIt locator,
+    String name,
+    String sha256,
+    String id,
+  ) => VerifiedModelFile(
+    folder: externalModelRoot,
+    subfolder: ArabicOcrSettings.modelsFolder,
+    fileName: name,
+    expectedHash: sha256,
+    updated: updatedModel(locator, id),
+    beforeRead: () async {
+      if (!locator.isRegistered<BundledModelRegistry>()) return;
+      await locator<BundledModelRegistry>().ocr.ensureInstalled();
+    },
+  );
 }

@@ -8,6 +8,7 @@ import '../core/di/injector.dart';
 import '../core/errors/errors.dart';
 import '../core/models/bundled/bundled_model_registry.dart';
 import '../core/models/bundled/bundled_models_warmup.dart';
+import '../core/models/model_updates.dart';
 import '../core/network/connectivity_monitor.dart';
 import '../core/network/server_address.dart';
 import '../core/output/output.dart';
@@ -61,6 +62,7 @@ Future<void> bootstrap(Widget app) async {
   if (sl.isRegistered<LocalCurrencyRecognizer>()) {
     unawaited(sl<LocalCurrencyRecognizer>().warmup());
   }
+  if (sl.isRegistered<ModelUpdates>()) unawaited(sl<ModelUpdates>().start());
   keepWarningsReady(sl<SettingsCubit>(), sl<ObstacleWarnings>().prepareEarly);
   if (sl.isRegistered<BundledModelRegistry>()) {
     final registry = sl<BundledModelRegistry>();

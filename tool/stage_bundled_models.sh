@@ -72,6 +72,12 @@ echo "Staged voice_models (version: $(cat "$VOICE_TARGET/$VERSION_FILE"))"
 echo "Staged vision_models (version: $(cat "$VISION_TARGET/$VERSION_FILE"))"
 echo "Staged currency_models (version: $(cat "$CURRENCY_TARGET/$VERSION_FILE"))"
 
+# These values are needed only when a file is not the one named in the code
+echo "Build values for new files:"
+echo "  DETECTOR_SHA256=$(sha256sum "$VISION_TARGET/$DETECTOR_FILE" | awk '{print $1}')"
+echo "  OBSTACLE_SHA256=$(sha256sum "$VISION_TARGET/$OBSTACLE_FILE" | awk '{print $1}')"
+echo "  CURRENCY_SHA256=$(cat "$CURRENCY_TARGET/$VERSION_FILE")"
+
 # The Arabic reader is optional, the build needs its hash to turn it on
 if [ -n "$OCR_SOURCE" ]; then
   mkdir -p "$OCR_TARGET"

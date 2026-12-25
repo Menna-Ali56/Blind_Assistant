@@ -12,11 +12,14 @@ const String obstacleDetectorName = 'obstacles';
 ObjectDetector obstacleDetector({
   required ObjectDetector objects,
   BeforeModelRead? beforeRead,
+  UpdatedModel? updated,
   ObstacleModel model = LiteSettings.obstacleModel,
 }) => switch (model) {
   ObstacleModel.dfine => objects,
   ObstacleModel.efficientDet => FallbackDetector(
-    first: LiteObjectDetector(modelFile: LiteModelFile(beforeRead: beforeRead)),
+    first: LiteObjectDetector(
+      modelFile: LiteModelFile(beforeRead: beforeRead, updated: updated),
+    ),
     second: objects,
   ),
 };

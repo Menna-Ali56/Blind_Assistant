@@ -67,6 +67,16 @@ void main() {
     );
   });
 
+  test('an unknown output after the notes lowers the confidence', () {
+    final unknown = currencyFromLogits([0, 0, 0, 0, 2, 0, 9]);
+    expect(unknown.confidence, lessThan(0.6));
+
+    final sure = currencyFromLogits([0, 0, 0, 0, 10, 0, 0]);
+    expect(sure.denomination, 100);
+    expect(sure.confidence, greaterThan(0.99));
+    expect(() => currencyFromLogits(List.filled(8, 0)), throwsFormatException);
+  });
+
   test('a missing or broken model closes the local lane', () async {
     for (final classifier in [
       _FakeClassifier(loads: false),

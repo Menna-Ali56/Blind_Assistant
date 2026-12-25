@@ -4,13 +4,14 @@ import 'package:path_provider/path_provider.dart';
 
 import '../constants/app_defaults.dart';
 import '../di/di_module.dart';
+import 'bundled/verified_model_file.dart';
 import 'model_manifest_source.dart';
 import 'model_repository.dart';
 
 class ModelsModule implements DiModule {
   const ModelsModule();
 
-  static const String _manifestUrl = String.fromEnvironment(
+  static const String manifestUrl = String.fromEnvironment(
     'MODEL_MANIFEST_URL',
   );
 
@@ -25,7 +26,7 @@ class ModelsModule implements DiModule {
     );
     locator
       ..registerLazySingleton<ModelManifestSource>(
-        () => StaticManifestSource(dio, _manifestUrl),
+        () => StaticManifestSource(dio, manifestUrl),
       )
       ..registerLazySingleton<ModelRepository>(
         () => ModelRepository(
@@ -35,4 +36,16 @@ class ModelsModule implements DiModule {
         ),
       );
   }
+}
+
+/// Finds the downloaded file of a model, null in a build without downloads
+UpdatedModel? updatedModel(
+  GetIt locator,
+  String modelId, {
+  String manifestUrl = ModelsModule.manifestUrl,
+}) {
+  if (manifestUrl.isEmpty || !locator.isRegistered<ModelRepository>()) {
+    return null;
+  }
+  return () => locator<ModelRepository>().installed(modelId);
 }

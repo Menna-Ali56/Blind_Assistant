@@ -12,6 +12,7 @@ class DetectorModelFile extends VerifiedModelFile {
     super.hasher,
     super.expectedHash = DetectorSettings.modelSha256,
     super.beforeRead,
+    super.updated,
   }) : super(
          subfolder: DetectorSettings.modelsFolder,
          fileName: DetectorSettings.modelFile,

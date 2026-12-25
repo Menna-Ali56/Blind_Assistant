@@ -13,8 +13,13 @@ abstract final class LiteSettings {
       : ObstacleModel.efficientDet;
 
   static const String modelFile = 'efficientdet_lite0_int8.tflite';
-  static const String modelSha256 =
-      '0720bf247bd76e6594ea28fa9c6f7c5242be774818997dbbeffc4da460c723bb';
+
+  /// Give the hash of a new file with OBSTACLE_SHA256
+  static const String modelSha256 = String.fromEnvironment(
+    'OBSTACLE_SHA256',
+    defaultValue:
+        '0720bf247bd76e6594ea28fa9c6f7c5242be774818997dbbeffc4da460c723bb',
+  );
 
   static const int inputSize = 320;
   static const int threads = 4;

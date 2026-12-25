@@ -5,8 +5,13 @@ import '../domain/usecases/pick_mentions.dart';
 abstract final class DetectorSettings {
   static const String modelsFolder = 'vision_models';
   static const String modelFile = 'dfine_small_int8.onnx';
-  static const String modelSha256 =
-      '34b328ec83411818f2bcc745c22e228e51c0d51e5d6c3c9de3f417059a98374e';
+
+  /// Give the hash of a new file with DETECTOR_SHA256
+  static const String modelSha256 = String.fromEnvironment(
+    'DETECTOR_SHA256',
+    defaultValue:
+        '34b328ec83411818f2bcc745c22e228e51c0d51e5d6c3c9de3f417059a98374e',
+  );
 
   static const String inputName = 'pixel_values';
   static const String logitsName = 'logits';

@@ -3,6 +3,9 @@ import 'dart:io';
 
 import 'model_manifest.dart';
 
+/// A downloaded model and the hash it had when it was accepted
+typedef InstalledModel = ({String path, String sha256});
+
 /// Remembers the model in use and the one before it
 class InstalledModels {
   const InstalledModels(this._dir);
@@ -27,6 +30,27 @@ class InstalledModels {
   Future<String?> path() async {
     final record = await _read();
     return record == null ? null : _pathOf(record);
+  }
+
+  /// Null when no complete model is on the phone
+  Future<InstalledModel?> model() async {
+    final record = await _read();
+    final hash = record?[_hash];
+    if (record == null || hash is! String) return null;
+    return (path: _pathOf(record), sha256: hash);
+  }
+
+  /// Goes back to the bundled model
+  ///
+  /// The file may be open now, so it is deleted at the next call
+  Future<void> forget() async {
+    if (!await _dir.exists()) return;
+    final record = File('${_dir.path}/$_recordName');
+    if (await record.exists()) {
+      await record.delete();
+    } else {
+      await _dir.delete(recursive: true);
+    }
   }
 
   Future<void> use(ModelManifest manifest, File file) async {

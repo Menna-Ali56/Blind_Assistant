@@ -53,6 +53,7 @@ import '../features/voice_assistant/voice_interaction_module.dart';
 import '../features/walking_route/walking_route_module.dart';
 import 'backend_remotes_module.dart';
 import 'environment_module.dart';
+import 'model_updates_module.dart';
 import 'navigation_module.dart';
 import 'safety_module.dart';
 
@@ -85,6 +86,7 @@ const List<DiModule> appModules = [
   CurrencyRecognitionModule(),
   ExecutionModule(),
   EnvironmentModule(),
+  ModelUpdatesModule(),
   NavigationModule(),
   TasksModule(),
   QualityGateModule(),

@@ -20,6 +20,7 @@ class LiteModelFile extends VerifiedModelFile {
     super.hasher,
     super.expectedHash = LiteSettings.modelSha256,
     super.beforeRead,
+    super.updated,
   }) : super(
          subfolder: DetectorSettings.modelsFolder,
          fileName: LiteSettings.modelFile,
