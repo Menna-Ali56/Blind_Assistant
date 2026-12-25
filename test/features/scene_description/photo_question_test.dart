@@ -16,6 +16,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_test/flutter_test.dart';
 
+import '../../app/screen_checks.dart';
 import '../currency/currency_flow_harness.dart';
 
 class _Service implements PhotoQuestions {
@@ -82,6 +83,28 @@ void main() {
     expect(find.byType(TextField), findsNothing);
     expect(channel.spoken, ['This feature is not available yet.']);
     expect(failures, isEmpty);
+  });
+
+  testWidgets('nothing is cut on a small phone with large text', (
+    tester,
+  ) async {
+    tester.view
+      ..physicalSize = const Size(320, 568)
+      ..devicePixelRatio = 1;
+    tester.platformDispatcher.textScaleFactorTestValue = 2;
+    addTearDown(tester.view.reset);
+    addTearDown(tester.platformDispatcher.clearAllTestValues);
+    final service = _Service();
+    await show(tester, service);
+    expect(cutTexts(tester), isEmpty);
+    await ask(tester, 'What colour is the door?');
+    expect(cutTexts(tester), isEmpty);
+    service.next.complete(
+      const ResultSuccess(PhotoAnswer(answer: 'A blue door', confidence: 1)),
+    );
+    await tester.pump();
+    expect(cutTexts(tester), isEmpty);
+    expect(tester.takeException(), isNull);
   });
 
   testWidgets('waits, answers and repeats the answer', (tester) async {

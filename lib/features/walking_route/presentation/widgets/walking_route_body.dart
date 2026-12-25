@@ -107,7 +107,10 @@ class WalkingRouteBody extends StatelessWidget {
       controller: place,
       textInputAction: TextInputAction.search,
       onSubmitted: cubit.search,
-      decoration: InputDecoration(hintText: texts.placeField),
+      decoration: InputDecoration(
+        hintText: texts.placeField,
+        hintMaxLines: AppDimens.hintLines,
+      ),
     ),
   );
 

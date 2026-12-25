@@ -76,7 +76,10 @@ class PhotoQuestionView extends StatelessWidget {
               controller: question,
               textInputAction: TextInputAction.send,
               onSubmitted: cubit.ask,
-              decoration: InputDecoration(hintText: texts.fieldLabel),
+              decoration: InputDecoration(
+                hintText: texts.fieldLabel,
+                hintMaxLines: AppDimens.hintLines,
+              ),
             ),
           ),
         ],

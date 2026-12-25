@@ -8,6 +8,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_test/flutter_test.dart';
 
+import '../../app/screen_checks.dart';
 import 'walk_support.dart';
 
 void main() {
@@ -98,6 +99,7 @@ void main() {
         );
 
         expect(tester.takeException(), isNull);
+        expect(cutTexts(tester), isEmpty);
         if (language == 'en') expect(find.text(text), findsOneWidget);
       });
     }
