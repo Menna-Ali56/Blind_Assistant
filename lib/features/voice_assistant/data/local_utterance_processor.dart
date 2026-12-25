@@ -63,7 +63,7 @@ class LocalUtteranceProcessor implements UtteranceProcessor {
       raw = await _transcriber.transcribe(clip, cancel: cancel);
     } on ModelException catch (error) {
       if (error.code == LocalVoiceSettings.modelsMissingCode) {
-        return CommandOutcome(spoken: local.modelsMissing);
+        return CommandOutcome(spoken: local.modelsMissing, isUnanswered: true);
       }
       rethrow;
     }
@@ -104,9 +104,14 @@ class LocalUtteranceProcessor implements UtteranceProcessor {
       IntentAction.confirm ||
       IntentAction.askConfirm => _askConfirm(match, local, lang),
       IntentAction.unavailable => CommandOutcome(spoken: local.unavailable),
-      IntentAction.notACommand => CommandOutcome(spoken: local.notACommand),
-      IntentAction.repeat ||
-      IntentAction.unknown => CommandOutcome(spoken: assistant.notUnderstood),
+      IntentAction.notACommand => CommandOutcome(
+        spoken: local.notACommand,
+        isUnanswered: true,
+      ),
+      IntentAction.repeat || IntentAction.unknown => CommandOutcome(
+        spoken: assistant.notUnderstood,
+        isUnanswered: true,
+      ),
     };
   }
 

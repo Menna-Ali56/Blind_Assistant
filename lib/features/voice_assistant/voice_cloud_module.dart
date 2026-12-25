@@ -9,6 +9,7 @@ import 'data/cloud_utterance_processor.dart';
 import 'data/local_speech_transcriber.dart';
 import 'data/local_utterance_processor.dart';
 import 'data/local_voice_settings.dart';
+import 'data/question_utterance_processor.dart';
 import 'data/remote/voice_api.dart';
 import 'data/voice_action_runner.dart';
 import 'domain/catalog/voice_intents_classifier.dart';
@@ -16,7 +17,7 @@ import 'domain/interaction/utterance_processor.dart';
 import 'domain/repositories/command_registry.dart';
 import 'domain/repositories/command_sink.dart';
 
-/// Registers local voice by default with cloud voice behind a flag
+/// Commands are understood on the phone, open questions wait for a flag
 class VoiceCloudModule implements DiModule {
   const VoiceCloudModule({
     this.languageCode = defaultLanguageCode,
@@ -36,25 +37,31 @@ class VoiceCloudModule implements DiModule {
       )
       ..registerLazySingleton<UtteranceProcessor>(
         () => useCloudVoice
-            ? CloudUtteranceProcessor(
-                router: locator<ExecutionRouter>(),
-                api: locator<VoiceApi>(),
-                actions: VoiceActionRunner(
-                  registry: locator<CommandRegistry>(),
-                  languageCode: languageCode,
-                ),
-                errors: locator<ErrorHandler>(),
-                languageCode: languageCode,
+            ? QuestionUtteranceProcessor(
+                commands: _commands(locator),
+                questions: _questions(locator),
               )
-            : LocalUtteranceProcessor(
-                transcriber: locator<LocalSpeechTranscriber>(),
-                classifier: VoiceIntentsClassifier(),
-                router: locator<CommandSink>(),
-                errors: locator<ErrorHandler>(),
-                languageCode: languageCode,
-                isAvailable: (id) =>
-                    locator<CommandRegistry>().find(id) != null,
-              ),
+            : _commands(locator),
       );
   }
+
+  UtteranceProcessor _commands(GetIt locator) => LocalUtteranceProcessor(
+    transcriber: locator<LocalSpeechTranscriber>(),
+    classifier: VoiceIntentsClassifier(),
+    router: locator<CommandSink>(),
+    errors: locator<ErrorHandler>(),
+    languageCode: languageCode,
+    isAvailable: (id) => locator<CommandRegistry>().find(id) != null,
+  );
+
+  UtteranceProcessor _questions(GetIt locator) => CloudUtteranceProcessor(
+    router: locator<ExecutionRouter>(),
+    api: locator<VoiceApi>(),
+    actions: VoiceActionRunner(
+      registry: locator<CommandRegistry>(),
+      languageCode: languageCode,
+    ),
+    errors: locator<ErrorHandler>(),
+    languageCode: languageCode,
+  );
 }
