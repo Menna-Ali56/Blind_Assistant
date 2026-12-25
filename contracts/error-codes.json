@@ -1,5 +1,5 @@
 {
-  "contractVersion": "1.1.0",
+  "contractVersion": "1.2.0",
   "codes": [
     {
       "code": "ERR_INTERNAL_SERVER_ERROR",
@@ -179,7 +179,7 @@
       ],
       "retry": "new_capture",
       "messageKey": "audio_unsupported",
-      "fallbackMessage": "This audio format is not supported. Record again."
+      "fallbackMessage": "This audio format is not supported. Please record again."
     },
     {
       "code": "ERR_AUDIO_TOO_LARGE",

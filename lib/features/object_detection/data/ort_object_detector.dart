@@ -3,6 +3,7 @@ import 'dart:typed_data';
 
 import '../../camera/domain/entities/camera_frame.dart';
 import '../domain/entities/detected_object.dart';
+import '../domain/entities/detector_limits.dart';
 import '../domain/repositories/object_detector.dart';
 import 'detection_decoder.dart';
 import 'detector_model_file.dart';
@@ -17,6 +18,9 @@ class OrtObjectDetector implements ObjectDetector {
   final DetectorModelFile _modelFile;
   OrtModel? _model;
   Future<List<DetectedObject>>? _busy;
+
+  @override
+  DetectorLimits get limits => DetectorSettings.limits;
 
   @override
   Future<bool> load() async {

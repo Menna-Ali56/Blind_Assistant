@@ -1,5 +1,7 @@
 import '../errors/exceptions/model_exception.dart';
 
+const String modelFileEnd = '.onnx';
+
 class ModelManifest {
   const ModelManifest({
     required this.id,
@@ -7,6 +9,7 @@ class ModelManifest {
     required this.url,
     required this.sha256,
     required this.sizeBytes,
+    this.signature,
   });
 
   factory ModelManifest.fromJson(Map<String, Object?> json) {
@@ -26,7 +29,8 @@ class ModelManifest {
         hash is! String ||
         !RegExp(r'^[A-Fa-f0-9]{64}$').hasMatch(hash) ||
         size is! int ||
-        size <= 0) {
+        size <= 0 ||
+        json['signature'] is! String?) {
       throw const ModelException(message: 'Invalid model manifest');
     }
     return ModelManifest(
@@ -35,6 +39,7 @@ class ModelManifest {
       url: url,
       sha256: hash.toLowerCase(),
       sizeBytes: size,
+      signature: json['signature'] as String?,
     );
   }
 
@@ -43,4 +48,9 @@ class ModelManifest {
   final Uri url;
   final String sha256;
   final int sizeBytes;
+
+  /// Base64, made over [signedText] with the private key of the models
+  final String? signature;
+
+  String get signedText => [id, version, url, sha256, sizeBytes].join('\n');
 }

@@ -6,7 +6,7 @@ import 'bundled_asset_installer.dart';
 import 'bundled_model_registry.dart';
 import 'bundled_model_specs.dart';
 
-/// Registers bundled voice and vision model installers
+/// Registers the bundled model installers
 class BundledModelsModule implements DiModule {
   const BundledModelsModule();
 
@@ -26,6 +26,11 @@ class BundledModelsModule implements DiModule {
           spec: BundledModelSpecs.vision,
           logger: logger,
         ),
+        currency: BundledAssetInstaller(
+          spec: BundledModelSpecs.currency,
+          logger: logger,
+        ),
+        ocr: BundledAssetInstaller(spec: BundledModelSpecs.ocr, logger: logger),
       ),
     );
   }

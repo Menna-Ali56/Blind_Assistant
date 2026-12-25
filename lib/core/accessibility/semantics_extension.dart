@@ -19,20 +19,6 @@ extension SemanticsExtension on Widget {
     );
   }
 
-  Widget asToggle({
-    required String label,
-    required bool value,
-    required VoidCallback onTap,
-  }) {
-    return Semantics(
-      label: label,
-      toggled: value,
-      onTap: onTap,
-      excludeSemantics: true,
-      child: this,
-    );
-  }
-
   Widget asHeader({String? label}) {
     return Semantics(
       header: true,

@@ -3,9 +3,11 @@ import 'package:go_router/go_router.dart';
 
 import '../../../../core/accessibility/semantics_extension.dart';
 import '../../../../core/constants/app_dimens.dart';
-import '../../../../core/constants/app_strings.dart';
+import '../../../../core/theme/text_tracking.dart';
+import '../../../../core/widgets/word_fit.dart';
 import '../../../settings/settings_route.dart';
-import '../texts/home_texts.dart';
+import '../constants/home_dimens.dart';
+import '../texts/home_texts_lookup.dart';
 
 class HomeHeader extends StatelessWidget {
   const HomeHeader({super.key, this.now});
@@ -16,6 +18,7 @@ class HomeHeader extends StatelessWidget {
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
     final scheme = theme.colorScheme;
+    final texts = homeTextsFor(Localizations.localeOf(context).languageCode);
     final current = now ?? DateTime.now();
     void openSettings() => context.push(settingsPath);
 
@@ -27,21 +30,24 @@ class HomeHeader extends StatelessWidget {
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               Text(
-                HomeTexts.formatDate(current),
+                texts.formatDate(current),
                 style: theme.textTheme.labelMedium?.copyWith(
                   color: scheme.primary,
                   fontWeight: FontWeight.w700,
-                  letterSpacing: HomeDimens.eyebrowTracking,
+                  letterSpacing: letterTrackingOf(
+                    context,
+                    HomeDimens.eyebrowTracking,
+                  ),
                 ),
               ),
               const SizedBox(height: HomeDimens.tinyGap),
-              Text(
-                HomeTexts.greetingFor(current),
+              WholeWordText(
+                texts.greetingFor(current),
                 style: theme.textTheme.headlineMedium?.copyWith(
                   color: scheme.onSurface,
                   fontWeight: FontWeight.w700,
                 ),
-              ).asHeader().asLiveRegion(),
+              ).asHeader(),
             ],
           ),
         ),
@@ -71,8 +77,8 @@ class HomeHeader extends StatelessWidget {
             ),
           ),
         ).asButton(
-          label: AppStrings.settingsLabel,
-          hint: AppStrings.settingsHint,
+          label: texts.settingsLabel,
+          hint: texts.settingsHint,
           onTap: openSettings,
         ),
       ],

@@ -1,6 +1,6 @@
 import 'package:equatable/equatable.dart';
 
-enum ServerFeedbackKind { saved, invalid, testOk, testFailed }
+enum ServerFeedbackKind { saved, invalid, insecure, testOk, testFailed }
 
 class ServerAddressFeedback extends Equatable {
   const ServerAddressFeedback(this.kind);
@@ -9,6 +9,7 @@ class ServerAddressFeedback extends Equatable {
 
   bool get isError =>
       kind == ServerFeedbackKind.invalid ||
+      kind == ServerFeedbackKind.insecure ||
       kind == ServerFeedbackKind.testFailed;
 
   @override

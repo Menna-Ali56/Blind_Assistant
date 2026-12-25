@@ -8,6 +8,7 @@ import '../../core/feedback/cue_output.dart';
 import '../../core/feedback/no_cue_output.dart';
 import '../../core/output/output.dart';
 import '../../core/tasks/task_controller.dart';
+import '../settings/domain/wake_word_settings.dart';
 import '../settings/presentation/cubit/settings_cubit.dart';
 import 'data/catalog/command_keywords.dart';
 import 'data/interaction/output_spoken_reply.dart';
@@ -40,7 +41,9 @@ class VoiceInteractionModule implements DiModule {
         () => OutputSpokenReply(locator<OutputCoordinator>()),
       )
       ..registerLazySingleton<StandbyControl>(
-        () => SpotterStandbyControl(locator<SpotterController>()),
+        () => WakeWordSettings.included
+            ? SpotterStandbyControl(locator<SpotterController>())
+            : const NoStandbyControl(),
       )
       ..registerSharedCubit<VoiceInteractionCubit>(
         (_) => VoiceInteractionCubit(

@@ -8,7 +8,7 @@ final VisionCommandTexts englishVisionCommandTexts = VisionCommandTexts(
   offlineHint: 'Without internet you can say what is in front of me.',
   consentTemplate:
       '${VisionCommandTexts.featureSlot} sends a photo to the server and '
-      'needs your consent. Opening the consent page.',
+      'needs your consent. Opening the settings, turn it on under privacy.',
   names: {
     VisionCommandIds.whatInFront: 'Object detection',
     MobileAction.openCameraObstacle.code: 'Object detection',

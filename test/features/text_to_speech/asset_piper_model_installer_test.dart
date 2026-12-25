@@ -2,12 +2,13 @@ import 'dart:io';
 
 import 'package:baseer/core/errors/failures/model_failure.dart';
 import 'package:baseer/core/errors/failures/storage_failure.dart';
+import 'package:baseer/core/models/bundled/bundled_asset_channel.dart';
 import 'package:baseer/features/text_to_speech/text_to_speech.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 import 'sherpa_tts_fakes.dart';
 
-class _FakePiperAssetChannel implements PiperAssetChannel {
+class _FakePiperAssetChannel implements BundledAssetChannel {
   _FakePiperAssetChannel({this.version, this.shouldFailCopy = false});
 
   String? version;
@@ -47,6 +48,7 @@ void main() {
     final root = await _tempDir();
     final channel = _FakePiperAssetChannel(version: 'hash-a');
     final installer = AssetPiperModelInstaller(
+      hasher: (_) async => SherpaTtsSettings.modelSha256,
       channel: channel,
       folder: () async => root,
     );
@@ -61,6 +63,7 @@ void main() {
     final root = await _tempDir();
     final channel = _FakePiperAssetChannel(version: 'hash-a');
     final installer = AssetPiperModelInstaller(
+      hasher: (_) async => SherpaTtsSettings.modelSha256,
       channel: channel,
       folder: () async => root,
     );
@@ -74,6 +77,7 @@ void main() {
   test('returns failure when assets are missing or copy throws', () async {
     final root = await _tempDir();
     final missing = AssetPiperModelInstaller(
+      hasher: (_) async => SherpaTtsSettings.modelSha256,
       channel: _FakePiperAssetChannel(version: null),
       folder: () async => root,
     );
@@ -84,6 +88,7 @@ void main() {
 
     final logger = RecordingLogger();
     final failing = AssetPiperModelInstaller(
+      hasher: (_) async => SherpaTtsSettings.modelSha256,
       channel: _FakePiperAssetChannel(version: 'hash-a', shouldFailCopy: true),
       folder: () async => root,
       logger: logger,

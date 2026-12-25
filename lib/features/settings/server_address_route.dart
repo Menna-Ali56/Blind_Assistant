@@ -38,7 +38,7 @@ void speakServerAddressRequired({required String Function() languageCode}) {
       languageCode: lang,
       key: ServerAddressConstants.setupSpeechKey,
       ownerId: ServerAddressConstants.speechOwner,
-      priority: OutputPriority.high,
+      priority: OutputPriority.reply,
     ),
   );
 }

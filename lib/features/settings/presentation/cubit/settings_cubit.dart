@@ -1,3 +1,4 @@
+import '../../../../core/accessibility/screen_reader_status.dart';
 import '../../../../core/cubit/base_cubit.dart';
 import '../../../../core/errors/errors.dart';
 import '../../../../core/network/server_address.dart';
@@ -13,6 +14,7 @@ import 'settings_server_actions.dart';
 import 'settings_server_mixin.dart';
 import 'settings_state.dart';
 import 'settings_store_runner.dart';
+import 'settings_voice.dart';
 
 class SettingsCubit extends BaseCubit<SettingsState>
     with SettingsPreferenceMixin, SettingsServerMixin {
@@ -25,6 +27,7 @@ class SettingsCubit extends BaseCubit<SettingsState>
     ServerAddress? serverAddress,
     ServerHealthClient? healthClient,
     OutputCoordinator? output,
+    ScreenReaderStatus? screenReader,
     String Function()? languageCode,
     Future<void> Function()? onAfterDelete,
     Future<void> Function()? onDeleteFailed,
@@ -44,6 +47,11 @@ class SettingsCubit extends BaseCubit<SettingsState>
          output: output,
          languageCode: languageCode,
        ),
+       voice = SettingsVoice(
+         output: output,
+         screenReader: screenReader,
+         languageCode: languageCode ?? defaultLanguageCode,
+       ),
        _logoutAction = onLogout,
        super(const SettingsState());
 
@@ -51,6 +59,8 @@ class SettingsCubit extends BaseCubit<SettingsState>
   final SettingsStoreRunner storeRunner;
   @override
   final SettingsServerActions serverActions;
+  @override
+  final SettingsVoice voice;
   final Future<void> Function()? _logoutAction;
 
   /// Ends the session on the server and on this device
@@ -66,6 +76,7 @@ class SettingsCubit extends BaseCubit<SettingsState>
         settings: settings,
         failure: failure,
         serverAddress: address,
+        serverFeedback: serverActions.storedFeedback,
       ),
     );
   }

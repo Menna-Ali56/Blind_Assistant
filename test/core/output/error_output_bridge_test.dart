@@ -1,8 +1,10 @@
 import 'package:baseer/core/errors/errors.dart';
+import 'package:baseer/core/feedback/feedback_cue.dart';
 import 'package:baseer/core/output/output.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 import 'output_test_support.dart';
+import 'timed_output_fakes.dart';
 
 void main() {
   late DateTime clock;
@@ -29,11 +31,11 @@ void main() {
     await supervisor.dispose();
   });
 
-  test('CameraFailure speaks one high priority message', () async {
+  test('CameraFailure speaks one answer to the user', () async {
     supervisor.reportFailure(const CameraFailure());
     await pumpEventQueue();
     expect(channel.spoken, hasLength(1));
-    expect(channel.priorities.single, OutputPriority.high);
+    expect(channel.priorities.single, OutputPriority.reply);
     expect(channel.haptics, [OutputHaptic.heavy]);
   });
 
@@ -52,5 +54,25 @@ void main() {
       ..reportFailure(const TimeoutFailure());
     await pumpEventQueue();
     expect(channel.spoken, hasLength(1));
+  });
+
+  test('an error has its own sound and a stall keeps its warning', () async {
+    final cues = TimedCues(() => clock);
+    final output = OutputCoordinator(RecordingOutputChannel(), cues: cues);
+    final errors = ErrorSupervisor();
+    final sounds = ErrorOutputBridge(
+      supervisor: errors,
+      coordinator: output,
+      languageCode: () => 'en',
+    )..start();
+    errors.reportFailure(const CameraFailure());
+    await pumpEventQueue();
+    expect(cues.played, [FeedbackCue.error]);
+    errors.reportFailure(const StallFailure());
+    await pumpEventQueue();
+    expect(cues.played, [FeedbackCue.error, FeedbackCue.warningUrgent]);
+    await sounds.stop();
+    await output.dispose();
+    await errors.dispose();
   });
 }

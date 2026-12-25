@@ -1,6 +1,7 @@
 import 'dart:async';
 
 import '../errors/errors.dart';
+import '../feedback/feedback_cue.dart';
 import 'output_channel.dart';
 import 'output_coordinator.dart';
 import 'output_message.dart';
@@ -45,19 +46,32 @@ class ErrorOutputBridge {
       OutputMessage(
         text: presentation.spoken,
         languageCode: languageCode,
-        priority: _priorityOf(report.severity),
+        priority: _priorityOf(report),
         haptic: _hapticOf(report.severity),
         key: '$ownerKeyPrefix${report.failure.code}',
+        cue: _cueOf(report),
       ),
     );
   }
 
-  OutputPriority _priorityOf(ErrorSeverity severity) => switch (severity) {
-    ErrorSeverity.info => OutputPriority.low,
-    ErrorSeverity.warning => OutputPriority.normal,
-    ErrorSeverity.error => OutputPriority.high,
-    ErrorSeverity.critical => OutputPriority.critical,
-  };
+  /// Warnings that went silent are a danger, other errors answer the user
+  OutputPriority _priorityOf(ErrorReport report) {
+    if (report.failure is StallFailure) return OutputPriority.high;
+    return switch (report.severity) {
+      ErrorSeverity.info => OutputPriority.low,
+      ErrorSeverity.warning || ErrorSeverity.error => OutputPriority.reply,
+      ErrorSeverity.critical => OutputPriority.critical,
+    };
+  }
+
+  /// A safety stop and a critical error keep their warning sound
+  FeedbackCue? _cueOf(ErrorReport report) {
+    if (report.failure is StallFailure) return null;
+    return switch (report.severity) {
+      ErrorSeverity.warning || ErrorSeverity.error => FeedbackCue.error,
+      ErrorSeverity.info || ErrorSeverity.critical => null,
+    };
+  }
 
   OutputHaptic _hapticOf(ErrorSeverity severity) => switch (severity) {
     ErrorSeverity.info => OutputHaptic.none,

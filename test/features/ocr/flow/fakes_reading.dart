@@ -25,6 +25,7 @@ class FakeReading implements ReadingController {
   FakeReading([this._status = ReadingStatus.empty]);
 
   final List<String> calls = [];
+  final List<OcrDocument> loaded = [];
   ReadingStatus _status;
 
   @override
@@ -34,7 +35,10 @@ class FakeReading implements ReadingController {
   Stream<ReadingStatus> get statuses => const Stream.empty();
 
   @override
-  Future<void> load(OcrDocument document) => _go('load', ReadingStatus.ready);
+  Future<void> load(OcrDocument document) {
+    loaded.add(document);
+    return _go('load', ReadingStatus.ready);
+  }
 
   @override
   Future<void> start() => _go('start', ReadingStatus.reading);

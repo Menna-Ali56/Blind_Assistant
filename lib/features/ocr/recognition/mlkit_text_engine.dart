@@ -10,12 +10,12 @@ class MlKitTextEngine implements TextEngine {
   TextRecognizer? _recognizer;
 
   @override
-  Future<List<RawTextBlock>> read(String imagePath) async {
+  Future<RawText> read(String imagePath) async {
     final recognizer = _recognizer ??= TextRecognizer(script: _script);
     final result = await recognizer.processImage(
       InputImage.fromFilePath(imagePath),
     );
-    return [
+    return RawText([
       for (final block in result.blocks)
         RawTextBlock(
           text: block.text,
@@ -25,7 +25,7 @@ class MlKitTextEngine implements TextEngine {
           width: block.boundingBox.width,
           height: block.boundingBox.height,
         ),
-    ];
+    ], latinOnly: true);
   }
 
   @override

@@ -1,10 +1,17 @@
+import '../../ocr/domain/quality/quality_thresholds.dart';
+import '../domain/entities/detector_limits.dart';
 import '../domain/usecases/pick_mentions.dart';
 
 abstract final class DetectorSettings {
   static const String modelsFolder = 'vision_models';
   static const String modelFile = 'dfine_small_int8.onnx';
-  static const String modelSha256 =
-      '34b328ec83411818f2bcc745c22e228e51c0d51e5d6c3c9de3f417059a98374e';
+
+  /// Give the hash of a new file with DETECTOR_SHA256
+  static const String modelSha256 = String.fromEnvironment(
+    'DETECTOR_SHA256',
+    defaultValue:
+        '34b328ec83411818f2bcc745c22e228e51c0d51e5d6c3c9de3f417059a98374e',
+  );
 
   static const String inputName = 'pixel_values';
   static const String logitsName = 'logits';
@@ -25,16 +32,26 @@ abstract final class DetectorSettings {
     leftEdge: leftEdge,
     rightEdge: rightEdge,
   );
+
+  /// The same limit a photo has before it is called too dark
+  static final double darkBelow = QualityThresholds.seed.minBrightness;
+
   static const double leftEdge = 1 / 3;
   static const double rightEdge = 2 / 3;
 
   static const int maxFailures = 3;
 
-  /// No finished detection for this long counts as a stall, a camera that
-  /// went quiet takes about 3 seconds to time out and the next try the same
-  static const Duration stallTimeout = Duration(seconds: 6);
+  /// No finished detection for this long counts as a stall. On the test phone
+  /// a result took 3.2 seconds and more than 6 while speech was prepared
+  static const Duration stallTimeout = Duration(seconds: 10);
+
+  /// The first result comes while the camera starts and warnings are prepared
+  static const Duration firstResultTimeout = Duration(seconds: 15);
+  static const DetectorLimits limits = DetectorLimits(
+    stall: stallTimeout,
+    first: firstResultTimeout,
+  );
   static const Duration repeatAfter = Duration(seconds: 8);
-  static const Duration speechWait = Duration(seconds: 10);
   static const Duration pause = Duration(milliseconds: 300);
 
   static const String ownerId = 'live_detection';

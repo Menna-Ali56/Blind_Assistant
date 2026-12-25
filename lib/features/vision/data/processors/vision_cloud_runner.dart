@@ -27,8 +27,9 @@ class VisionCloudRunner {
   }) async {
     final decision = _router.route(feature);
     if (decision is Unavailable) return ResultFailure<T>(decision.toFailure());
-    if (decision is RunLocal) {
-      return const ResultFailure<ModelFailure>(ModelFailure()) as Result<T>;
+    // the phone model comes first and this call is what follows a weak answer
+    if (decision is RunLocal && _router.fallback(feature) is! RunCloud) {
+      return ResultFailure<T>(const ModelFailure());
     }
     final encoded = await _encoder.encode(image);
     return encoded.fold<Future<Result<T>>>(

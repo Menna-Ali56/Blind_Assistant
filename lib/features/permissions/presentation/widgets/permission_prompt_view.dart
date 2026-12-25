@@ -31,6 +31,9 @@ class _PermissionPromptViewState extends State<PermissionPromptView> {
     final blocked = context.select(
       (PermissionsCubit c) => c.state.statusOf(kind).isBlocked,
     );
+    final failed = context.select(
+      (PermissionsCubit c) => c.state.requestFailed,
+    );
     final primaryLabel = blocked ? texts.settingsAction : texts.allowAction;
     final VoidCallback primary = blocked
         ? cubit.openSettings
@@ -45,13 +48,13 @@ class _PermissionPromptViewState extends State<PermissionPromptView> {
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
             Text(
-              texts.label(kind),
+              texts.heading(kind),
               style: theme.headlineMedium,
               textAlign: TextAlign.center,
             ).asHeader(),
             const SizedBox(height: AppDimens.itemGap),
             Text(
-              texts.purpose(kind),
+              failed ? texts.failedMessage : texts.purpose(kind),
               style: theme.bodyLarge,
               textAlign: TextAlign.center,
             ),

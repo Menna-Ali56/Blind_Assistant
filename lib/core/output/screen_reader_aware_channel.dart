@@ -14,9 +14,7 @@ class ScreenReaderAwareChannel implements OutputChannel {
   final ScreenReaderStatus _status;
 
   OutputChannel _routeOf(OutputPriority priority) =>
-      _status.isActive && !priority.interrupts(OutputPriority.normal)
-      ? _announcements
-      : _speech;
+      _status.isActive && !priority.isUrgent ? _announcements : _speech;
 
   @override
   Future<void> speak(

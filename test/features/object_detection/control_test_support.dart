@@ -3,8 +3,9 @@ import 'dart:typed_data';
 
 import 'package:baseer/core/errors/supervisors/error_supervisor.dart';
 import 'package:baseer/core/output/output.dart';
-import 'package:baseer/core/safety/safety_watchdog.dart';
+import 'package:baseer/core/safety/safety.dart';
 import 'package:baseer/features/cane_disclaimer/domain/repositories/mobility_gate.dart';
+import 'package:baseer/features/object_detection/domain/repositories/purpose_detectors.dart';
 import 'package:baseer/features/object_detection/object_detection.dart';
 import 'package:baseer/features/object_detection/presentation/detection_voice.dart';
 import 'package:baseer/features/obstacle_warning/data/obstacle_settings.dart';
@@ -44,17 +45,18 @@ class SpyObstacles extends ObstacleWarnings {
   SpyObstacles({required super.gate, required OutputCoordinator output})
     : super(
         pick: const PickWarning(RateObstacle(ObstacleSettings.rules)),
-        filter: WarningFilter(
-          confirmFrames: ObstacleSettings.confirmFrames,
-          dangerConfirmFrames: ObstacleSettings.dangerConfirmFrames,
-          repeatAfter: ObstacleSettings.repeatAfter,
-          clearFrames: ObstacleSettings.clearFrames,
-        ),
+        filter: WarningFilter(ObstacleSettings.repeat),
         voice: ObstacleVoice(output: output, languageCode: () => 'en'),
       );
 
   final List<List<DetectedObject>> frames = [];
   int stops = 0;
+
+  /// Set to hold back the words like a slow voice does
+  Completer<void>? words;
+
+  @override
+  Future<void> makeReady() => words?.future ?? super.makeReady();
 
   @override
   void onFrame(List<DetectedObject> found) {
@@ -76,25 +78,33 @@ class ControlHarness {
     ActiveDetection? active,
     bool obstacles = false,
     bool gateOpen = true,
+    OutputCoordinator? output,
+    Duration pause = Duration.zero,
+    ScreenAwake? screen,
+    ObjectDetector? obstacleDetector,
   }) : supervisor = supervisor ?? ErrorSupervisor() {
     spy = obstacles
         ? SpyObstacles(
             gate: FakeGate(isOpen: gateOpen),
-            output: OutputCoordinator(channel),
+            output: output ?? OutputCoordinator(channel),
           )
         : null;
     cubit = LiveDetectionCubit(
       session: session,
-      detector: detector,
+      screen: screen,
+      detectors: PurposeDetectors(
+        objects: detector,
+        obstacles: obstacleDetector ?? detector,
+      ),
       voice: DetectionVoice(
-        output: OutputCoordinator(channel),
+        output: output ?? OutputCoordinator(channel),
         languageCode: () => 'en',
       ),
       supervisor: this.supervisor,
       watchdog: watchdog,
       obstacles: spy,
       active: active,
-      pause: Duration.zero,
+      pause: pause,
     );
   }
 

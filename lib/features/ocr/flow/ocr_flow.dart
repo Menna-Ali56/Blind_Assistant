@@ -1,7 +1,9 @@
 import '../../../core/errors/failures/api_failure.dart';
+import '../../../core/errors/failures/ocr_failure.dart';
 import '../../../core/errors/supervisors/error_supervisor.dart';
 import '../../camera/domain/entities/captured_image.dart';
 import '../contracts/cancellable_ocr_recognizer.dart';
+import '../contracts/ocr_document.dart';
 import '../contracts/ocr_recognizer.dart';
 import '../contracts/ocr_session.dart';
 import '../contracts/reading_controller.dart';
@@ -12,6 +14,7 @@ import 'captured_image_source.dart';
 import 'ocr_flow_policy.dart';
 import 'ocr_flow_voice.dart';
 import 'ocr_lane_guard.dart';
+import 'ocr_pages.dart';
 import 'safe_recognition.dart';
 
 /// Camera then quality gate then text recognition then reading aloud
@@ -56,69 +59,81 @@ class OcrFlow implements OcrSession {
     if (_running) return;
     _running = true;
     _cancelled = false;
+    final pages = OcrPages();
     try {
       await _reading.cancel();
-      if (_guard.canOpenCamera()) await _attempts();
+      if (_guard.canOpenCamera()) await _collect(pages);
+      await _readAloud(pages);
     } catch (error, stackTrace) {
-      _supervisor.report(
-        error,
-        stackTrace: stackTrace,
-        source: OcrFlowPolicy.reportSource,
-      );
+      _report(error, stackTrace);
     } finally {
       _running = false;
       _voice.cancel();
     }
   }
 
-  Future<void> _attempts() async {
+  void _report(Object error, StackTrace stackTrace) {
+    const source = OcrFlowPolicy.reportSource;
+    _supervisor.report(error, stackTrace: stackTrace, source: source);
+  }
+
+  /// Pages that were already read are not lost when a later one fails
+  Future<void> _collect(OcrPages pages) async {
+    try {
+      while (await _attempts(pages)) {
+        _voice.pageKept(pages.count);
+      }
+    } catch (error, stackTrace) {
+      _report(error, stackTrace);
+    }
+  }
+
+  Future<void> _readAloud(OcrPages pages) async {
+    if (_cancelled || pages.count == 0) return;
+    await _reading.load(_voice.join(pages));
+    await _reading.start();
+  }
+
+  /// Reads one page and gives true when the user wants to add another one
+  Future<bool> _attempts(OcrPages pages) async {
     for (var attempt = 0; attempt < _maxAttempts; attempt++) {
       final image = await _source.capture();
-      if (image == null || _cancelled) return;
+      if (image == null || _cancelled) return false;
       final verdict = await _gate.check(image);
-      if (_cancelled) return;
+      if (_cancelled) return false;
       final issue = verdict.issue;
-      if (issue == QualityIssue.blurry) {
-        await _inspectLowSharpnessImage(image);
-        continue;
-      }
-      if (issue != null) {
+      final blurry = issue == QualityIssue.blurry;
+      if (issue != null && !blurry) {
         _announcer.announce(issue);
         continue;
       }
-      if (await _read(image)) return;
+      // a blank page looks blurry too so the text decides which one it is
+      final document = await _recognize(image);
+      if (document == null) return false;
+      if (document.isEmpty) {
+        _sayNoText(document);
+      } else if (blurry) {
+        _announcer.announce(QualityIssue.blurry);
+      } else {
+        pages.add(document);
+        return image.hasNextPage;
+      }
     }
+    return false;
   }
 
-  /// Low sharpness alone cannot tell a blank page from a blurred document.
-  /// Run OCR as a second check: report no text for an empty result, otherwise
-  /// keep the blurry warning and let the user retake the photo.
-  Future<void> _inspectLowSharpnessImage(CapturedImage image) async {
+  /// Gives null when there is no way to read or the user cancelled
+  Future<OcrDocument?> _recognize(CapturedImage image) async {
     final lane = _guard.lane();
-    if (lane == null) return;
+    if (lane == null) return null;
     _voice.recognizing();
     final document = await _recognizer.recognizeOrEmpty(image, lane);
-    if (_cancelled) return;
-    if (document.isEmpty) {
-      _announcer.announceFailure(ApiFailure.fromCode(OcrFlowPolicy.noTextCode));
-      return;
-    }
-    _announcer.announce(QualityIssue.blurry);
+    return _cancelled ? null : document;
   }
 
-  /// Gives false only when the photo had no text and the user can retake
-  Future<bool> _read(CapturedImage image) async {
-    final lane = _guard.lane();
-    if (lane == null) return true;
-    _voice.recognizing();
-    final document = await _recognizer.recognizeOrEmpty(image, lane);
-    if (_cancelled) return true;
-    if (document.isEmpty) {
-      _announcer.announceFailure(ApiFailure.fromCode(OcrFlowPolicy.noTextCode));
-      return false;
-    }
-    await _reading.load(document);
-    await _reading.start();
-    return true;
-  }
+  void _sayNoText(OcrDocument document) => _announcer.announceFailure(
+    document.latinOnly
+        ? const OcrFailure.noLatinText()
+        : ApiFailure.fromCode(OcrFlowPolicy.noTextCode),
+  );
 }

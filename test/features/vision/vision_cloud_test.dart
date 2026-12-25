@@ -11,7 +11,7 @@ import 'vision_test_support.dart';
 
 void main() {
   test(
-    'calls all 6 vision endpoints, parses fixtures, and enforces matrix',
+    'calls the vision endpoints, parses fixtures, and enforces matrix',
     () async {
       final h = buildVisionHarness(allVisionSuccessReplies());
 
@@ -20,15 +20,6 @@ void main() {
             DescribeCloudProcessor(h.runner, h.api).process(sampleVisionImage),
         () =>
             CurrencyCloudProcessor(h.runner, h.api).process(sampleVisionImage),
-        () => ColorCloudProcessor(h.runner, h.api).process(sampleVisionImage),
-        () => TrafficSignCloudProcessor(
-          h.runner,
-          h.api,
-        ).process(sampleVisionImage),
-        () => FaceExpressionCloudProcessor(
-          h.runner,
-          h.api,
-        ).process(sampleVisionImage),
       ];
       for (final call in calls) {
         expect((await call()).isSuccess, isTrue);
@@ -36,19 +27,6 @@ void main() {
       expect(h.adapter.to(ApiPaths.visionDescribe).single.data, {
         ApiKeys.imageBase64: startsWith(ImageDataUri.jpegPrefix),
       });
-
-      final obstacle = await ObstacleCloudProcessor(
-        h.runner,
-        h.api,
-      ).process(sampleVisionImage);
-      expect(
-        ((obstacle as ResultFailure).failure as ExecutionFailure).reason,
-        UnavailableReason.noLocalModel,
-      );
-      expect(
-        (await h.api.obstacles('data:image/jpeg;base64,AA==')).hazardDetected,
-        isTrue,
-      );
 
       h.env.consent = false;
       final denied = await CurrencyCloudProcessor(
@@ -62,4 +40,15 @@ void main() {
       );
     },
   );
+
+  test('the server is asked after a weak answer of the phone model', () async {
+    final h = buildVisionHarness(allVisionSuccessReplies());
+    h.env.readyModels = {ExecutionFeature.currency};
+    final currency = CurrencyCloudProcessor(h.runner, h.api);
+    expect((await currency.process(sampleVisionImage)).isSuccess, isTrue);
+
+    h.env.isOnline = false;
+    expect((await currency.process(sampleVisionImage)).isSuccess, isFalse);
+    expect(h.adapter.to(ApiPaths.visionCurrency).length, 1);
+  });
 }

@@ -1,0 +1,8 @@
+name: voice_intents
+description: Pure Dart Arabic voice intent classifier and normalizer
+version: 1.0.0
+publish_to: none
+
+environment:
+  sdk: ^3.0.0
+

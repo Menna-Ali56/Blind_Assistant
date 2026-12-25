@@ -14,13 +14,21 @@ class QrScannerVoice {
 
   QrScannerTexts get texts => qrScannerTextsFor(languageCode());
 
+  /// Opening the camera is not told, the next sentence comes at once
+  static const Set<QrScanStage> _silent = {
+    QrScanStage.idle,
+    QrScanStage.opening,
+    QrScanStage.found,
+  };
+
   void stage(QrScanStage stage) {
-    if (stage == QrScanStage.idle || stage == QrScanStage.found) return;
-    final urgent = stage == QrScanStage.failed || stage == QrScanStage.timedOut;
-    _submit(texts.spoken(stage), urgent: urgent);
+    if (_silent.contains(stage)) return;
+    final isReply =
+        stage == QrScanStage.failed || stage == QrScanStage.timedOut;
+    _submit(texts.spoken(stage), isReply: isReply);
   }
 
-  void hint() => _submit(texts.hint);
+  void hint() => _submit(texts.hint, isReply: false);
 
   void invalid() => _submit(texts.invalid);
 
@@ -31,13 +39,13 @@ class QrScannerVoice {
 
   void _submit(
     String text, {
-    bool urgent = false,
+    bool isReply = true,
     OutputHaptic haptic = OutputHaptic.none,
   }) => output.submit(
     OutputMessage(
       text: text,
       languageCode: languageCode(),
-      priority: urgent ? OutputPriority.high : OutputPriority.normal,
+      priority: isReply ? OutputPriority.reply : OutputPriority.normal,
       haptic: haptic,
       ownerId: QrScannerSettings.ownerId,
     ),

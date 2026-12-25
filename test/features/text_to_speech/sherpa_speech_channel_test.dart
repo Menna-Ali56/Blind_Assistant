@@ -29,7 +29,7 @@ void main() {
     expect(channel.isUsingFallback, isTrue);
     expect(player.played, isEmpty);
     expect(fallback.spoken, [('مرحبا', AppLanguages.arabic)]);
-    expect(logger.errors, hasLength(1));
+    expect(logger.errors, hasLength(2));
   });
 
   test('falls back permanently and logs when worker init fails', () async {
@@ -60,10 +60,11 @@ void main() {
       priority: OutputPriority.normal,
     );
 
-    expect(attempts, 1);
+    // tried twice for the first sentence and never again
+    expect(attempts, 2);
     expect(channel.isUsingFallback, isTrue);
     expect(fallback.spoken, hasLength(2));
-    expect(logger.errors, hasLength(1));
+    expect(logger.errors, hasLength(2));
   });
 
   test('falls back and logs when synthesis returns empty audio', () async {
@@ -88,6 +89,6 @@ void main() {
     );
 
     expect(fallback.spoken, [('اختبار', AppLanguages.arabic)]);
-    expect(logger.errors, hasLength(1));
+    expect(logger.errors, hasLength(2));
   });
 }

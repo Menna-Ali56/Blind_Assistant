@@ -4,6 +4,7 @@ import 'dart:typed_data';
 import '../errors/errors.dart';
 import 'audio_capture.dart';
 import 'audio_format.dart';
+import 'capture_session.dart';
 import 'microphone_access.dart';
 import 'recorder_backend.dart';
 
@@ -26,7 +27,6 @@ class PcmAudioCapture implements AudioCapture {
   final ErrorHandler _errors;
   final AudioFormat format;
   final Duration maxDuration;
-
   final Stream<void> interruptions;
 
   final BytesBuilder _buffer = BytesBuilder();
@@ -35,9 +35,7 @@ class PcmAudioCapture implements AudioCapture {
   final StreamController<Failure> _failures =
       StreamController<Failure>.broadcast();
 
-  StreamSubscription<Uint8List>? _micSub;
-  StreamSubscription<void>? _interruptSub;
-  Timer? _limit;
+  late final CaptureSession _session = CaptureSession(_errors, _logContext);
   Future<Result<void>>? _starting;
   AudioClip? _endedClip;
   bool _capturing = false;
@@ -91,32 +89,20 @@ class PcmAudioCapture implements AudioCapture {
     }
 
     return _errors.guard<void>(() async {
-      final status = await _access.status();
-
-      if (!status.isGranted) {
-        throw PermissionException(
-          permission: AppPermission.microphone,
-          isPermanentlyDenied: status == MicrophoneStatus.blocked,
-        );
-      }
-
+      await _access.require();
       _buffer.clear();
       _endedClip = null;
-
       final stream = await _backend.startStream(format);
       _capturing = true;
-
-      _micSub = stream.listen(
+      _session.mic = stream.listen(
         _onData,
         onError: _onStreamError,
         onDone: _onStreamDone,
       );
-
-      _interruptSub = interruptions.listen(
+      _session.interruptions = interruptions.listen(
         (_) => unawaited(_abort(const MicrophoneFailure())),
       );
-
-      _limit = Timer(maxDuration, () => unawaited(_onLimit()));
+      _session.limit = Timer(maxDuration, () => unawaited(_onLimit()));
     }, context: _logContext);
   }
 
@@ -140,10 +126,7 @@ class PcmAudioCapture implements AudioCapture {
 
     await _teardown();
     _buffer.clear();
-
-    if (!_failures.isClosed) {
-      _failures.add(failure);
-    }
+    if (!_failures.isClosed) _failures.add(failure);
   }
 
   Future<void> _onLimit() async {
@@ -158,30 +141,9 @@ class PcmAudioCapture implements AudioCapture {
   Future<void> _teardown() async {
     final wasCapturing = _capturing;
     _capturing = false;
-
-    _limit?.cancel();
-    _limit = null;
-
-    final micSub = _micSub;
-    _micSub = null;
-
-    final interruptSub = _interruptSub;
-    _interruptSub = null;
-
-    await _errors.guard<void>(() async {
-      await micSub?.cancel();
-    }, context: _logContext);
-
+    await _session.close();
     if (wasCapturing) {
       await _errors.guard<void>(_backend.stop, context: _logContext);
-    }
-
-    if (interruptSub != null) {
-      unawaited(() async {
-        await _errors.guard<void>(() async {
-          await interruptSub.cancel();
-        }, context: _logContext);
-      }());
     }
   }
 }

@@ -8,7 +8,6 @@ import 'package:baseer/features/consent/consent.dart';
 import 'package:baseer/features/consent/data/repositories/consent_repository_impl.dart';
 import 'package:baseer/features/consent/presentation/pages/consent_flow_page.dart';
 import 'package:baseer/features/home/presentation/pages/home_page.dart';
-import 'package:baseer/features/permissions/data/repositories/in_memory_permission_flow_progress.dart';
 import 'package:baseer/features/permissions/domain/repositories/permission_repository.dart';
 import 'package:baseer/features/permissions/permissions.dart';
 import 'package:baseer/features/permissions/presentation/pages/permission_flow_page.dart';
@@ -21,6 +20,8 @@ import 'package:baseer/features/settings/presentation/pages/settings_page.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_test/flutter_test.dart';
+
+import '../../features/permissions/in_memory_permission_flow_progress.dart';
 
 class _DeniedPermissions implements PermissionRepository {
   @override

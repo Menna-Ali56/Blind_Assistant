@@ -2,6 +2,7 @@ import '../../../core/inference/currency_result.dart';
 import '../../../core/output/output_channel.dart';
 import '../../../core/output/output_coordinator.dart';
 import '../../../core/output/output_message.dart';
+import '../../../core/output/output_priority.dart';
 import 'currency_flow_policy.dart';
 import 'texts/currency_flow_texts.dart';
 import 'texts/currency_flow_texts_lookup.dart';
@@ -11,6 +12,7 @@ class CurrencyFlowVoice {
 
   final OutputCoordinator _output;
   final String Function() _languageCode;
+  bool _noteSaid = false;
 
   CurrencyFlowTexts get _texts => currencyFlowTextsFor(_languageCode());
 
@@ -27,12 +29,24 @@ class CurrencyFlowVoice {
     haptic: OutputHaptic.light,
   );
 
-  void result(CurrencyResult result) => _say(
-    currencyAmountText(_texts, result),
-    key: CurrencyFlowPolicy.resultKey,
+  void gaveUp() => _say(
+    _texts.gaveUp,
+    key: CurrencyFlowPolicy.unsureKey,
     owner: CurrencyFlowPolicy.outputOwner,
     haptic: OutputHaptic.light,
   );
+
+  /// The note about the estimate is heard once each time the app is opened
+  void result(CurrencyResult result) {
+    final amount = currencyAmountText(_texts, result);
+    _say(
+      _noteSaid ? amount : '$amount. ${_texts.estimateNote}',
+      key: CurrencyFlowPolicy.resultKey,
+      owner: CurrencyFlowPolicy.outputOwner,
+      haptic: OutputHaptic.light,
+    );
+    _noteSaid = true;
+  }
 
   void cancelStatus() => _output.cancelOwner(CurrencyFlowPolicy.statusOwner);
 
@@ -50,6 +64,9 @@ class CurrencyFlowVoice {
     OutputMessage(
       text: text,
       languageCode: _languageCode(),
+      priority: owner == CurrencyFlowPolicy.statusOwner
+          ? OutputPriority.normal
+          : OutputPriority.reply,
       haptic: haptic,
       key: key,
       ownerId: owner,

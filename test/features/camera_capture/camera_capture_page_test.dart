@@ -56,6 +56,23 @@ void main() {
     expect(accepted, harness.session.image);
   });
 
+  testWidgets('add next page hands over the image with that wish', (
+    tester,
+  ) async {
+    CapturedImage? accepted;
+    final harness = await pumpCameraPage(
+      tester,
+      onAccepted: (image) => accepted = image,
+    );
+    await tester.tap(find.text(harness.texts.captureAction));
+    await settle(tester);
+
+    await tester.tap(find.text(harness.texts.nextPageAction));
+    await settle(tester);
+
+    expect(accepted, harness.session.image.withNextPage());
+  });
+
   testWidgets('a failed start offers retry', (tester) async {
     final session = FakeCameraSession()..openError = StateError('no camera');
     final harness = await pumpCameraPage(tester, session: session);

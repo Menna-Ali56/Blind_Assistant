@@ -1,4 +1,3 @@
-import 'dart:convert';
 import 'dart:io';
 import 'dart:isolate';
 
@@ -8,6 +7,8 @@ import 'package:dio/dio.dart';
 import '../errors/exceptions/model_exception.dart';
 import '../errors/mappers/exception_to_failure_mapper.dart';
 import '../errors/result/result.dart';
+import 'installed_models.dart';
+import 'manifest_signature.dart';
 import 'model_manifest.dart';
 import 'model_manifest_source.dart';
 
@@ -25,19 +26,20 @@ class ModelRepository {
     required this._source,
     required this._dio,
     required this._root,
+    this._signature = const PlatformManifestSignature(),
   });
 
   final ModelManifestSource _source;
   final Dio _dio;
   final Future<Directory> Function() _root;
+  final ManifestSignature _signature;
 
   Future<Result<ModelCheck>> check(String modelId) => _guard(() async {
     final manifest = await _source.fetch(modelId);
     final installed = await _installed(modelId);
-    final status = installed == null
+    final status = await installed.path() == null
         ? ModelStatus.notInstalled
-        : installed['sha256'] == manifest.sha256 &&
-              installed['version'] == manifest.version
+        : await installed.holds(manifest)
         ? ModelStatus.upToDate
         : ModelStatus.updateAvailable;
     return ModelCheck(status, manifest);
@@ -45,18 +47,37 @@ class ModelRepository {
 
   /// Works offline. Null when no complete model is on the device
   Future<String?> installedPath(String modelId) async =>
-      (await _installed(modelId))?['path'] as String?;
+      (await _installed(modelId)).path();
 
-  /// The old version stays usable until the new one is verified
+  /// The downloaded model with its hash, null without one
+  Future<InstalledModel?> installed(String modelId) async =>
+      (await _installed(modelId)).model();
+
+  /// Leaves the downloaded model and uses the one inside the app
+  Future<Result<void>> useBundled(String modelId) =>
+      _guard(() async => (await _installed(modelId)).forget());
+
+  /// Goes back to the version before the last update
+  Future<Result<String>> rollback(String modelId) => _guard(
+    () async =>
+        await (await _installed(modelId)).rollback() ??
+        (throw const ModelException(message: 'No older model version')),
+  );
+
+  /// The old version stays usable until the new one is verified, and is kept
+  /// after it for a rollback
   Future<Result<String>> install(
     ModelManifest manifest, {
     required void Function(double progress) onProgress,
     CancelToken? cancel,
   }) => _guard(() async {
+    if (!await _signature.isValid(manifest)) {
+      throw const ModelException(message: 'Model signature is not valid');
+    }
     final dir = await _dirOf(manifest.id);
     await dir.create(recursive: true);
     final target = File(
-      '${dir.path}/${manifest.version}-${manifest.sha256}.onnx',
+      '${dir.path}/${manifest.version}-${manifest.sha256}$modelFileEnd',
     );
     final part = File('${target.path}.part');
     try {
@@ -75,26 +96,7 @@ class ModelRepository {
     } finally {
       if (await part.exists()) await part.delete();
     }
-
-    final record = File('${dir.path}/installed.json');
-    final temp = File('${record.path}.tmp');
-    await temp.writeAsString(
-      jsonEncode({
-        'version': manifest.version,
-        'sha256': manifest.sha256,
-        'size': manifest.sizeBytes,
-        'file': target.uri.pathSegments.last,
-      }),
-      flush: true,
-    );
-    await temp.rename(record.path);
-
-    await for (final entry in dir.list()) {
-      final name = entry.uri.pathSegments.last;
-      if (name.endsWith('.onnx') && name != target.uri.pathSegments.last) {
-        await entry.delete();
-      }
-    }
+    await InstalledModels(dir).use(manifest, target);
     return target.path;
   });
 
@@ -105,22 +107,8 @@ class ModelRepository {
   Future<Directory> _dirOf(String modelId) async =>
       Directory('${(await _root()).path}/models/$modelId');
 
-  Future<Map<String, Object?>?> _installed(String modelId) async {
-    final dir = await _dirOf(modelId);
-    final record = File('${dir.path}/installed.json');
-    if (!await record.exists()) return null;
-    try {
-      final json = jsonDecode(await record.readAsString());
-      if (json is! Map<String, dynamic>) return null;
-      final file = File('${dir.path}/${json['file']}');
-      if (!await file.exists() || await file.length() != json['size']) {
-        return null;
-      }
-      return {...json, 'path': file.path};
-    } on FormatException {
-      return null;
-    }
-  }
+  Future<InstalledModels> _installed(String modelId) async =>
+      InstalledModels(await _dirOf(modelId));
 
   Future<Result<T>> _guard<T>(Future<T> Function() run) async {
     try {

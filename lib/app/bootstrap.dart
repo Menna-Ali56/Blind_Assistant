@@ -8,11 +8,14 @@ import '../core/di/injector.dart';
 import '../core/errors/errors.dart';
 import '../core/models/bundled/bundled_model_registry.dart';
 import '../core/models/bundled/bundled_models_warmup.dart';
+import '../core/models/model_updates.dart';
 import '../core/network/connectivity_monitor.dart';
 import '../core/network/server_address.dart';
 import '../core/output/output.dart';
 import '../core/safety/safety.dart';
 import '../features/consent/consent.dart';
+import '../features/currency/local/local_currency_recognizer.dart';
+import '../features/obstacle_warning/obstacle_warnings.dart';
 import '../features/permissions/domain/repositories/permission_flow_progress.dart';
 import '../features/settings/data/remote/deletion_coordinator.dart';
 import '../features/settings/presentation/cubit/settings_cubit.dart';
@@ -21,6 +24,7 @@ import '../features/voice_assistant/data/local_speech_transcriber.dart';
 import 'app_modules.dart';
 import 'app_providers.dart';
 import 'session_resync.dart';
+import 'warning_words.dart';
 
 const String _uncaughtSource = 'uncaught';
 const String _connectivitySource = 'connectivity_monitor';
@@ -35,6 +39,9 @@ Future<void> bootstrap(Widget app) async {
   ErrorWidget.builder = (_) => const SafeErrorView();
 
   configureDependencies(appModules);
+
+  // the first sentence waits for this, so it starts before anything else
+  unawaited(warmPiperModel(sl));
 
   await _startConnectivityMonitor();
 
@@ -52,7 +59,11 @@ Future<void> bootstrap(Widget app) async {
 
   runApp(AppProviders(child: app));
 
-  unawaited(warmPiperModel(sl));
+  if (sl.isRegistered<LocalCurrencyRecognizer>()) {
+    unawaited(sl<LocalCurrencyRecognizer>().warmup());
+  }
+  if (sl.isRegistered<ModelUpdates>()) unawaited(sl<ModelUpdates>().start());
+  keepWarningsReady(sl<SettingsCubit>(), sl<ObstacleWarnings>().prepareEarly);
   if (sl.isRegistered<BundledModelRegistry>()) {
     final registry = sl<BundledModelRegistry>();
     final logger = sl.isRegistered<ErrorLogger>()

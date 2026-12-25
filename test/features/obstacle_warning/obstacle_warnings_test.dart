@@ -1,5 +1,6 @@
 import 'package:baseer/core/output/output.dart';
 import 'package:baseer/features/obstacle_warning/data/obstacle_settings.dart';
+import 'package:baseer/features/obstacle_warning/data/warning_log.dart';
 import 'package:baseer/features/obstacle_warning/domain/usecases/pick_warning.dart';
 import 'package:baseer/features/obstacle_warning/domain/usecases/rate_obstacle.dart';
 import 'package:baseer/features/obstacle_warning/domain/usecases/warning_filter.dart';
@@ -16,20 +17,18 @@ void main() {
   late RecordingOutputChannel channel;
   late FakeGate gate;
   late ObstacleWarnings warnings;
+  final logged = <String>[];
 
   Future<void> settle() => Future<void>.delayed(Duration.zero);
 
   setUp(() {
+    logged.clear();
     channel = RecordingOutputChannel();
     gate = FakeGate();
     warnings = ObstacleWarnings(
       pick: const PickWarning(RateObstacle(rules)),
-      filter: WarningFilter(
-        confirmFrames: ObstacleSettings.confirmFrames,
-        dangerConfirmFrames: ObstacleSettings.dangerConfirmFrames,
-        repeatAfter: ObstacleSettings.repeatAfter,
-        clearFrames: ObstacleSettings.clearFrames,
-      ),
+      filter: WarningFilter(ObstacleSettings.repeat),
+      log: WarningLog(nameOf: (id) => '$id', write: logged.add),
       voice: ObstacleVoice(
         output: OutputCoordinator(channel),
         languageCode: () => english,
@@ -46,6 +45,18 @@ void main() {
     expect(channel.haptics, [OutputHaptic.heavy]);
   });
 
+  test(
+    'the voice says a thing that stays only once and logs it once',
+    () async {
+      for (var i = 0; i < 30; i++) {
+        warnings.onFrame([box(height: rules.dangerSize)]);
+        await settle();
+      }
+      expect(channel.spoken, hasLength(1));
+      expect(logged, hasLength(1));
+    },
+  );
+
   test('nothing is spoken while the gate is closed', () {
     gate.isOpen = false;
     warnings.onFrame([box(height: rules.dangerSize)]);
@@ -53,7 +64,7 @@ void main() {
   });
 
   test('an empty frame never says the path is clear', () async {
-    for (var i = 0; i < ObstacleSettings.clearFrames; i++) {
+    for (var i = 0; i < ObstacleSettings.repeat.fartherFrames; i++) {
       warnings.onFrame(const []);
     }
     await settle();

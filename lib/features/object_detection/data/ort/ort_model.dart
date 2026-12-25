@@ -4,6 +4,7 @@ import 'dart:typed_data';
 import 'package:ffi/ffi.dart';
 
 import 'ort_api.dart';
+import 'ort_first_names.dart';
 import 'ort_names.dart';
 import 'ort_run.dart';
 import 'ort_types.dart';
@@ -52,6 +53,9 @@ class OrtModel {
     shape: shape,
     outputs: outputs,
   );
+
+  ({String input, String output}) firstNames() =>
+      firstNamesOf(OrtApi.open(), Pointer<Void>.fromAddress(session));
 
   void close() {
     final api = OrtApi.open();

@@ -3,7 +3,7 @@ import '../../../core/errors/handlers/error_handler.dart';
 import '../../../core/errors/supervisors/error_supervisor.dart';
 import '../contracts/navigation_repository.dart';
 import '../contracts/navigation_source.dart';
-import '../data/repositories/connection_failure.dart';
+import '../../../core/errors/failures/connection_failure.dart';
 import '../flow/navigation_effect.dart';
 import '../flow/navigation_event.dart';
 import '../flow/navigation_flow_settings.dart';

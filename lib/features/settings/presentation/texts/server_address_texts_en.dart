@@ -12,7 +12,11 @@ const ServerAddressTexts englishServerAddressTexts = ServerAddressTexts(
   testHint: 'Check connection to server health endpoint',
   testingLabel: 'Testing connection',
   savedMessage: 'Server address saved',
-  invalidMessage: 'Enter a valid http or https server address with a host',
+  invalidMessage: ServerAddressConstants.allowHttp
+      ? 'Enter a valid http or https server address with a host'
+      : 'Enter a valid https server address with a host',
+  insecureMessage:
+      'This address is not secure and was not used. Enter one that starts with https',
   testSuccessMessage: 'Server connection succeeded',
   testFailedMessage: 'Could not reach the server',
   setupRequiredSpeech:

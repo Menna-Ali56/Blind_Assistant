@@ -14,11 +14,11 @@ import 'settings_section_card.dart';
 class SettingsPrivacySection extends StatelessWidget {
   const SettingsPrivacySection({super.key, required this.strings});
 
-  static const List<(ConsentScope, IconData)> _consentScopes = [
-    (ConsentScope.imageUpload, Icons.photo_camera_outlined),
-    (ConsentScope.audioUpload, Icons.graphic_eq),
-    (ConsentScope.locationShare, Icons.location_on_outlined),
-  ];
+  static const Map<ConsentScope, IconData> _icons = {
+    ConsentScope.imageUpload: Icons.photo_camera_outlined,
+    ConsentScope.audioUpload: Icons.graphic_eq,
+    ConsentScope.walkLocation: Icons.place_outlined,
+  };
 
   final SettingsStrings strings;
 
@@ -54,19 +54,19 @@ class SettingsPrivacySection extends StatelessWidget {
       builder: (context, consentState) => SettingsSectionCard(
         label: strings.sectionPrivacy,
         rows: [
-          for (final item in _consentScopes)
+          for (final scope in consentState.asked)
             SettingRow(
-              icon: item.$2,
-              label: strings.consentLabel(item.$1),
-              value: strings.allowed(consentState.allows(item.$1)),
+              icon: _icons[scope]!,
+              label: strings.consentLabel(scope),
+              value: strings.allowed(consentState.allows(scope)),
               semanticLabel: strings.rowLabel(
-                strings.consentLabel(item.$1),
-                strings.allowed(consentState.allows(item.$1)),
+                strings.consentLabel(scope),
+                strings.allowed(consentState.allows(scope)),
               ),
               hint: strings.changeHint,
-              onTap: () => consentCubit.toggle(item.$1),
+              onTap: () => consentCubit.toggle(scope),
               kind: SettingRowKind.toggle,
-              isOn: consentState.allows(item.$1),
+              isOn: consentState.allows(scope),
             ),
           logoutRow,
           deleteRow,

@@ -1,5 +1,6 @@
 import 'package:dio/dio.dart';
 
+import '../errors/failures/network_failure.dart';
 import 'server_address.dart';
 import 'server_address_constants.dart';
 
@@ -16,6 +17,7 @@ class BaseUrlInterceptor extends Interceptor {
         DioException.connectionError(
           requestOptions: options,
           reason: ServerAddressConstants.logContext,
+          error: const ServerAddressMissingFailure(),
         ),
       );
       return;

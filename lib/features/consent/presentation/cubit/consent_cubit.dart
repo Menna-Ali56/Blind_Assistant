@@ -21,8 +21,14 @@ class ConsentCubit extends BaseCubit<ConsentState> {
     ConsentRemote remote = const NoConsentRemote(),
     this.screenReader = const PlatformScreenReaderStatus(),
     ErrorLogger logger = const ErrorLogger(),
+    bool openVoice = false,
+    bool walking = false,
   }) : _save = SaveConsent(repository, remote, logger: logger),
-       super(const ConsentState());
+       super(
+         ConsentState(
+           asked: ConsentScope.asked(openVoice: openVoice, walking: walking),
+         ),
+       );
 
   static const String ownerId = 'consent';
 
@@ -34,18 +40,18 @@ class ConsentCubit extends BaseCubit<ConsentState> {
   final SaveConsent _save;
 
   ConsentTexts get texts => consentTextsFor(languageCode());
-  bool get needsDecision => !state.record.isCurrent;
+  bool get needsDecision => state.pending != null;
 
   Future<void> load() async {
     final result = await repository.load();
     var record = const ConsentRecord();
     result.fold(
-      onSuccess: (loaded) => record = loaded,
+      onSuccess: (loaded) => record = loaded.only(state.asked),
       onFailure: (f) =>
           _save.logger.log(f, StackTrace.current, context: ownerId),
     );
     granted.update(record.granted);
-    safeEmit(ConsentState(record: record, loaded: true));
+    safeEmit(state.copyWith(record: record, loaded: true));
   }
 
   Future<bool> needsFlow() async {
@@ -62,7 +68,7 @@ class ConsentCubit extends BaseCubit<ConsentState> {
   void reset() {
     const empty = ConsentRecord();
     granted.update(empty.granted);
-    safeEmit(const ConsentState(record: empty, loaded: true));
+    safeEmit(ConsentState(record: empty, loaded: true, asked: state.asked));
   }
 
   void announce(ConsentScope scope) {
@@ -75,7 +81,7 @@ class ConsentCubit extends BaseCubit<ConsentState> {
     required bool finalize,
   }) async {
     final nextDecided = {...state.decided, scope};
-    final done = finalize || nextDecided.length == ConsentScope.values.length;
+    final done = finalize || nextDecided.containsAll(state.asked);
     final nextRecord = state.record.withDecision(
       scope,
       allowed: allowed,
@@ -83,7 +89,7 @@ class ConsentCubit extends BaseCubit<ConsentState> {
     );
     granted.update(nextRecord.granted);
     safeEmit(
-      ConsentState(record: nextRecord, decided: nextDecided, loaded: true),
+      state.copyWith(record: nextRecord, decided: nextDecided, loaded: true),
     );
     await _save(nextRecord);
   }
@@ -92,7 +98,7 @@ class ConsentCubit extends BaseCubit<ConsentState> {
     OutputMessage(
       text: text,
       languageCode: languageCode(),
-      priority: OutputPriority.high,
+      priority: OutputPriority.reply,
       key: ownerId,
       ownerId: ownerId,
     ),

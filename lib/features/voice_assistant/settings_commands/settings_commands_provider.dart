@@ -1,5 +1,7 @@
+import '../../../core/constants/app_languages.dart';
 import '../../../core/output/output_module.dart';
 import '../../settings/domain/entities/app_settings.dart';
+import '../../settings/domain/wake_word_settings.dart';
 import '../../settings/presentation/cubit/settings_cubit.dart';
 import '../../settings/presentation/cubit/settings_state.dart';
 import '../../settings/presentation/cubit/text_size_step.dart';
@@ -28,11 +30,23 @@ class SettingsCommands implements CommandProvider {
 
   @override
   late final List<VoiceCommand> commands = [
-    _cycle(
+    _command(
       SettingsCommandIds.voiceRateCycle,
-      (c) => c.cycleVoiceRate(),
+      (c, slots) => switch (slots[SettingsCommandSlots.direction]) {
+        SettingsCommandSlots.faster => c.stepVoiceRate(1),
+        SettingsCommandSlots.slower => c.stepVoiceRate(-1),
+        _ => c.cycleVoiceRate(),
+      },
       (t) => t.voiceRate,
       (t, s) => t.voiceRateValue(s.voiceRate),
+    ),
+    _command(
+      SettingsCommandIds.languageSwitch,
+      (c, slots) => c.changeLanguage(
+        AppLanguage.values.asNameMap()[slots[SettingsCommandSlots.language]],
+      ),
+      (t) => t.language,
+      (t, s) => t.languageValue(s.language),
     ),
     _cycle(
       SettingsCommandIds.textSizeCycle,
@@ -52,12 +66,13 @@ class SettingsCommands implements CommandProvider {
       (c) => c.toggleHaptics(),
       (t) => t.haptics,
     ),
-    _toggle(
-      SettingsCommandIds.wakeWordToggle,
-      (s) => s.wakeWord,
-      (c) => c.toggleWakeWord(),
-      (t) => t.wakeWord,
-    ),
+    if (WakeWordSettings.included)
+      _toggle(
+        SettingsCommandIds.wakeWordToggle,
+        (s) => s.wakeWord,
+        (c) => c.toggleWakeWord(),
+        (t) => t.wakeWord,
+      ),
   ];
 
   VoiceCommand _cycle(String id, _Flip flip, _Label label, _Value value) =>

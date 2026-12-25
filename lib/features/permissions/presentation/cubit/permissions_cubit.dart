@@ -32,7 +32,7 @@ class PermissionsCubit extends BaseCubit<PermissionsState> {
   PermissionTexts get texts => permissionTextsFor(languageCode());
 
   Future<void> refresh() =>
-      _guard(() async => _apply(await repository.statuses()));
+      _guard(() async => _apply(await repository.statuses()), spoken: false);
 
   Future<void> request(PermissionKind kind) => _guard(() async {
     final result = await repository.request(kind);
@@ -59,7 +59,8 @@ class PermissionsCubit extends BaseCubit<PermissionsState> {
 
   void finish() {
     progress.markCompleted();
-    _say(texts.doneMessage);
+    // the next screen speaks at once, only a missing permission is told
+    if (!state.hasAll) _say(texts.partlyDoneMessage);
   }
 
   void _apply(Map<PermissionKind, AccessStatus> latest) {
@@ -82,17 +83,23 @@ class PermissionsCubit extends BaseCubit<PermissionsState> {
     OutputMessage(
       text: text,
       languageCode: languageCode(),
-      priority: OutputPriority.high,
+      priority: OutputPriority.reply,
       key: ownerId,
       ownerId: ownerId,
     ),
   );
 
-  Future<void> _guard(Future<void> Function() action) async {
+  Future<void> _guard(
+    Future<void> Function() action, {
+    bool spoken = true,
+  }) async {
     try {
       await action();
     } catch (error, stackTrace) {
       addError(error, stackTrace);
+      // an unknown status counts as denied so the screen never stays empty
+      safeEmit(state.copyWith(loaded: true, requestFailed: spoken));
+      if (spoken) _say(texts.failedMessage);
     }
   }
 }

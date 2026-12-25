@@ -1,5 +1,6 @@
 import 'package:get_it/get_it.dart';
 
+import '../../core/accessibility/screen_reader_status.dart';
 import '../../core/auth/logout.dart';
 import '../../core/di/cubit_registration.dart';
 import '../../core/di/di_module.dart';
@@ -20,6 +21,7 @@ import 'domain/usecases/delete_user_data.dart';
 import 'domain/usecases/load_settings.dart';
 import 'domain/usecases/save_settings.dart';
 import 'presentation/cubit/settings_cubit.dart';
+import 'presentation/effects/language_settings_effect.dart';
 import 'presentation/effects/preferences_sync_effect.dart';
 import 'presentation/effects/theme_settings_effect.dart';
 
@@ -72,6 +74,9 @@ class SettingsModule implements DiModule {
           output: l.isRegistered<OutputCoordinator>()
               ? l<OutputCoordinator>()
               : null,
+          screenReader: l.isRegistered<ScreenReaderStatus>()
+              ? l<ScreenReaderStatus>()
+              : null,
           languageCode: languageCode,
           onAfterDelete: () => l.isRegistered<DeletionCoordinator>()
               ? l<DeletionCoordinator>().finalizeAfterDelete()
@@ -88,6 +93,7 @@ class SettingsModule implements DiModule {
             if (l.isRegistered<Logout>()) await l<Logout>().call();
           },
           effects: [
+            const LanguageSettingsEffect(),
             ThemeSettingsEffect(l<ThemeCubit>()),
             PreferencesSyncEffect(l<PreferencesRemote>()),
           ],

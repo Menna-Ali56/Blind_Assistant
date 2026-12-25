@@ -6,6 +6,7 @@ import '../../../core/errors/supervisors/error_supervisor.dart';
 import '../../../core/execution/execution_router.dart';
 import '../../../core/output/output_coordinator.dart';
 import '../../../core/output/output_module.dart';
+import '../../camera_capture/domain/entities/camera_subject.dart';
 import '../../ocr/flow/route_image_source.dart';
 import '../../voice_assistant/domain/repositories/command_registry.dart';
 import '../contracts/currency_recognizer.dart';
@@ -26,7 +27,10 @@ class CurrencyFlowModule implements DiModule {
       ..registerLazySingleton<CurrencyFlow>(
         () => CurrencyFlow(
           router: locator<ExecutionRouter>(),
-          source: RouteImageSource(() => locator<GoRouter>()),
+          source: RouteImageSource(
+            () => locator<GoRouter>(),
+            subject: CameraSubject.currency,
+          ),
           recognizer: locator<CurrencyRecognizer>(),
           presenter: RouteResultPresenter(() => locator<GoRouter>()),
           voice: CurrencyFlowVoice(

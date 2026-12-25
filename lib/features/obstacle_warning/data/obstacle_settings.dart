@@ -1,4 +1,6 @@
 import '../../../core/output/output.dart';
+import '../domain/entities/near_rules.dart';
+import '../domain/entities/repeat_rules.dart';
 import '../domain/entities/warning_level.dart';
 import '../domain/entities/warning_rules.dart';
 
@@ -24,6 +26,26 @@ abstract final class ObstacleSettings {
     60,
   };
 
+  /// Fire hydrant bench dog chair sofa plant pot table
+  static const Set<int> lowLabels = {10, 13, 16, 56, 57, 58, 60};
+
+  /// Ball, bottle to bowl, food, mouse to phone, book to toothbrush
+  static const Set<int> smallLabels = {
+    32,
+    ...{39, 40, 41, 42, 43, 44, 45},
+    ...{46, 47, 48, 49, 50, 51, 52, 53, 54, 55},
+    ...{64, 65, 66, 67},
+    ...{73, 74, 75, 76, 77, 78, 79},
+  };
+
+  static const NearRules near = NearRules(
+    lowLabels: lowLabels,
+    smallLabels: smallLabels,
+    floorEdge: 0.85,
+    topEdge: 0.1,
+    sameOverlap: 0.5,
+  );
+
   static const WarningRules rules = WarningRules(
     labels: obstacleLabels,
     minScore: 0.5,
@@ -33,17 +55,38 @@ abstract final class ObstacleSettings {
     cautionSize: 0.35,
     dangerSize: 0.55,
     sideLevel: WarningLevel.info,
+    near: near,
   );
 
-  static const int confirmFrames = 2;
-  static const int dangerConfirmFrames = 1;
-  static const int clearFrames = 5;
-  static const Duration repeatAfter = Duration(seconds: 4);
+  /// Longest wait for the words of danger before the warnings start
+  static const Duration readyLimit = Duration(seconds: 5);
+
+  static const Duration forgetAfter = Duration(seconds: 20);
+  static const Duration stepTime = Duration(milliseconds: 1500);
+  static const Duration retryAfter = Duration(seconds: 6);
+
+  static const RepeatRules repeat = RepeatRules(
+    confirmFrames: 2,
+    dangerConfirmFrames: 1,
+    closerStep: 0.1,
+    fartherFrames: 5,
+    forgetAfter: forgetAfter,
+    sameOverlap: 0.3,
+    stepAside: 0.35,
+    stepTime: stepTime,
+    retryAfter: retryAfter,
+  );
 
   /// Warnings older than this are dropped because they are no longer true
   static const Duration staleAfter = Duration(milliseconds: 1500);
 
   static const String ownerId = 'obstacle_warning';
+
+  /// Levels whose sentences are made ready before walking starts
+  static const List<WarningLevel> preparedLevels = [
+    WarningLevel.danger,
+    WarningLevel.caution,
+  ];
 
   static const Map<WarningLevel, OutputPriority> priorities = {
     WarningLevel.info: OutputPriority.normal,

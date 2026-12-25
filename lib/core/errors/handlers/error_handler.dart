@@ -35,13 +35,4 @@ class ErrorHandler {
       return ResultFailure(handle(e, st, context: context));
     }
   }
-
-  // sync form of guard
-  Result<T> guardSync<T>(T Function() action, {String? context}) {
-    try {
-      return ResultSuccess(action());
-    } catch (e, st) {
-      return ResultFailure(handle(e, st, context: context));
-    }
-  }
 }

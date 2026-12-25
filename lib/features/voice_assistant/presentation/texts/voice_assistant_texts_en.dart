@@ -9,6 +9,7 @@ const VoiceAssistantTexts englishVoiceAssistantTexts = VoiceAssistantTexts(
   permissionBlockedBanner:
       'Microphone access is blocked. Enable it in Settings.',
   permissionDeniedBanner: 'Microphone permission was not granted.',
+  microphoneUnavailable: 'The microphone is not available on this device.',
   permissionDialogTitle: 'Microphone permission required',
   permissionDialogBody:
       'Allow microphone access from your device settings to use voice recording.',

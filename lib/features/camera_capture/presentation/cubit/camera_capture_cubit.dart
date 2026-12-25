@@ -1,6 +1,7 @@
 import '../../../../core/cubit/base_cubit.dart';
 import '../../../../core/output/output.dart';
 import '../../../camera/domain/entities/captured_image.dart';
+import '../../domain/entities/camera_subject.dart';
 import '../../domain/repositories/camera_session.dart';
 import '../texts/camera_texts.dart';
 import '../texts/camera_texts_lookup.dart';
@@ -20,7 +21,12 @@ class CameraCaptureCubit extends BaseCubit<CameraCaptureState> {
   final OutputCoordinator output;
   final String Function() languageCode;
 
+  /// Set by the feature that opened the camera
+  CameraSubject subject = CameraSubject.text;
+
   CameraTexts get texts => cameraTextsFor(languageCode());
+
+  String message(CameraStage stage) => texts.spoken(stage, subject: subject);
 
   Future<void> open() async {
     _enter(CameraStage.opening);
@@ -36,8 +42,12 @@ class CameraCaptureCubit extends BaseCubit<CameraCaptureState> {
     if (state.stage != CameraStage.ready) return;
     _enter(CameraStage.capturing);
     try {
-      final image = await session.capture();
-      _enter(CameraStage.review, image: image);
+      final first = await session.capture();
+      final next = <CapturedImage>[];
+      while (!isClosed && next.length < subject.frames - 1) {
+        next.add(await session.capture());
+      }
+      _enter(CameraStage.review, image: first.withNextFrames(next));
     } catch (error, stackTrace) {
       _fail(CameraStage.captureFailed, error, stackTrace);
     }
@@ -53,6 +63,13 @@ class CameraCaptureCubit extends BaseCubit<CameraCaptureState> {
     }
   }
 
+  /// Keeps this page and asks for the camera again
+  void useAndAddPage() {
+    if (state.stage == CameraStage.review && subject.hasPages) {
+      _enter(CameraStage.accepted, image: state.image?.withNextPage());
+    }
+  }
+
   Future<void> retry() async {
     if (state.stage == CameraStage.captureFailed) {
       _enter(CameraStage.ready);
@@ -63,7 +80,7 @@ class CameraCaptureCubit extends BaseCubit<CameraCaptureState> {
 
   @override
   Future<void> close() async {
-    if (state.stage != CameraStage.accepted) output.cancelOwner(ownerId);
+    output.cancelOwner(ownerId);
     await super.close();
     try {
       await session.close();
@@ -78,11 +95,12 @@ class CameraCaptureCubit extends BaseCubit<CameraCaptureState> {
   void _enter(CameraStage stage, {CapturedImage? image}) {
     if (isClosed) return;
     emit(CameraCaptureState(stage: stage, image: image));
+    if (stage.isSilent) return output.cancelOwner(ownerId);
     output.submit(
       OutputMessage(
-        text: texts.spoken(stage),
+        text: message(stage),
         languageCode: languageCode(),
-        priority: stage.isFailure ? OutputPriority.high : OutputPriority.normal,
+        priority: stage.isReply ? OutputPriority.reply : OutputPriority.normal,
         haptic: _hapticOf(stage),
         key: ownerId,
         ownerId: ownerId,

@@ -11,13 +11,28 @@ class CurrencyResult extends Equatable {
     required this.confidence,
   });
 
-  factory CurrencyResult.fromJson(Map<String, dynamic> json) => CurrencyResult(
-    denomination: requiredField<num>(json, 'denomination').toInt(),
-    currency: requiredField<String>(json, 'currency'),
-    spokenAnnouncement: requiredField<String>(json, 'spokenAnnouncement'),
-    condition: requiredField<String>(json, 'condition'),
-    confidence: readConfidence(json),
-  );
+  factory CurrencyResult.fromJson(Map<String, dynamic> json) {
+    final announcement = requiredField<String>(json, 'spokenAnnouncement');
+    if (json['status'] == uncertainStatus) {
+      return CurrencyResult.uncertain(spokenAnnouncement: announcement);
+    }
+    return CurrencyResult(
+      denomination: requiredField<num>(json, 'denomination').toInt(),
+      currency: requiredField<String>(json, 'currency'),
+      spokenAnnouncement: announcement,
+      condition: optionalField<String>(json, 'condition') ?? '',
+      confidence: readConfidence(json),
+    );
+  }
+
+  /// The server saw the photo but could not tell the note
+  const CurrencyResult.uncertain({this.spokenAnnouncement = ''})
+    : denomination = 0,
+      currency = '',
+      condition = '',
+      confidence = 0;
+
+  static const String uncertainStatus = 'uncertain';
 
   final int denomination;
   final String currency;

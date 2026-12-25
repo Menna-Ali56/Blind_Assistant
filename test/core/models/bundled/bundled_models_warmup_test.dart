@@ -53,6 +53,10 @@ void main() {
       transcriber: _RecordingTranscriber(channel.events),
       logger: const ErrorLogger(),
     );
+    // real files are read first so a busy computer needs more time
+    for (var i = 0; i < 500 && channel.events.isEmpty; i++) {
+      await Future<void>.delayed(const Duration(milliseconds: 10));
+    }
     await pumpEventQueue();
     expect(channel.events, ['copy_start']);
 

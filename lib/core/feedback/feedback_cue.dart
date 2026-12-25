@@ -11,7 +11,7 @@ enum FeedbackCue {
   static FeedbackCue? forPriority(OutputPriority priority) =>
       switch (priority) {
         OutputPriority.low => null,
-        OutputPriority.normal => warningInfo,
+        OutputPriority.normal || OutputPriority.reply => warningInfo,
         OutputPriority.high => warningUrgent,
         OutputPriority.critical => warningEmergency,
       };

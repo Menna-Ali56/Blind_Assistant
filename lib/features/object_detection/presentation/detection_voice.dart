@@ -1,5 +1,3 @@
-import 'dart:async';
-
 import '../../../core/output/output.dart';
 import '../data/detector_settings.dart';
 import '../domain/entities/object_mention.dart';
@@ -20,18 +18,34 @@ class DetectionVoice {
   final DateTime Function() _now;
   String? _last;
   DateTime? _lastAt;
+  bool _toldDark = false;
 
   DetectionTexts get texts => detectionTextsFor(_languageCode());
 
-  void stage(DetectionStage stage) {
+  void stage(DetectionStage stage, {bool warns = false}) {
+    if (warns) return _submit(texts.warningsOn);
     if (stage == DetectionStage.idle || stage == DetectionStage.running) return;
-    final urgent =
-        stage == DetectionStage.failed || stage == DetectionStage.modelMissing;
-    _submit(texts.spoken(stage), urgent: urgent);
+    _submit(texts.spoken(stage), isReply: true);
   }
 
-  void mentions(List<ObjectMention> items) {
-    final text = texts.sentence(items);
+  /// Waits its turn by staying silent while anything else is spoken, the
+  /// next frame brings a newer list anyway
+  ///
+  /// With [onlyDark] things are not listed because the warnings tell about
+  /// them, only a dark place is told and only once until there is light
+  void mentions(
+    List<ObjectMention> items,
+    double? light, {
+    bool onlyDark = false,
+  }) {
+    if (_output.isBusy) return;
+    final isDark = light != null && light < DetectorSettings.darkBelow;
+    if (onlyDark) {
+      if (isDark && !_toldDark) _submit(texts.tooDark);
+      _toldDark = isDark;
+      return;
+    }
+    final text = texts.sentence(items, isDark: isDark);
     final now = _now();
     final lastAt = _lastAt;
     final recent =
@@ -44,32 +58,19 @@ class DetectionVoice {
 
   /// Says it again even if it was said a moment ago
   void repeat(List<ObjectMention> items) {
-    _last = null;
-    mentions(items);
-  }
-
-  Future<void> idle() async {
-    final done = _output.busyChanges.firstWhere((busy) => !busy);
-    if (!_output.isBusy) {
-      done.ignore();
-      return;
-    }
-    try {
-      await done.timeout(DetectorSettings.speechWait);
-    } on TimeoutException {
-      return;
-    } on StateError {
-      return;
-    }
+    cancel();
+    _last = texts.sentence(items);
+    _lastAt = _now();
+    _submit(texts.sentence(items), isReply: true);
   }
 
   void cancel() => _output.cancelOwner(DetectorSettings.ownerId);
 
-  void _submit(String text, {bool urgent = false}) => _output.submit(
+  void _submit(String text, {bool isReply = false}) => _output.submit(
     OutputMessage(
       text: text,
       languageCode: _languageCode(),
-      priority: urgent ? OutputPriority.high : OutputPriority.normal,
+      priority: isReply ? OutputPriority.reply : OutputPriority.normal,
       key: DetectorSettings.ownerId,
       ownerId: DetectorSettings.ownerId,
     ),

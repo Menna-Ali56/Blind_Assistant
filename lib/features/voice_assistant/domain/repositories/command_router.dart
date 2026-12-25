@@ -29,18 +29,23 @@ class CommandRouter implements CommandSink {
   void onCommand(ParsedCommand command) => unawaited(_handle(command));
 
   Future<void> _handle(ParsedCommand parsed) async {
+    final isKnown = _registry.find(parsed.id) != null;
+    final spoken = await run(parsed);
+    if (spoken == null) return;
+    _speak(isKnown ? '$keyPrefix${parsed.id}' : unknownKey, spoken);
+  }
+
+  @override
+  Future<String?> run(ParsedCommand parsed) async {
     try {
       final command = _registry.find(parsed.id);
       if (command == null) {
-        final texts = voiceAssistantTextsFor(_languageCode());
-        _speak(unknownKey, texts.notUnderstood);
-        return;
+        return voiceAssistantTextsFor(_languageCode()).notUnderstood;
       }
-      final outcome = await command.run(parsed.slots);
-      final spoken = outcome.spoken;
-      if (spoken != null) _speak('$keyPrefix${parsed.id}', spoken);
+      return (await command.run(parsed.slots)).spoken;
     } catch (error, stackTrace) {
       _report(error, stackTrace);
+      return null;
     }
   }
 
@@ -48,6 +53,7 @@ class CommandRouter implements CommandSink {
     OutputMessage(
       text: text,
       languageCode: _languageCode(),
+      priority: OutputPriority.reply,
       key: key,
       ownerId: ownerId,
     ),

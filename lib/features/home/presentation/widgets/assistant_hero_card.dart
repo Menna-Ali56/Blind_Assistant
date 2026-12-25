@@ -4,7 +4,9 @@ import 'package:go_router/go_router.dart';
 import '../../../../core/accessibility/semantics_extension.dart';
 import '../../../../core/constants/app_dimens.dart';
 import '../../../../core/navigation/app_destination.dart';
-import '../texts/home_texts.dart';
+import '../../../../core/navigation/texts/destination_texts_lookup.dart';
+import '../constants/home_dimens.dart';
+import '../texts/home_texts_lookup.dart';
 import 'home_palette.dart';
 
 class AssistantHeroCard extends StatelessWidget {
@@ -14,6 +16,8 @@ class AssistantHeroCard extends StatelessWidget {
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
     final scheme = theme.colorScheme;
+    final language = Localizations.localeOf(context).languageCode;
+    final texts = homeTextsFor(language);
     void open() => context.go(AppDestination.assistant.path);
 
     return Material(
@@ -52,7 +56,7 @@ class AssistantHeroCard extends StatelessWidget {
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     Text(
-                      HomeTexts.assistantTitle,
+                      texts.assistantTitle,
                       style: theme.textTheme.titleMedium?.copyWith(
                         color: HomePalette.heroTitleColor(scheme),
                         fontWeight: FontWeight.w700,
@@ -60,7 +64,7 @@ class AssistantHeroCard extends StatelessWidget {
                     ),
                     const SizedBox(height: HomeDimens.tinyGap),
                     Text(
-                      HomeTexts.assistantSubtitle,
+                      texts.assistantSubtitle,
                       style: theme.textTheme.bodyMedium?.copyWith(
                         color: HomePalette.heroSubtitleColor(scheme),
                       ),
@@ -78,8 +82,8 @@ class AssistantHeroCard extends StatelessWidget {
         ),
       ),
     ).asButton(
-      label: '${HomeTexts.assistantTitle}. ${HomeTexts.assistantSubtitle}',
-      hint: AppDestination.assistant.hint,
+      label: '${texts.assistantTitle}. ${texts.assistantSubtitle}',
+      hint: destinationTextFor(AppDestination.assistant, language).hint,
       onTap: open,
     );
   }

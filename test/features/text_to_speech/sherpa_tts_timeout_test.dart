@@ -10,7 +10,7 @@ import 'sherpa_tts_fakes.dart';
 
 void main() {
   test(
-    'timeout falls back for one sentence without permanent fallback',
+    'a late sentence is made again and the phone voice stays silent',
     () async {
       var calls = 0;
       final fallback = FakeFallbackChannel();
@@ -39,7 +39,8 @@ void main() {
         priority: OutputPriority.normal,
       );
       expect(channel.isUsingFallback, isFalse);
-      expect(fallback.spoken, [('جملة اولى', AppLanguages.arabic)]);
+      expect(fallback.spoken, isEmpty);
+      expect(player.played, hasLength(1));
       expect(logger.errors.single, isA<SpeechException>());
       expect(
         (logger.errors.single as SpeechException).code,
@@ -52,7 +53,7 @@ void main() {
         priority: OutputPriority.normal,
       );
       expect(channel.isUsingFallback, isFalse);
-      expect(player.played, hasLength(1));
+      expect(player.played, hasLength(2));
     },
   );
 }

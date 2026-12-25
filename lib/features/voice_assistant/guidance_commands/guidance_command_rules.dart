@@ -1,4 +1,6 @@
 import '../../navigation/contracts/navigation_controller.dart';
+import '../../navigation/navigation_route.dart';
+import '../../walking_route/walking_route_route.dart';
 import 'guidance_command_ids.dart';
 
 typedef GuidanceAction =
@@ -9,7 +11,7 @@ class GuidanceCommandRule {
     required this.id,
     required this.allowed,
     required this.act,
-    this.opensScreen = false,
+    this.opens,
   });
 
   final String id;
@@ -18,8 +20,8 @@ class GuidanceCommandRule {
   /// Returns false when the request itself could not be met
   final GuidanceAction act;
 
-  /// Opens the navigation screen when none is open
-  final bool opensScreen;
+  /// The screen to open when none of them is open
+  final String? opens;
 }
 
 bool _do(void Function() action) {
@@ -40,18 +42,27 @@ const Set<NavigationStatus> _cancellable = {
   NavigationStatus.failed,
 };
 
+/// The walking screen is already open or another trip is running
+const Set<NavigationStatus> _walkable = {NavigationStatus.idle};
+
 /// Each command and the navigation states where it makes sense
 final List<GuidanceCommandRule> guidanceCommandRules = [
   GuidanceCommandRule(
     id: GuidanceCommandIds.start,
     allowed: _startable,
-    opensScreen: true,
+    opens: navigationPath,
     act: (navigation, _) => _do(navigation.start),
   ),
   GuidanceCommandRule(
     id: GuidanceCommandIds.openFromAssistant,
     allowed: _startable,
-    opensScreen: true,
+    opens: navigationPath,
+    act: (navigation, _) => _do(navigation.start),
+  ),
+  GuidanceCommandRule(
+    id: GuidanceCommandIds.walk,
+    allowed: _walkable,
+    opens: walkingRoutePath,
     act: (navigation, _) => _do(navigation.start),
   ),
   GuidanceCommandRule(

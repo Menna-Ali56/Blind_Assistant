@@ -1,50 +1,20 @@
-import 'dart:io';
-import 'dart:isolate';
-
-import 'package:crypto/crypto.dart';
-import 'package:path_provider/path_provider.dart';
-
+import '../../../core/models/bundled/bundled_model_specs.dart';
+import '../../../core/models/bundled/verified_model_file.dart';
 import 'detector_settings.dart';
 
-typedef FolderLookup = Future<Directory> Function();
-typedef FileHasher = Future<String> Function(String path);
-typedef BeforeModelRead = Future<void> Function();
+export '../../../core/models/bundled/verified_model_file.dart'
+    show BeforeModelRead, FileHasher, sha256OfFile;
 
-/// Finds the model on the phone and checks its hash once
-class DetectorModelFile {
+/// The bundled object detector with its known hash
+class DetectorModelFile extends VerifiedModelFile {
   DetectorModelFile({
-    this._folder = appFilesFolder,
-    this._hasher = sha256OfFile,
-    this.expectedHash = DetectorSettings.modelSha256,
-    this.beforeRead,
-  });
-
-  final FolderLookup _folder;
-  final FileHasher _hasher;
-  final String expectedHash;
-  final BeforeModelRead? beforeRead;
-  String? _checked;
-
-  Future<String?> readyPath() async {
-    final checked = _checked;
-    if (checked != null) return checked;
-    await beforeRead?.call();
-    final sep = Platform.pathSeparator;
-    final root = (await _folder()).path;
-    final path =
-        '$root$sep${DetectorSettings.modelsFolder}$sep'
-        '${DetectorSettings.modelFile}';
-    if (!await File(path).exists()) return null;
-    if (await _hasher(path) != expectedHash) return null;
-    return _checked = path;
-  }
+    super.folder = externalModelRoot,
+    super.hasher,
+    super.expectedHash = DetectorSettings.modelSha256,
+    super.beforeRead,
+    super.updated,
+  }) : super(
+         subfolder: DetectorSettings.modelsFolder,
+         fileName: DetectorSettings.modelFile,
+       );
 }
-
-Future<Directory> appFilesFolder() async =>
-    await getExternalStorageDirectory() ??
-    await getApplicationDocumentsDirectory();
-
-Future<String> sha256OfFile(String path) => Isolate.run(() async {
-  final digest = await sha256.bind(File(path).openRead()).first;
-  return digest.toString();
-});

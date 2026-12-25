@@ -7,18 +7,35 @@ class ObstacleTexts {
     required this.templates,
     required this.sides,
     required this.labels,
+    required this.nearWord,
   });
 
   static const String objectSlot = '{object}';
   static const String sideSlot = '{side}';
+  static const String nearSlot = '{near}';
 
   final Map<WarningLevel, String> templates;
   final Map<ObjectSide, String> sides;
   final List<String> labels;
 
-  String sentence(ObstacleWarning warning) => (templates[warning.level] ?? '')
-      .replaceAll(objectSlot, labelOf(warning.labelId))
-      .replaceAll(sideSlot, sides[warning.side] ?? '');
+  /// The word for near can change with the thing it belongs to
+  final String Function(String label) nearWord;
+
+  String sentence(ObstacleWarning warning) =>
+      _fill(warning.level, warning.labelId, warning.side);
+
+  String _fill(WarningLevel level, int labelId, ObjectSide side) =>
+      (templates[level] ?? '')
+          .replaceAll(objectSlot, labelOf(labelId))
+          .replaceAll(nearSlot, nearWord(labelOf(labelId)))
+          .replaceAll(sideSlot, sides[side] ?? '');
+
+  /// Every sentence [level] can say about [labelIds] on [side]
+  List<String> sentences(
+    WarningLevel level,
+    Iterable<int> labelIds,
+    ObjectSide side,
+  ) => [for (final id in labelIds) _fill(level, id, side)];
 
   String labelOf(int id) => id >= 0 && id < labels.length ? labels[id] : '';
 }

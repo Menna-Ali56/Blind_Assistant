@@ -17,6 +17,7 @@ class NavigationPageVoice {
       OutputMessage(
         text: text,
         languageCode: languageCode(),
+        priority: OutputPriority.reply,
         ownerId: NavigationFlowSettings.ownerId,
       ),
     );

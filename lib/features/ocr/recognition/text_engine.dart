@@ -17,9 +17,19 @@ class RawTextBlock {
   final double height;
 }
 
+/// What an engine read, [latinOnly] is true when it does not know Arabic
+class RawText {
+  const RawText(this.blocks, {this.latinOnly = false});
+
+  final List<RawTextBlock> blocks;
+  final bool latinOnly;
+
+  bool get hasText => blocks.any((block) => block.text.trim().isNotEmpty);
+}
+
 /// The only place that knows which text recognition package is used
 abstract interface class TextEngine {
-  Future<List<RawTextBlock>> read(String imagePath);
+  Future<RawText> read(String imagePath);
 
   Future<void> close();
 }

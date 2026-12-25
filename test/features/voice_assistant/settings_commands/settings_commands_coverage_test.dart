@@ -5,7 +5,8 @@ import 'package:flutter_test/flutter_test.dart';
 import 'settings_commands_harness.dart';
 
 /// Field positions in the settings props that have no voice command on purpose
-const Set<int> documentedExclusions = {};
+/// The last one is the wake word because the app ships without its model
+const Set<int> documentedExclusions = {5};
 
 void main() {
   test('the five commands are listed with their ids', () async {
@@ -15,12 +16,17 @@ void main() {
 
     expect(ids, [
       'settings.voice_rate.cycle',
+      'settings.language.switch',
       'settings.text_size.cycle',
       'settings.high_contrast.toggle',
       'settings.haptics.toggle',
-      'settings.wake_word.toggle',
     ]);
-    expect(ids, SettingsCommandIds.all);
+    expect(
+      ids,
+      SettingsCommandIds.all.where(
+        (id) => id != SettingsCommandIds.wakeWordToggle,
+      ),
+    );
   });
 
   test(
@@ -29,6 +35,7 @@ void main() {
       final covered = {...documentedExclusions};
 
       for (final id in SettingsCommandIds.all) {
+        if (id == SettingsCommandIds.wakeWordToggle) continue;
         final harness = SettingsCommandsHarness();
         final before = harness.cubit.state.settings.props;
         await harness.run(id);

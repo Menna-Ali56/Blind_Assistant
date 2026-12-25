@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 import '../../../../core/constants/app_dimens.dart';
+import 'setting_toggle.dart';
 import 'settings_palette.dart';
 
 enum SettingRowKind { navigate, toggle }
@@ -133,50 +134,12 @@ class _SettingRowState extends State<SettingRow> {
                   ),
                 ),
                 const SizedBox(width: SettingsPalette.smallGap),
-                if (isToggle)
-                  _Toggle(isOn: widget.isOn)
-                else
-                  Icon(
-                    Icons.chevron_right,
-                    color: palette.title,
-                    size: SettingsPalette.chevronSize,
-                  ),
+                isToggle
+                    ? SettingToggle(isOn: widget.isOn)
+                    : const SettingChevron(),
               ],
             ),
           ),
-        ),
-      ),
-    );
-  }
-}
-
-/// Drawn by hand so it never looks "disabled"; the whole row is the button.
-class _Toggle extends StatelessWidget {
-  const _Toggle({required this.isOn});
-
-  final bool isOn;
-
-  @override
-  Widget build(BuildContext context) {
-    final palette = SettingsPalette.of(context);
-    return AnimatedContainer(
-      duration: SettingsPalette.toggleDuration,
-      width: SettingsPalette.toggleWidth,
-      height: SettingsPalette.toggleHeight,
-      padding: const EdgeInsets.all(SettingsPalette.togglePadding),
-      alignment: isOn
-          ? AlignmentDirectional.centerEnd
-          : AlignmentDirectional.centerStart,
-      decoration: BoxDecoration(
-        color: isOn ? palette.accent : palette.toggleOff,
-        borderRadius: BorderRadius.circular(SettingsPalette.toggleRadius),
-      ),
-      child: Container(
-        width: SettingsPalette.toggleThumbSize,
-        height: SettingsPalette.toggleThumbSize,
-        decoration: BoxDecoration(
-          color: palette.toggleThumb(isOn),
-          shape: BoxShape.circle,
         ),
       ),
     );

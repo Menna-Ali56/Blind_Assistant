@@ -2,6 +2,7 @@ import '../../../core/inference/mobile_action.dart';
 
 abstract final class GuidanceCommandIds {
   static const String start = 'guide.start';
+  static const String walk = 'guide.walk';
   static const String next = 'guide.next';
   static const String previous = 'guide.previous';
   static const String repeat = 'guide.repeat';

@@ -1,10 +1,9 @@
-import 'package:flutter_bloc/flutter_bloc.dart';
-import 'package:flutter_test/flutter_test.dart';
-import 'package:get_it/get_it.dart';
-
 import 'package:baseer/core/di/cubit_registration.dart';
 import 'package:baseer/core/di/di_module.dart';
 import 'package:baseer/core/di/injector.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:get_it/get_it.dart';
 
 class _CounterCubit extends Cubit<int> {
   _CounterCubit() : super(0);

@@ -1,10 +1,9 @@
+import 'package:baseer/core/output/output.dart';
 import 'package:baseer/features/text_to_speech/data/channels/tts_speech_channel.dart';
+import 'package:baseer/features/text_to_speech/data/data_sources/flutter_tts_data_source.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:flutter_tts/flutter_tts.dart';
-
-import 'package:baseer/core/output/output.dart';
-import 'package:baseer/features/text_to_speech/data/data_sources/flutter_tts_data_source.dart';
 
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();

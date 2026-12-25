@@ -11,9 +11,9 @@ class LiveDetectionPage extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final texts = context.read<LiveDetectionCubit>().texts;
+    final cubit = context.read<LiveDetectionCubit>();
     return ScreenScaffold(
-      title: texts.title,
+      title: cubit.texts.titleOf(cubit.purpose),
       child: const PermissionGate(
         kind: PermissionKind.camera,
         child: LiveDetectionBody(),

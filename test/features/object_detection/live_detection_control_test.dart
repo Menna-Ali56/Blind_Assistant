@@ -259,6 +259,10 @@ void main() {
 
       pass(DetectorSettings.stallTimeout + const Duration(seconds: 1));
       watchdog.check();
+      expect(harness.cubit.state.stage, DetectionStage.running);
+
+      pass(DetectorSettings.firstResultTimeout);
+      watchdog.check();
       await pumpEventQueue();
 
       expect(harness.cubit.state.stage, DetectionStage.failed);

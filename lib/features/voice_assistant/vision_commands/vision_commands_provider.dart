@@ -4,7 +4,7 @@ import 'package:go_router/go_router.dart';
 
 import '../../../core/execution/execution.dart';
 import '../../../core/output/output_module.dart';
-import '../../consent/consent_route.dart';
+import '../../settings/settings_route.dart';
 import '../domain/entities/command_outcome.dart';
 import '../domain/entities/voice_command.dart';
 import '../domain/repositories/command_provider.dart';
@@ -44,7 +44,7 @@ class VisionCommands implements CommandProvider {
       }
       final name = texts.nameOf(spec.id);
       if (reason == UnavailableReason.consentMissing) {
-        _open(consentPath);
+        _open(settingsPath);
         return CommandOutcome(spoken: texts.consent(name));
       }
       return CommandOutcome(spoken: texts.offline(name, spec.offlineHint));

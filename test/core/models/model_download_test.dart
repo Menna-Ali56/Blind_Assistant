@@ -4,6 +4,7 @@ import 'dart:typed_data';
 
 import 'package:baseer/core/errors/failures/failures.dart';
 import 'package:baseer/core/errors/result/result.dart';
+import 'package:baseer/core/models/manifest_signature.dart';
 import 'package:baseer/core/models/model_download_cubit.dart';
 import 'package:baseer/core/models/model_manifest.dart';
 import 'package:baseer/core/models/model_manifest_source.dart';
@@ -17,6 +18,13 @@ class FakeSource implements ModelManifestSource {
 
   @override
   Future<ModelManifest> fetch(String modelId) async => manifest;
+}
+
+class FakeSignature implements ManifestSignature {
+  bool valid = true;
+
+  @override
+  Future<bool> isValid(ModelManifest manifest) async => valid;
 }
 
 class FakeAdapter implements HttpClientAdapter {
@@ -65,15 +73,18 @@ void main() {
   late FakeSource source;
   late FakeAdapter adapter;
   late ModelRepository repository;
+  late FakeSignature signature;
 
   setUp(() async {
     root = await Directory.systemTemp.createTemp('models_test');
     source = FakeSource()..manifest = manifestFor(v1);
     adapter = FakeAdapter()..bytes = v1;
+    signature = FakeSignature();
     repository = ModelRepository(
       source: source,
       dio: Dio()..httpClientAdapter = adapter,
       root: () async => root,
+      signature: signature,
     );
   });
 
@@ -152,7 +163,7 @@ void main() {
       expect(await repository.installedPath('currency'), isNotNull);
     });
 
-    test('update replaces the old version', () async {
+    test('two updates keep only the version before the last', () async {
       final oldPath = data(await install());
       source.manifest = manifestFor(v2, version: '2.0.0');
       adapter.bytes = v2;
@@ -160,6 +171,13 @@ void main() {
 
       final newPath = data(await install());
       expect(await File(newPath).readAsBytes(), v2);
+      expect(await File(oldPath).exists(), isTrue);
+
+      final v3 = utf8.encode('model version three');
+      source.manifest = manifestFor(v3, version: '3.0.0');
+      adapter.bytes = v3;
+      data(await install());
+      expect(await File(newPath).exists(), isTrue);
       expect(await File(oldPath).exists(), isFalse);
     });
 
@@ -199,6 +217,33 @@ void main() {
     test('a deleted model file counts as not installed', () async {
       await File(data(await install())).delete();
       expect(await status(), ModelStatus.notInstalled);
+    });
+  });
+
+  group('signature and rollback', () {
+    test('a manifest without a valid signature installs nothing', () async {
+      signature.valid = false;
+      expect(failureOf(await install()), isA<ModelFailure>());
+      expect(await repository.installedPath('currency'), isNull);
+    });
+
+    test('the version before an update can be used again', () async {
+      final first = data(await install());
+      adapter.bytes = v2;
+      source.manifest = manifestFor(v2, version: '2.0.0');
+      final second = data(await install());
+      expect(await repository.installedPath('currency'), second);
+
+      expect(data(await repository.rollback('currency')), first);
+      expect(await File(first).readAsBytes(), v1);
+      expect(await File(second).exists(), isFalse);
+      expect(await status(), ModelStatus.updateAvailable);
+      expect(failureOf(await repository.rollback('currency')).code, 'model');
+    });
+
+    test('without a key in the build no signature is valid', () async {
+      const check = PlatformManifestSignature(publicKey: '');
+      expect(await check.isValid(manifestFor(v1)), isFalse);
     });
   });
 

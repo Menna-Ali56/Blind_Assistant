@@ -82,7 +82,7 @@ class DisclaimerCubit extends BaseCubit<DisclaimerState>
     OutputMessage(
       text: text,
       languageCode: languageCode(),
-      priority: OutputPriority.high,
+      priority: OutputPriority.reply,
       key: DisclaimerSettings.ownerId,
       ownerId: DisclaimerSettings.ownerId,
     ),

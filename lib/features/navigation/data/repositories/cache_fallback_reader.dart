@@ -6,7 +6,7 @@ import '../../contracts/navigation_cache.dart';
 import '../../contracts/navigation_source.dart';
 import '../../contracts/route_outcome.dart';
 import '../cache/cache_settings.dart';
-import 'connection_failure.dart';
+import '../../../../core/errors/failures/connection_failure.dart';
 
 /// Reads cached destinations and routes only on connection failures
 class CacheFallbackReader {

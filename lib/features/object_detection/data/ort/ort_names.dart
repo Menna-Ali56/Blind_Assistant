@@ -19,11 +19,15 @@ abstract final class OrtIndex {
   static const int createSessionOptions = 10;
   static const int setGraphOptimization = 23;
   static const int setIntraOpThreads = 24;
+  static const int getInputName = 36;
+  static const int getOutputName = 37;
   static const int createTensor = 49;
   static const int getTensorData = 51;
   static const int getElementCount = 64;
   static const int getTypeAndShape = 65;
   static const int createCpuMemoryInfo = 69;
+  static const int allocatorFree = 76;
+  static const int getDefaultAllocator = 78;
   static const int releaseEnv = 92;
   static const int releaseStatus = 93;
   static const int releaseMemoryInfo = 94;

@@ -3,11 +3,11 @@ import 'navigation_texts.dart';
 
 const NavigationTexts arabicNavigationTexts = NavigationTexts(
   screens: {
-    AppDestination.home: 'الرَّئِيسِيَّة',
-    AppDestination.read: 'القِرَاءَة',
-    AppDestination.detect: 'الكَشْف',
-    AppDestination.assistant: 'المُسَاعِد',
+    AppDestination.home: 'الرئيسية',
+    AppDestination.read: 'القراءة',
+    AppDestination.detect: 'الكشف',
+    AppDestination.assistant: 'المساعد',
   },
-  settings: 'الإِعْدَادَات',
-  openTemplate: 'جَارٍ فَتْح {screen}',
+  settings: 'الإعدادات',
+  openTemplate: 'جاري فتح {screen}',
 );

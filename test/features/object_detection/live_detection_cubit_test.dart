@@ -28,6 +28,7 @@ void main() {
     final texts = harness.cubit.texts;
     expect(harness.cubit.state.stage, DetectionStage.stopped);
     expect(harness.session.opened, 1);
+    expect(harness.session.closed, 1);
     expect(harness.detector.detects, 2);
     expect(harness.channel.spoken, contains('chair ahead'));
     expect(
@@ -76,7 +77,20 @@ void main() {
     await harness.cubit.close();
 
     expect(harness.detector.detects, 2);
-    expect(harness.session.closed, 1);
+    expect(harness.session.opened, 2);
+    expect(harness.session.closed, 3);
     expect(harness.detector.closes, 1);
+  });
+
+  test('a quick stop and start keeps only one loop', () async {
+    harness.stopAfter(1);
+    final first = harness.cubit.start();
+    await pumpEventQueue();
+    harness.stopAfter(3);
+    final second = harness.cubit.start();
+    await Future.wait([first, second]);
+
+    expect(harness.detector.detects, 3);
+    expect(harness.session.framesTaken, 3);
   });
 }

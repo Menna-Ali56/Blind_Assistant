@@ -29,7 +29,7 @@ class NavigationVoice {
       OutputMessage(
         text: text,
         languageCode: code,
-        priority: OutputPriority.normal,
+        priority: OutputPriority.reply,
         haptic: _hapticFor(isStep: isStep, isArrived: isArrived),
         key: isStep ? NavigationFlowSettings.stepKey : null,
         ownerId: NavigationFlowSettings.ownerId,

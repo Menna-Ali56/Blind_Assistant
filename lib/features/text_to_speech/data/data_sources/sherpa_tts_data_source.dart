@@ -1,6 +1,8 @@
 import 'dart:typed_data';
 
 import '../../../../core/errors/errors.dart';
+import '../prepared_speech.dart';
+import '../prepared_speech_files.dart';
 import '../sherpa_tts_paths.dart';
 import '../sherpa_tts_settings.dart';
 import '../sherpa_tts_worker.dart';
@@ -36,15 +38,30 @@ class SherpaTtsDataSource {
     TtsPathsLocator? locatePaths,
     this._startWorker = SherpaTtsWorker.start,
     this._synthesizeTimeout = SherpaTtsSettings.synthesizeTimeout,
+    this._loadLimit = SherpaTtsSettings.loadLimit,
+    this._files,
   }) : _locatePaths = locatePaths ?? const SherpaTtsModelLocator().locate;
 
   final TtsPathsLocator _locatePaths;
   final TtsSynthesizerFactory _startWorker;
   final Duration _synthesizeTimeout;
+  final Duration _loadLimit;
+  final PreparedSpeechFiles? _files;
+  final PreparedSpeech _prepared = PreparedSpeech();
   Future<TtsSynthesizer>? _initFuture;
   TtsSynthesizer? _worker;
 
-  Future<TtsSynthesizer> initialize() => _initFuture ??= _init();
+  /// The first sentence waits here until the voice is ready
+  Future<TtsSynthesizer> initialize() =>
+      _initFuture ??= _init().timeout(_loadLimit, onTimeout: _tooLate);
+
+  Future<TtsSynthesizer> _tooLate() {
+    _initFuture = null;
+    throw const SpeechException(
+      message: SherpaTtsSettings.initFailedMessage,
+      code: SherpaTtsSettings.initFailedCode,
+    );
+  }
 
   Future<TtsSynthesizer> _init() async {
     try {
@@ -75,6 +92,8 @@ class SherpaTtsDataSource {
   }) async {
     final normalized = text.trim();
     if (normalized.isEmpty) return SherpaSynthesizedAudio.empty;
+    final ready = _prepared.find(normalized, speed);
+    if (ready != null) return ready;
     final worker = await initialize();
     try {
       final call = worker.synthesize(normalized, speed: speed);
@@ -90,7 +109,35 @@ class SherpaTtsDataSource {
     }
   }
 
+  SherpaSynthesizedAudio? prepared(String text, {required double speed}) =>
+      _prepared.find(text, speed);
+
+  /// Takes audio that was made before, this needs no voice engine
+  Future<bool> restore(String text, {required double speed}) async {
+    final clean = text.trim();
+    if (prepared(clean, speed: speed) != null) return true;
+    final saved = await _files?.read(clean, speed);
+    if (saved == null) return false;
+    _prepared.keep(clean, speed, saved);
+    return true;
+  }
+
+  /// Speaking [text] later skips the wait behind a long sentence
+  Future<void> prepare(String text, {required double speed}) async {
+    if (await restore(text, speed: speed)) return;
+    final clean = text.trim();
+    final audio = await synthesize(clean, speed: speed);
+    _prepared.keep(clean, speed, audio);
+    if (!audio.isEmpty) await _files?.write(clean, speed, audio.wav);
+  }
+
   Future<void> dispose() async {
+    _prepared.clear();
+    await restart();
+  }
+
+  /// Closes the voice, the next sentence opens it again
+  Future<void> restart() async {
     final worker = _worker;
     _worker = _initFuture = null;
     await worker?.dispose();

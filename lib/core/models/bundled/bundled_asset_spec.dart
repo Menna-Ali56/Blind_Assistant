@@ -13,6 +13,7 @@ class BundledAssetSpec {
     required this.targetRoot,
     required this.logContext,
     this.markerFile = BundledAssetSettings.versionFile,
+    this.expectedHash,
   });
 
   final String assetFolder;
@@ -21,4 +22,17 @@ class BundledAssetSpec {
   final TargetRootLookup targetRoot;
   final String logContext;
   final String markerFile;
+
+  /// Sha256 of [requiredFile] checked once after the copy, null skips it
+  final String? expectedHash;
+
+  BundledAssetSpec withRoot(TargetRootLookup root) => BundledAssetSpec(
+    assetFolder: assetFolder,
+    targetSubfolder: targetSubfolder,
+    requiredFile: requiredFile,
+    targetRoot: root,
+    logContext: logContext,
+    markerFile: markerFile,
+    expectedHash: expectedHash,
+  );
 }

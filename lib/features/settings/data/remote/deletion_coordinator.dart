@@ -87,7 +87,7 @@ class DeletionCoordinator {
       languageCode: _languageCode(),
       key: DeletionConstants.speechKey,
       ownerId: DeletionConstants.speechOwner,
-      priority: OutputPriority.high,
+      priority: OutputPriority.reply,
     ),
   );
 }

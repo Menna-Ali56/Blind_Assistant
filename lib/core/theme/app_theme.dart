@@ -1,3 +1,4 @@
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 
 import 'app_borders.dart';
@@ -22,7 +23,11 @@ class AppTheme {
   );
 
   static ThemeData _build(ColorScheme c, AppBorders b) {
-    final text = AppTextTheme.base;
+    // titles and buttons use the same font as the rest of the text
+    final family = Typography.material2021(
+      platform: defaultTargetPlatform,
+    ).black.bodyLarge?.fontFamily;
+    final text = AppTextTheme.base.apply(fontFamily: family);
     return ThemeData(
       useMaterial3: true,
       colorScheme: c,

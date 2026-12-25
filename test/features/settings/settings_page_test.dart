@@ -4,8 +4,6 @@ import 'package:baseer/core/output/output.dart';
 import 'package:baseer/core/storage/in_memory_secure_store.dart';
 import 'package:baseer/features/consent/consent.dart';
 import 'package:baseer/features/consent/data/repositories/consent_repository_impl.dart';
-import 'package:baseer/features/settings/domain/entities/app_settings.dart';
-import 'package:baseer/features/settings/domain/repositories/settings_repository.dart';
 import 'package:baseer/features/settings/domain/usecases/delete_user_data.dart';
 import 'package:baseer/features/settings/domain/usecases/load_settings.dart';
 import 'package:baseer/features/settings/domain/usecases/save_settings.dart';
@@ -15,25 +13,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_test/flutter_test.dart';
 
-class MemoryRepository implements SettingsRepository {
-  AppSettings stored = const AppSettings();
-
-  @override
-  Future<Result<AppSettings>> load() async =>
-      ResultSuccess<AppSettings>(stored);
-
-  @override
-  Future<Result<void>> save(AppSettings settings) async {
-    stored = settings;
-    return const ResultSuccess<void>(null);
-  }
-
-  @override
-  Future<Result<void>> deleteAll() async {
-    stored = const AppSettings();
-    return const ResultSuccess<void>(null);
-  }
-}
+import 'memory_settings_repository.dart';
 
 void main() {
   late SettingsCubit cubit;
@@ -95,13 +75,11 @@ void main() {
       'High contrast',
       'Vibration',
       'Send photos',
-      'Send audio',
-      'Share location',
       'Delete my data',
     ]) {
       expect(find.text(label), findsOneWidget);
     }
-    expect(find.text('Not allowed'), findsNWidgets(3));
+    expect(find.text('Not allowed'), findsOneWidget);
   });
 
   testWidgets('tapping a row changes its value', (tester) async {
@@ -121,7 +99,8 @@ void main() {
 
     expect(find.bySemanticsLabel('Voice speed, Normal'), findsOneWidget);
     expect(find.bySemanticsLabel('Send photos, Not allowed'), findsOneWidget);
-    expect(find.bySemanticsLabel('Send audio, Not allowed'), findsOneWidget);
+    // audio is never sent while open voice questions are off
+    expect(find.bySemanticsLabel(RegExp('audio')), findsNothing);
 
     handle.dispose();
   });
@@ -130,8 +109,8 @@ void main() {
     tester,
   ) async {
     await pumpPage(tester);
-    await consentCubit.toggle(ConsentScope.audioUpload);
-    expect(grantedConsent.allows(ConsentScope.audioUpload), isTrue);
+    await consentCubit.toggle(ConsentScope.imageUpload);
+    expect(grantedConsent.allows(ConsentScope.imageUpload), isTrue);
 
     await tester.tap(find.text('Delete my data'));
     await tester.pumpAndSettle();
@@ -141,7 +120,7 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(find.text('Data deleted'), findsOneWidget);
-    expect(grantedConsent.allows(ConsentScope.audioUpload), isFalse);
+    expect(grantedConsent.allows(ConsentScope.imageUpload), isFalse);
 
     await tester.tap(find.text('Back to settings'));
     await tester.pumpAndSettle();
@@ -158,5 +137,20 @@ void main() {
 
     expect(find.text('Data deleted'), findsNothing);
     expect(find.text('Voice speed'), findsOneWidget);
+  });
+
+  testWidgets('the audio row comes back with open voice questions', (
+    tester,
+  ) async {
+    await consentCubit.close();
+    consentCubit = ConsentCubit(
+      repository: ConsentRepositoryImpl(InMemorySecureStore()),
+      granted: grantedConsent,
+      output: OutputCoordinator(const SilentOutputChannel()),
+      languageCode: () => 'en',
+      openVoice: true,
+    );
+    await pumpPage(tester);
+    expect(find.text('Send audio'), findsOneWidget);
   });
 }

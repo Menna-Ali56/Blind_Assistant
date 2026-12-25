@@ -3,7 +3,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 void main() {
-  testWidgets('title is a live header that names the screen', (tester) async {
+  testWidgets('title is a header that names the screen', (tester) async {
     const title = 'Title';
     final handle = tester.ensureSemantics();
     await tester.pumpWidget(
@@ -13,7 +13,7 @@ void main() {
     );
     expect(
       tester.getSemantics(find.text(title)),
-      isSemantics(label: title, isHeader: true, isLiveRegion: true),
+      isSemantics(label: title, isHeader: true),
     );
     handle.dispose();
   });

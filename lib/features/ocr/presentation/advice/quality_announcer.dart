@@ -1,7 +1,7 @@
 import '../../../../core/errors/failures/failure.dart';
 import '../../../../core/errors/presentation/error_presentation.dart';
-import '../../../../core/output/output_message.dart';
 import '../../../../core/output/output_coordinator.dart';
+import '../../../../core/output/output_message.dart';
 import '../../domain/quality/quality_issue.dart';
 import '../policy/quality_flow_policy.dart';
 import 'quality_advice.dart';

@@ -7,7 +7,7 @@ final List<KeywordGroup> visionKeywordGroups = [
   KeywordGroup(
     id: VisionCommandIds.whatInFront,
     phrases: {
-      CommandLocale.arEg: const ['ايه اللي قدامي', 'بص قدامي'],
+      CommandLocale.arEg: const ['قدامي ايه', 'ايه اللي قدامي', 'بص قدامي'],
       CommandLocale.enUs: const ['what is in front of me', 'look ahead'],
     },
   ),

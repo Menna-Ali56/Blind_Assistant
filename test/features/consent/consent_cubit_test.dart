@@ -55,6 +55,7 @@ void main() {
 
   ConsentCubit makeCubit({
     ScreenReaderStatus reader = const _FixedScreenReader(),
+    bool openVoice = false,
   }) => ConsentCubit(
     repository: repository,
     granted: granted,
@@ -62,6 +63,7 @@ void main() {
     languageCode: () => 'en',
     remote: remote,
     screenReader: reader,
+    openVoice: openVoice,
   );
 
   setUp(() {
@@ -89,21 +91,20 @@ void main() {
   test(
     'deciding all scopes finalizes policyVersion and syncs remote',
     () async {
-      final cubit = makeCubit();
+      final cubit = makeCubit(openVoice: true);
       addTearDown(cubit.close);
       await cubit.load();
 
       await cubit.decide(ConsentScope.imageUpload, allowed: true);
-      await cubit.decide(ConsentScope.audioUpload, allowed: false);
       expect(cubit.needsDecision, isTrue);
 
-      await cubit.decide(ConsentScope.locationShare, allowed: true);
+      await cubit.decide(ConsentScope.audioUpload, allowed: false);
 
       expect(cubit.needsDecision, isFalse);
       expect(cubit.state.record.policyVersion, ConsentPolicy.version);
       expect(granted.allows(ConsentScope.imageUpload), isTrue);
       expect(granted.allows(ConsentScope.audioUpload), isFalse);
-      expect(remote.saved.length, 3);
+      expect(remote.saved.length, 2);
     },
   );
 

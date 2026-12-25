@@ -1,6 +1,7 @@
 import 'package:dio/dio.dart';
 
 import '../../../../core/constants/app_languages.dart';
+import '../../../../core/errors/errors.dart';
 import '../../../../core/network/server_address.dart';
 import '../../../../core/network/server_address_constants.dart';
 import '../../../../core/network/server_health_client.dart';
@@ -44,6 +45,11 @@ class SettingsServerActions {
 
   String get current => _address.current;
 
+  /// Shown when an older http address was saved before this build
+  ServerAddressFeedback? get storedFeedback => _address.hasRefusedAddress
+      ? const ServerAddressFeedback(ServerFeedbackKind.insecure)
+      : null;
+
   Future<String> load() async {
     await _address.load();
     return _address.current;
@@ -59,28 +65,28 @@ class SettingsServerActions {
         _speak(texts.savedMessage);
         return (address: saved, kind: ServerFeedbackKind.saved, saved: true);
       },
-      onFailure: (_) {
-        _speak(texts.invalidMessage);
-        return (
-          address: _address.current,
-          kind: ServerFeedbackKind.invalid,
-          saved: false,
-        );
-      },
+      onFailure: (failure) =>
+          (address: _address.current, kind: _refuse(failure), saved: false),
     );
   }
 
   Future<ServerFeedbackKind> test(String raw) async {
     final texts = serverAddressTextsFor(_languageCode());
     final candidate = raw.trim().isEmpty ? _address.current : raw;
-    if (ServerAddress.normalize(candidate) == null) {
-      _speak(texts.invalidMessage);
-      return ServerFeedbackKind.invalid;
-    }
+    final checked = _address.check(candidate);
+    if (checked is ResultFailure<String>) return _refuse(checked.failure);
     final result = await _health.check(candidate);
     final ok = result.fold(onSuccess: (_) => true, onFailure: (_) => false);
     _speak(ok ? texts.testSuccessMessage : texts.testFailedMessage);
     return ok ? ServerFeedbackKind.testOk : ServerFeedbackKind.testFailed;
+  }
+
+  /// Says why the address was not used
+  ServerFeedbackKind _refuse(Failure failure) {
+    final texts = serverAddressTextsFor(_languageCode());
+    final insecure = failure is InsecureServerAddressFailure;
+    _speak(insecure ? texts.insecureMessage : texts.invalidMessage);
+    return insecure ? ServerFeedbackKind.insecure : ServerFeedbackKind.invalid;
   }
 
   void _speak(String text) => _output?.submit(
@@ -89,7 +95,7 @@ class SettingsServerActions {
       languageCode: _languageCode(),
       key: ServerAddressConstants.feedbackSpeechKey,
       ownerId: ServerAddressConstants.speechOwner,
-      priority: OutputPriority.high,
+      priority: OutputPriority.reply,
     ),
   );
 }

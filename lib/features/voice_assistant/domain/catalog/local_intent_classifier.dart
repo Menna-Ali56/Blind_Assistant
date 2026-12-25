@@ -4,13 +4,22 @@ import 'catalog_entry.dart';
 import 'command_catalog.dart';
 import 'keyword_normalizer.dart';
 
-enum IntentAction { execute, askConfirm, unknown }
+enum IntentAction {
+  execute,
+  confirm,
+  askConfirm,
+  unavailable,
+  repeat,
+  notACommand,
+  unknown,
+}
 
 class IntentMatch {
   const IntentMatch({
     required this.action,
     this.entry,
     this.phrase,
+    this.isFullQuestion = false,
     this.score = 0.0,
   });
 
@@ -19,6 +28,9 @@ class IntentMatch {
   final IntentAction action;
   final CatalogEntry? entry;
   final String? phrase;
+
+  /// True when [phrase] is already a whole question in Arabic
+  final bool isFullQuestion;
   final double score;
 }
 

@@ -14,3 +14,12 @@ abstract interface class CameraSession {
 
   Widget buildPreview(BuildContext context);
 }
+
+extension QuietClose on CameraSession {
+  /// A camera that fails to close must not break the screen that is leaving
+  Future<void> closeQuietly() async {
+    try {
+      await close();
+    } catch (_) {}
+  }
+}

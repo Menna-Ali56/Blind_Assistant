@@ -35,12 +35,15 @@ class OcrBlock extends Equatable {
 }
 
 class OcrDocument extends Equatable {
-  const OcrDocument({this.blocks = const []});
+  const OcrDocument({this.blocks = const [], this.latinOnly = false});
 
   final List<OcrBlock> blocks;
+
+  /// True when the reader on the phone was used, it does not know Arabic
+  final bool latinOnly;
 
   bool get isEmpty => blocks.every((block) => block.text.trim().isEmpty);
 
   @override
-  List<Object> get props => [blocks];
+  List<Object> get props => [blocks, latinOnly];
 }

@@ -15,7 +15,8 @@ class PermissionTexts {
     required this.notNowAction,
     required this.settingsAction,
     required this.allowHint,
-    required this.doneMessage,
+    required this.partlyDoneMessage,
+    required this.failedMessage,
   });
 
   final Map<String, String> labels;
@@ -28,9 +29,14 @@ class PermissionTexts {
   final String notNowAction;
   final String settingsAction;
   final String allowHint;
-  final String doneMessage;
+  final String partlyDoneMessage;
+  final String failedMessage;
 
   String label(PermissionKind kind) => labels[kind.key]!;
+
+  /// The label alone at the top of a screen starts with a capital letter
+  String heading(PermissionKind kind) =>
+      label(kind).replaceRange(0, 1, label(kind)[0].toUpperCase());
 
   String purpose(PermissionKind kind) => purposes[kind]!;
 

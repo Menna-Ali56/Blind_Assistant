@@ -22,10 +22,8 @@ void main() {
     );
   });
 
-  test('location consent alone keeps the cloud flag closed', () {
-    final body = ConsentWire.body(
-      const ConsentRecord(granted: {ConsentScope.locationShare}),
-    );
+  test('no upload consent keeps the cloud flag closed', () {
+    final body = ConsentWire.body(const ConsentRecord());
 
     expect(_item(body, ConsentWire.cloudAi)[ConsentWire.accepted], isFalse);
   });
